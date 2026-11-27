@@ -93,6 +93,7 @@ const steps = [
 
 const tools = [
   { href: 'https://klemodern.netlify.app/', name: 'Forma', note: 'ブラウザーでキーボードの配列を編集するツール。' },
+  { href: 'https://keyweaver.netlify.app/', name: 'Keyweaver', note: 'ZMKの .keymap をブラウザーで編集するエディター。キーボードをつながずに編集できます。' },
   { href: 'https://github.com/te9no/ZMKHelperAndroid', name: 'ZMK Helper Android', note: 'Android端末からZMKファームウェアを取得して書き込むアプリ。' },
   { href: 'https://te9no.github.io/zmk-shield-fleet/', name: 'ZMK Shield Fleet', note: '複数のキーボードに共通する変更の反映状況を確認できるダッシュボード。' },
 ];
@@ -262,7 +263,7 @@ const pageDescription = '自作キーボードのビルドガイド、製品の�
 
       /* ---- tools and footer */
       .tools { padding: 0 var(--pad) clamp(2.5rem, 6vw, 5rem); }
-      .tool-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      .tool-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
       .tool { display: flex; flex-direction: column; border: 1px solid var(--rule); border-radius: 10px; padding: 1.1rem 1.2rem; text-decoration: none; transition: border-color .15s; }
       .tool:hover { border-color: var(--ink); }
       .tool strong { font-size: 1.15rem; font-weight: 900; }
