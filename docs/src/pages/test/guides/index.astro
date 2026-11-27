@@ -1,0 +1,61 @@
+---
+import GoogleAnalytics from '../../../components/GoogleAnalytics.astro';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
+const modules = import.meta.glob('../../../content/docs/guides-test/*.{md,mdx}', { eager: true });
+const guides = Object.entries(modules)
+  .map(([file, module]) => {
+    const filename = file.split('/').pop() ?? '';
+    const slug = filename.replace(/\.(md|mdx)$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+    return {
+      slug,
+      title: module.frontmatter?.title || filename.replace(/\.(md|mdx)$/, ''),
+      description: module.frontmatter?.description || '',
+    };
+  })
+  .sort((a, b) => a.slug.localeCompare(b.slug));
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>更新版ビルドガイド / TEST | Narehate Playground</title>
+    <link rel="icon" href={`${base}favicon.png`} type="image/png" />
+    <GoogleAnalytics />
+    <style>
+      :root { color-scheme: dark; --bg:#05070d; --card:rgba(3, 8, 18, .72); --ink:#f6f8ff; --muted:rgba(246,248,255,.72); --line:rgba(77,232,255,.24); --cyan:#4de8ff; --hot:#ff3d71; --dark:#02060d; --lime:#d7ff3f; }
+      * { box-sizing: border-box; }
+      body { margin: 0; color: var(--ink); font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", sans-serif; background: radial-gradient(circle at 20% 0%, rgba(77,232,255,.18), transparent 28rem), radial-gradient(circle at 95% 10%, rgba(255,61,113,.12), transparent 26rem), var(--bg); background-attachment: fixed; }
+      main { width: min(1100px, calc(100% - 32px)); margin: 0 auto; padding: 2rem 0 5rem; }
+      a { color: var(--cyan); }
+      .back { display: inline-flex; margin-bottom: 2rem; border: 1px solid var(--line); border-radius: 10px; padding: .55rem .9rem; background: var(--card); text-decoration: none; color: var(--ink); font-size: .88rem; font-weight: 700; }
+      .badge { display: inline-block; border: 1px dashed var(--hot); border-radius: 999px; padding: .25rem .7rem; font-size: .75rem; font-weight: 800; letter-spacing: .12em; }
+      h1 { margin: .75rem 0; font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1.35; }
+      p { color: var(--muted); line-height: 1.85; }
+      ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; margin: 2rem 0 0; padding: 0; list-style: none; }
+      li { border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem 1.2rem; background: var(--card); }
+      li a.title { display: block; color: var(--ink); font-size: 1.05rem; font-weight: 800; line-height: 1.5; text-decoration: none; }
+      li a.title:hover { color: var(--cyan); }
+      li p { margin: .5rem 0 .75rem; font-size: .9rem; }
+      li a.current { font-size: .8rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="back" href="../">← TEST（公開前のページ）へ戻る</a>
+      <div><span class="badge">TEST / 試作公開</span></div>
+      <h1>更新版ビルドガイド</h1>
+      <p>文体・手順・注意書き・写真の説明を見直した更新版です。内容を確認するための試作公開で、現在公開中のガイドは変更していません。</p>
+      <ul>
+        {guides.map((guide) => (
+          <li>
+            <a class="title" href={`${guide.slug}/`}>{guide.title}</a>
+            {guide.description && <p>{guide.description}</p>}
+            <a class="current" href={`${base}guides/${guide.slug}/`}>現在公開中の版を見る</a>
+          </li>
+        ))}
+      </ul>
+    </main>
+  </body>
+</html>

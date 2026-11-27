@@ -5,7 +5,7 @@ import { starterItems, starterSubtotal, starterShippingBudget, starterBudget } f
 import GoogleAnalytics from '../../components/GoogleAnalytics.astro';
 import SocialMeta from '../../components/SocialMeta.astro';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
-const sim = `${base}test/`;
+const sim = `${base}price/`;
 const guide = (slug) => `${base}guides/${slug}/`;
 const comparison = [
   { name: 'GeaconPolaris', status: '今回の比較・試算対象', layout: 'GRIN / 分割・17mmピッチ', keys: '46', switches: 'Choc V2', pointer: '左右に別売モジュール。右はトラパ・トラボ・IQS', work: '本体完成済み＋組立済みモジュールを選べば、取り付け・設定から', url: products[0].productUrl },

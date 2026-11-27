@@ -1,0 +1,730 @@
+---
+import { Image } from 'astro:assets';
+import GoogleAnalytics from '../../components/GoogleAnalytics.astro';
+import KonamiTheme from '../../components/KonamiTheme.astro';
+import thumbSparAkasha from '../../content/docs/guides/SparAkasha/image11.png';
+import thumbMaRiMo from '../../content/docs/guides/MaRiMo/image 4.png';
+import thumbPolaris from '../../content/docs/guides/GeaconPolaris/case11.jpg';
+import thumbBerkut from '../../content/docs/guides/Berkut51/ffc03.jpg';
+import thumbAnanta from '../../content/docs/guides/SparAkashaAnanta/PXL_20260504_002013917.jpg';
+import thumbCornixTP from '../../content/docs/guides/CornixTP/012.jpg';
+import thumbMadula from '../../content/docs/guides/Madula/11-board-parts-overview.jpg';
+import thumbEquinox from '../../content/docs/guides/GeaconEquinox/16-case-buckle-installed.jpg';
+import thumbTrackball19 from '../../content/docs/guides/LowProfileTrackball19/03-sensor-lens-alignment.jpg';
+import thumbSolkatstice from '../../content/docs/guides/Solkatstice/img05.jpg';
+import thumbGeacon from '../../content/docs/guides/Geacon/5.jpg';
+import thumbSolstice from '../../content/docs/guides/GeaconSolstice/img11.png';
+
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
+const guideModules = import.meta.glob('../../content/docs/guides-test/*.{md,mdx}', { eager: true });
+
+// Card metadata. Titles and descriptions come from each guide's frontmatter;
+// `specs` repeats the purchase checklist of the guide in three short facts.
+const guideInfo = {
+  '10sparakasha': { group: 'archive', tag: 'Lotus / 分割', thumb: thumbSparAkasha },
+  '11marimo': { group: 'module', tag: '補助入力デバイス', thumb: thumbMaRiMo },
+  '20geaconpolaris': { group: 'keyboard', tag: 'GRIN / 分割', thumb: thumbPolaris, specs: ['46キー', 'Choc V2', '左右にモジュール', '単4 Ni-MH ×2'] },
+  '21berkut51': { group: 'keyboard', tag: '一体型 / トラックボール', thumb: thumbBerkut, specs: ['48キー', 'MX互換', '中央にトラックボール', '単4 Ni-MH ×1'] },
+  '22sparakashaananta': { group: 'keyboard', tag: 'Lotus / 分割', thumb: thumbAnanta, specs: ['46キー', 'MX／Choc V2／ALPS', '左右にモジュール', '単3 Ni-MH ×2'] },
+  '23cornixtp': { group: 'module', tag: 'Cornix用拡張', thumb: thumbCornixTP },
+  '24madula': { group: 'module', tag: 'Cornix用Central / 3キー', thumb: thumbMadula },
+  '25geaconequinox': { group: 'keyboard', tag: '分割 / ダイヤル＋トラックボール', thumb: thumbEquinox, specs: ['US 63／JIS 64キー', 'Choc V2', 'ダイヤル＋19mmボール', '単3 ×2'] },
+  '26lowprofiletrackball19': { group: 'module', tag: '19mm / トラックボール', thumb: thumbTrackball19 },
+  '30solkatstice': { group: 'archive', tag: '40キー / 一体型', thumb: thumbSolkatstice },
+  '31geacon': { group: 'archive', tag: 'GRIN / 一体型', thumb: thumbGeacon },
+  '32geaconsolstice': { group: 'archive', tag: 'GRIN / 分割', thumb: thumbSolstice },
+  '90firmwareguide': { group: 'firmware', tag: 'ZMK / ファームウェア', mark: 'UF2' },
+  '91repositories': { group: 'firmware', tag: 'GitHub / 公開ソース', mark: 'GIT' },
+};
+
+// Cards show the product name; every page in this list is already a guide.
+const shortTitle = (title) => title.replace(/\s*(ビルドガイド|組み立てガイド)\s*$/, '').trim();
+
+const guides = Object.entries(guideModules)
+  .map(([file, module]) => {
+    const filename = file.split('/').pop() ?? '';
+    const slug = filename.replace(/\.(md|mdx)$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+    const title = module.frontmatter?.title || filename.replace(/\.(md|mdx)$/, '');
+    return {
+      href: `${base}test/guides/${slug}/`,
+      title: shortTitle(title),
+      slug,
+      description: module.frontmatter?.description ?? '',
+      ...guideInfo[slug],
+    };
+  })
+  .sort((a, b) => a.slug.localeCompare(b.slug));
+
+guides.push({
+  href: `${base}guides/stokerjack/`, title: 'Stokerjack', slug: 'stokerjack',
+  group: 'keyboard', tag: '60キー R3 / 砲弾型LED', specs: ['60キー', 'R3', '砲弾型LED'],
+  description: 'R3部品表と極性図で組み立て、USB・電池で動作確認。DYA Studio版の書き込みと4灯の読み方も紹介します。',
+  thumbSrc: `${base}guides/stokerjack/assets/r3-overview.png`,
+});
+
+guides.push({
+  href: `${base}cornix-firmware/`, title: 'CornixTP・Madula ファームウェアガイド', slug: 'cornix-firmware',
+  group: 'firmware', tag: 'Cornix / 3台への書き込み', mark: '×3',
+  description: '中央機器を選ぶと、3台へ書き込むUF2と、接続を最初からやり直す順序を確認できます。',
+});
+
+const groups = [
+  { id: 'keyboard', title: 'キーボード本体' },
+  { id: 'module', title: 'モジュール・追加デバイス' },
+  { id: 'firmware', title: 'ファームウェア・資料' },
+  { id: 'archive', title: '過去モデル' },
+].map((group) => ({ ...group, count: guides.filter((guide) => guide.group === group.id).length }));
+const groupTitle = Object.fromEntries(groups.map((group) => [group.id, group.title]));
+
+const keyboards = guides.filter((guide) => guide.group === 'keyboard');
+// The finder lists everything, newest product lines first within each group.
+const finderGuides = groups.flatMap((group) => guides.filter((guide) => guide.group === group.id));
+
+const tools = [
+  { href: 'https://klemodern.netlify.app/', title: 'Forma', tag: '配列エディター', description: 'ブラウザーでキーボードの配列を編集するツール。自分の作りたい配列を考えるときに使えます。' },
+  { href: 'https://github.com/te9no/ZMKHelperAndroid', title: 'ZMK Helper Android', tag: 'Android 8.0以降 / ファームウェア更新', description: 'Android端末からGitHub ActionsのZMKファームウェアを取得し、USBでUF2を書き込めるアプリ。対応機器ではBluetooth経由の更新も可能です。' },
+  { href: 'https://te9no.github.io/zmk-shield-fleet/', title: 'ZMK Shield Fleet', tag: 'ZMK / 変更・検証状況の管理', description: '複数のキーボードリポジトリに共通する変更の反映状況を、まとめて確認できるダッシュボードです。' },
+];
+
+const pageDescription = '自作キーボードのビルドガイド、製品の選び方、価格の試算をまとめた「なれはてぷれいぐらうんど」のサイトです。';
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content={pageDescription} />
+    <title>トップページ（更新版） / TEST | なれはてぷれいぐらうんど</title>
+    <link rel="icon" href={`${base}favicon.png`} type="image/png" />
+    <GoogleAnalytics />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #03040a;
+        --panel: rgba(6, 12, 24, .72);
+        --ink: #f8fbff;
+        --muted: rgba(248, 251, 255, .68);
+        --line: rgba(119, 234, 255, .26);
+        --cyan: #4de8ff;
+        --hot: #ff3d71;
+        --acid: #d7ff3f;
+        --gold: #ffbf4d;
+        --mono: 'Cascadia Code', Consolas, 'SFMono-Regular', monospace;
+        font-family: 'Yu Gothic', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+        font-synthesis: none;
+      }
+
+      * { box-sizing: border-box; }
+      html { min-height: 100%; background: var(--bg); scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
+      body {
+        min-height: 100vh;
+        margin: 0;
+        overflow-x: hidden;
+        color: var(--ink);
+        line-height: 1.8;
+        background:
+          radial-gradient(circle at 12% 6%, rgba(77, 232, 255, .22), transparent 30rem),
+          radial-gradient(circle at 90% 14%, rgba(255, 61, 113, .2), transparent 28rem),
+          linear-gradient(135deg, #03040a, #07111f 48%, #130711);
+        background-attachment: fixed;
+      }
+      /* Drifting grid behind everything, scanlines over everything. */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        background:
+          linear-gradient(90deg, rgba(77, 232, 255, .055) 1px, transparent 1px),
+          linear-gradient(rgba(77, 232, 255, .045) 1px, transparent 1px);
+        background-size: 38px 38px;
+        animation: grid-drift 9s linear infinite;
+      }
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        pointer-events: none;
+        background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .04) 0 1px, transparent 1px 5px);
+        mix-blend-mode: overlay;
+        opacity: .4;
+      }
+      #particle-field { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; opacity: .7; }
+      .cursor-light {
+        position: fixed; left: 0; top: 0; z-index: 18; width: 28rem; aspect-ratio: 1; border-radius: 50%;
+        pointer-events: none; background: radial-gradient(circle, rgba(77, 232, 255, .15), transparent 64%);
+        transform: translate(-50%, -50%); mix-blend-mode: screen;
+      }
+
+      a { color: var(--cyan); text-underline-offset: 4px; }
+      button, input { font: inherit; }
+      :focus-visible { outline: 2px solid var(--acid); outline-offset: 3px; }
+      [hidden] { display: none !important; }
+
+      .shell { width: min(1320px, calc(100% - 48px)); margin: 0 auto; }
+      .eyebrow, .kicker { margin: 0 0 1rem; color: var(--cyan); font: 700 .74rem var(--mono); letter-spacing: .18em; }
+      .eyebrow::before { content: "// "; color: var(--hot); }
+
+      .test-banner { position: relative; z-index: 11; margin: 0; border-bottom: 1px dashed var(--hot); padding: .45rem 1rem; background: rgba(3, 4, 10, .9); color: var(--muted); font-size: .78rem; text-align: center; }
+      .test-banner a { color: var(--cyan); }
+
+      /* ---- header */
+      .nav { position: sticky; top: 0; z-index: 10; border-bottom: 1px solid rgba(119, 234, 255, .14); background: rgba(3, 4, 10, .62); backdrop-filter: blur(18px); }
+      .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem 0; }
+      .brand { display: inline-flex; align-items: center; gap: .75rem; color: var(--ink); font-size: .9rem; font-weight: 900; letter-spacing: .1em; text-decoration: none; text-transform: uppercase; }
+      .brand-mark { width: 2.2rem; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 50%; background: conic-gradient(from 0deg, var(--cyan), var(--hot), var(--acid), var(--cyan)); box-shadow: 0 0 28px rgba(77, 232, 255, .4); animation: spin 6s linear infinite; }
+      .nav-links { display: flex; align-items: center; gap: .45rem; }
+      .nav-links a { border: 1px solid var(--line); border-radius: 999px; padding: .5rem .85rem; background: rgba(3, 7, 14, .54); color: var(--ink); font-size: .8rem; font-weight: 800; letter-spacing: .06em; text-decoration: none; transition: transform .18s ease, border-color .18s ease, background .18s ease; }
+      .nav-links a:hover { transform: translateY(-2px); border-color: rgba(215, 255, 63, .75); background: rgba(215, 255, 63, .12); }
+      .nav-links .nav-primary { border-color: rgba(215, 255, 63, .62); color: var(--acid); }
+
+      /* ---- hero */
+      .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; min-height: min(720px, calc(100vh - 120px)); padding: clamp(2.5rem, 5vw, 4.5rem) 0 clamp(2rem, 4vw, 3rem); }
+      .hero-copy { position: relative; min-width: 0; }
+      .kicker { display: inline-flex; border: 1px solid rgba(77, 232, 255, .38); border-radius: 999px; padding: .5rem .8rem; background: rgba(4, 10, 22, .68); animation: flicker 2.4s steps(1) infinite; }
+      .hero h1 { position: relative; margin: 0; font-size: clamp(3.4rem, 8.4vw, 9rem); line-height: .78; letter-spacing: -.1em; text-transform: uppercase; text-shadow: 0 .06em 0 rgba(255, 61, 113, .34), 0 0 56px rgba(77, 232, 255, .48); animation: title-pulse 5s ease-in-out infinite; }
+      .hero h1 span { display: block; }
+      .hero h1 .title-sub { margin-top: .06em; font-size: .48em; letter-spacing: .02em; color: transparent; -webkit-text-stroke: 1px rgba(248, 251, 255, .92); text-shadow: 0 0 34px rgba(77, 232, 255, .5); }
+      .hero h1::before, .hero h1::after { content: attr(data-text); position: absolute; inset: 0; white-space: pre-line; pointer-events: none; opacity: 0; }
+      .hero h1::before { color: var(--cyan); transform: translateX(.035em); animation: glitch-cyan 3.8s infinite; }
+      .hero h1::after { color: var(--hot); transform: translateX(-.035em); animation: glitch-hot 3.8s infinite; }
+      .tagline { margin: 1.6rem 0 0; font-size: clamp(1.4rem, 2.8vw, 2.2rem); font-weight: 900; line-height: 1.4; letter-spacing: -.02em; }
+      .tagline em { font-style: normal; color: var(--acid); text-shadow: 0 0 26px rgba(215, 255, 63, .45); }
+      .lead { max-width: 36rem; margin: .8rem 0 0; color: var(--muted); font-size: 1rem; }
+      .hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.8rem; }
+      .button { display: inline-flex; align-items: center; gap: .5rem; border: 1px solid var(--line); border-radius: 999px; padding: .85rem 1.3rem; background: rgba(3, 7, 14, .6); color: var(--ink); font-size: .92rem; font-weight: 800; text-decoration: none; transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease; }
+      .button:hover { transform: translateY(-3px); border-color: var(--cyan); box-shadow: 0 0 30px rgba(77, 232, 255, .25); }
+      .button.primary { border-color: var(--acid); background: var(--acid); color: #0a1200; box-shadow: 0 0 34px rgba(215, 255, 63, .3); }
+      .button.primary:hover { box-shadow: 0 0 46px rgba(215, 255, 63, .55); }
+
+      .visual { position: relative; overflow: clip; aspect-ratio: 1 / 1; border: 1px solid rgba(255, 255, 255, .16); border-radius: 36px; background: #000; box-shadow: 0 34px 120px rgba(0, 0, 0, .5), 0 0 0 1px rgba(77, 232, 255, .12), inset 0 0 90px rgba(77, 232, 255, .14); }
+      .visual::before { content: ""; position: absolute; inset: -20%; pointer-events: none; background: repeating-linear-gradient(90deg, transparent 0 34px, rgba(77, 232, 255, .1) 35px 36px), linear-gradient(110deg, transparent 28%, rgba(255, 255, 255, .3) 29%, transparent 31%); animation: sweep 4s linear infinite; }
+      .solstice-control { position: absolute; inset: 0 0 56px; z-index: 1; display: grid; place-items: center; border: 0; padding: 18px; background: transparent; cursor: grab; touch-action: pan-y pinch-zoom; user-select: none; perspective: 800px; }
+      .solstice-control[data-dragging] { cursor: grabbing; }
+      .solstice-control:focus-visible { outline: 2px solid var(--cyan); outline-offset: -6px; border-radius: 28px; }
+      .solstice-art { position: relative; width: 100%; height: 100%; pointer-events: none; isolation: isolate; transform: rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg)); }
+      .solstice-logo { display: block; width: 100%; height: 100%; object-fit: contain; }
+      .solstice-tools { position: absolute; inset: auto 16px 12px; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #c5d2dc; font-size: .72rem; line-height: 1.6; }
+      .solstice-tools p { margin: 0; }
+      .solstice-reset { min-height: 40px; border: 1px solid #627887; border-radius: 12px; padding: 0 12px; background: #101822; color: #fff; cursor: pointer; white-space: nowrap; }
+      .solstice-reset:hover { border-color: var(--cyan); }
+
+      /* ---- panels share one HUD frame: glass, neon edge, corner brackets */
+      .action, .guide, .row, .tool {
+        position: relative;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        color: var(--ink);
+        text-decoration: none;
+        backdrop-filter: blur(6px);
+        transition: transform .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease;
+      }
+      .action::after, .guide::after, .tool::after {
+        content: "";
+        position: absolute;
+        inset: 8px;
+        pointer-events: none;
+        border-radius: inherit;
+        background:
+          linear-gradient(var(--cyan), var(--cyan)) left top / 14px 1px no-repeat,
+          linear-gradient(var(--cyan), var(--cyan)) left top / 1px 14px no-repeat,
+          linear-gradient(var(--hot), var(--hot)) right bottom / 14px 1px no-repeat,
+          linear-gradient(var(--hot), var(--hot)) right bottom / 1px 14px no-repeat;
+        opacity: 0;
+        transition: opacity .2s ease, inset .2s ease;
+      }
+      .action:hover::after, .guide:hover::after, .tool:hover::after { inset: 5px; opacity: 1; }
+      .action:hover, .guide:hover, .tool:hover { transform: translateY(-6px); border-color: rgba(255, 191, 77, .72); background: rgba(15, 28, 52, .84); box-shadow: 0 26px 70px rgba(77, 232, 255, .14); }
+
+      /* ---- three steps */
+      .action-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding-bottom: clamp(3rem, 6vw, 5rem); }
+      .action { display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; padding: 1.4rem 1.5rem 1.3rem; background: linear-gradient(135deg, rgba(5, 15, 32, .82), rgba(33, 7, 24, .62)); }
+      .action::before { content: ""; position: absolute; inset: -60% -90%; pointer-events: none; background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, .34), transparent 58%); transform: translateX(-40%); animation: shine 4.2s ease-in-out infinite; }
+      .action:nth-child(2)::before { animation-delay: -1.4s; }
+      .action:nth-child(3)::before { animation-delay: -2.8s; }
+      .action > span { position: relative; color: var(--cyan); font: 700 .72rem var(--mono); letter-spacing: .16em; }
+      .action strong { position: relative; margin-top: .9rem; font-size: clamp(1.5rem, 2.6vw, 2.1rem); line-height: 1.2; }
+      .action p { position: relative; margin: .6rem 0 1.1rem; color: var(--muted); font-size: .86rem; }
+      .action b { position: relative; margin-top: auto; color: var(--acid); font-size: .82rem; letter-spacing: .04em; }
+      .action-primary { border-color: rgba(215, 255, 63, .64); background: linear-gradient(135deg, rgba(21, 38, 31, .92), rgba(17, 29, 13, .72)); }
+
+      /* ---- sections */
+      .section { padding: clamp(3rem, 6vw, 5rem) 0; border-top: 1px solid rgba(119, 234, 255, .14); }
+      .section-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 2rem; }
+      .section-title { margin: 0; font-size: clamp(2rem, 5vw, 4rem); line-height: 1.05; letter-spacing: -.05em; text-shadow: 0 0 40px rgba(77, 232, 255, .3); }
+      .section-intro { max-width: 34rem; margin: 0; color: var(--muted); font-size: .92rem; }
+
+      /* ---- keyboards */
+      .keyboard-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+      .guide { display: flex; flex-direction: column; overflow: hidden; border-radius: 24px; }
+      .keyboard-grid .guide { grid-column: span 2; }
+      .keyboard-grid .guide:nth-child(-n+2) { grid-column: span 3; }
+      .guide-thumb { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--line); background: #03040a; }
+      .keyboard-grid .guide:nth-child(-n+2) .guide-thumb { aspect-ratio: 16 / 9; }
+      .guide-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(.92) contrast(1.04); transition: transform .45s ease, filter .3s ease; }
+      /* Photos sit under a cyan-to-pink wash until hovered. */
+      .guide-thumb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(77, 232, 255, .2), transparent 45%, rgba(255, 61, 113, .2)), linear-gradient(transparent 60%, rgba(3, 4, 10, .7)); mix-blend-mode: screen; opacity: .7; transition: opacity .3s ease; }
+      .guide:hover .guide-thumb img { transform: scale(1.05); filter: none; }
+      .guide:hover .guide-thumb::after { opacity: .15; }
+      .guide-body { display: flex; flex: 1; flex-direction: column; padding: 1.2rem 1.3rem 1.3rem; }
+      .guide-tag { color: var(--cyan); font: 700 .72rem var(--mono); letter-spacing: .08em; }
+      .guide strong { margin-top: .5rem; font-size: 1.5rem; line-height: 1.3; overflow-wrap: anywhere; }
+      .guide-description { margin: .55rem 0 0; color: var(--muted); font-size: .86rem; }
+      .specs { display: flex; flex-wrap: wrap; gap: 6px; margin: 1rem 0 0; padding: 0; list-style: none; }
+      .specs li { border: 1px solid rgba(119, 234, 255, .3); border-radius: 6px; padding: .1rem .6rem; background: rgba(77, 232, 255, .07); color: #dff9ff; font: 700 .72rem var(--mono); }
+      .guide-more { margin-top: auto; padding-top: 1.1rem; color: var(--acid); font-size: .8rem; font-weight: 800; letter-spacing: .06em; }
+
+      /* ---- finder */
+      .finder-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 1.25rem; }
+      .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+      .filters button { border: 1px solid var(--line); border-radius: 999px; padding: .5rem 1rem; background: rgba(3, 7, 14, .54); color: var(--ink); font-size: .84rem; font-weight: 800; cursor: pointer; transition: border-color .18s ease, background .18s ease, box-shadow .18s ease; }
+      .filters button small { margin-left: .4rem; color: var(--cyan); font: 700 .72rem var(--mono); }
+      .filters button:hover { border-color: rgba(215, 255, 63, .75); }
+      .filters button[aria-pressed="true"] { border-color: var(--acid); background: rgba(215, 255, 63, .14); color: var(--acid); box-shadow: 0 0 24px rgba(215, 255, 63, .22); }
+      .filters button[aria-pressed="true"] small { color: var(--acid); }
+      .search { flex: 1 1 14rem; max-width: 24rem; margin-left: auto; }
+      .search input { width: 100%; border: 1px solid var(--line); border-radius: 999px; padding: .65rem 1.1rem; background: rgba(3, 7, 14, .7); color: var(--ink); font-size: .9rem; }
+      .search input::placeholder { color: rgba(248, 251, 255, .42); }
+      .search input:focus { border-color: var(--cyan); box-shadow: 0 0 24px rgba(77, 232, 255, .22); outline: none; }
+      .finder-status { margin: 0 0 1rem; color: var(--muted); font: .76rem var(--mono); letter-spacing: .06em; }
+      .finder-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+      .row { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 1rem; align-items: center; height: 100%; border-radius: 18px; padding: 10px 1rem 10px 10px; }
+      .row:hover { transform: translateX(4px); border-color: var(--cyan); background: rgba(15, 28, 52, .84); box-shadow: -4px 0 0 var(--hot), 0 14px 40px rgba(77, 232, 255, .12); }
+      .row-thumb { display: grid; place-items: center; overflow: hidden; aspect-ratio: 4 / 3; border: 1px solid rgba(119, 234, 255, .2); border-radius: 12px; background: linear-gradient(135deg, #061223, #1a0716); color: var(--acid); font: 700 1.1rem var(--mono); letter-spacing: .08em; text-shadow: 0 0 18px rgba(215, 255, 63, .6); }
+      .row-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+      .row-group { color: var(--cyan); font: 700 .66rem var(--mono); letter-spacing: .08em; }
+      .row strong { display: block; font-size: 1.05rem; line-height: 1.45; overflow-wrap: anywhere; }
+      .row p { display: -webkit-box; overflow: hidden; margin: .2rem 0 0; color: var(--muted); font-size: .78rem; line-height: 1.6; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+      .finder-empty { border: 1px dashed var(--line); border-radius: 18px; padding: 2rem; color: var(--muted); text-align: center; }
+
+      /* ---- tools */
+      .tool-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+      .tool { display: flex; flex-direction: column; border-radius: 22px; padding: 1.3rem 1.4rem; }
+      .tool strong { margin-top: .45rem; font-size: 1.3rem; }
+      .tool p { margin: .45rem 0 1rem; color: var(--muted); font-size: .84rem; }
+      .tool b { margin-top: auto; color: var(--acid); font-size: .8rem; letter-spacing: .04em; }
+
+      /* ---- footer */
+      .site-footer { border-top: 1px solid var(--line); background: rgba(3, 4, 10, .7); color: var(--muted); }
+      .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem 3rem; padding: 2.5rem 0 3rem; font-size: .84rem; }
+      .footer-inner strong { color: var(--ink); font-size: .95rem; letter-spacing: .08em; }
+      .footer-inner p { margin: .4rem 0 0; font-family: var(--mono); font-size: .74rem; }
+      .site-footer nav { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; max-width: 34rem; }
+      .site-footer a { color: var(--ink); }
+      .site-footer a:hover { color: var(--acid); }
+
+      @keyframes grid-drift { to { background-position: 38px 38px; } }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @keyframes flicker { 0%, 78%, 82%, 100% { opacity: 1; } 79% { opacity: .35; } }
+      @keyframes title-pulse { 50% { filter: saturate(1.45); transform: translateY(-.025em); } }
+      @keyframes glitch-cyan { 0%, 86%, 94%, 100% { opacity: 0; clip-path: inset(0); } 87% { opacity: .85; clip-path: inset(0 0 68%); } 90% { opacity: .75; clip-path: inset(44% 0 26%); } }
+      @keyframes glitch-hot { 0%, 86%, 94%, 100% { opacity: 0; clip-path: inset(0); } 88% { opacity: .75; clip-path: inset(18% 0 58%); } 91% { opacity: .7; clip-path: inset(72% 0 0); } }
+      @keyframes shine { 0%, 42% { transform: translateX(-42%); opacity: 0; } 55% { opacity: .7; } 72%, 100% { transform: translateX(42%); opacity: 0; } }
+      @keyframes sweep { to { transform: translateX(16%) skewX(-8deg); } }
+
+      @media (max-width: 960px) {
+        .hero { grid-template-columns: 1fr; min-height: 0; }
+        .visual { max-width: 26rem; }
+        .keyboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .keyboard-grid .guide, .keyboard-grid .guide:nth-child(-n+2) { grid-column: auto; }
+        .keyboard-grid .guide:nth-child(-n+2) .guide-thumb { aspect-ratio: 16 / 10; }
+        .tool-grid { grid-template-columns: 1fr; }
+        .search { margin-left: 0; max-width: none; }
+      }
+
+      @media (max-width: 680px) {
+        .shell { width: min(100% - 28px, 1320px); }
+        .brand > span:last-child { display: none; }
+        .nav-links { gap: .3rem; }
+        .nav-links a { padding: .45rem .6rem; font-size: .7rem; letter-spacing: .02em; white-space: nowrap; }
+        .nav-links a:nth-last-child(-n+2) { display: none; }
+        .hero h1 { font-size: clamp(2.9rem, 14.5vw, 4.2rem); }
+        .kicker { font-size: .62rem; letter-spacing: .1em; }
+        .action-grid, .keyboard-grid, .finder-list { grid-template-columns: 1fr; }
+        .action { border-radius: 18px; padding: 1.1rem 1.2rem; }
+        .guide { border-radius: 18px; }
+        .guide strong { font-size: 1.3rem; }
+        .row { grid-template-columns: 92px minmax(0, 1fr); gap: .8rem; border-radius: 14px; }
+        .filters { flex-wrap: nowrap; overflow-x: auto; margin: 0 -14px; padding: 2px 14px 6px; }
+        .filters button { white-space: nowrap; }
+        .visual { border-radius: 24px; }
+        .test-banner { font-size: .7rem; }
+      }
+
+      /* Respect the OS setting: keep the look, drop the motion. */
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation: none !important; transition: none !important; }
+        html { scroll-behavior: auto; }
+        #particle-field, .cursor-light { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <KonamiTheme />
+    <canvas id="particle-field" aria-hidden="true"></canvas>
+    <div class="cursor-light" aria-hidden="true"></div>
+    <p class="test-banner">TEST / 試作公開　トップページの更新版です。ガイドのリンクは<a href={`${base}test/guides/`}>更新版ガイド</a>を開きます。<a href={base}>現在のトップページはこちら</a></p>
+
+    <header class="nav">
+      <div class="shell nav-inner">
+        <a class="brand" href={`${base}test/top/`}><span class="brand-mark" aria-hidden="true"></span><span>Narehate Playground</span></a>
+        <nav class="nav-links" aria-label="メインメニュー">
+          <a class="nav-primary" href={`${base}test/choose/`}>はじめての方へ</a>
+          <a href={`${base}price/`}>価格を試す</a>
+          <a href="#guides">ガイド</a>
+          <a href="#tools">ツール</a>
+          <a href="https://te9no.booth.pm/">BOOTH</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div class="shell">
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="kicker">CUSTOM KEYBOARD / HARDWARE / FIRMWARE</p>
+            <h1 data-text={`NAREHATE
+PLAYGROUND`}><span>NAREHATE</span><span class="title-sub">PLAYGROUND</span></h1>
+            <p class="tagline">選ぶ。確かめる。<em>組み立てる。</em></p>
+            <p class="lead">なれはてぷれいぐらうんどのキーボードを、自分に合う一台の選び方から、必要な費用、組み立ての手順までまとめています。</p>
+            <div class="hero-actions">
+              <a class="button primary" href={`${base}test/choose/`}>はじめての1台を選ぶ →</a>
+              <a class="button" href="#guides">ビルドガイドを探す</a>
+            </div>
+          </div>
+          <div class="visual">
+            <button class="solstice-control" type="button" aria-label="Solsticeくんを回す" aria-describedby="solstice-help" data-equinox-src={`${base}equinox.jpg`}>
+              <span class="solstice-art"><img class="solstice-logo" src={`${base}Polaris.jpg`} alt="" draggable="false" /></span>
+            </button>
+            <div class="solstice-tools">
+              <p id="solstice-help">ドラッグ・横スワイプで回転<br /><span class="solstice-status" role="status">回し続けると…？（矢印キーも対応）</span></p>
+              <button class="solstice-reset" type="button">元に戻す</button>
+            </div>
+          </div>
+        </section>
+
+        <nav class="action-grid" aria-label="はじめの3ステップ">
+          <a class="action action-primary" href={`${base}test/choose/`}><span>01 / CHOOSE</span><strong>選ぶ</strong><p>配列、スイッチ、ポインティングデバイスの違いから製品を比較します。</p><b>はじめての方へ →</b></a>
+          <a class="action" href={`${base}price/`}><span>02 / ESTIMATE</span><strong>確かめる</strong><p>本体と部品を選び、必要な費用と買うものの一覧を確認します。</p><b>価格を試す →</b></a>
+          <a class="action" href="#guides"><span>03 / BUILD</span><strong>組み立てる</strong><p>製品別の手順と、ファームウェアの書き込み方を探します。</p><b>ガイドを探す →</b></a>
+        </nav>
+      </div>
+
+      <section class="section" id="keyboards" aria-labelledby="keyboards-title">
+        <div class="shell">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">KEYBOARDS</p>
+              <h2 class="section-title" id="keyboards-title">キーボード本体</h2>
+            </div>
+            <p class="section-intro">キー数、スイッチ、ポインティングデバイス、電池の違いを見比べて、作りたい一台のガイドを開けます。</p>
+          </div>
+          <div class="keyboard-grid">
+            {keyboards.map((guide, index) => (
+              <a class="guide" href={guide.href}>
+                <span class="guide-thumb">
+                  {guide.thumb && <Image src={guide.thumb} alt="" width={960} height={600} fit="cover" loading={index < 2 ? 'eager' : 'lazy'} />}
+                  {guide.thumbSrc && <img src={guide.thumbSrc} alt="" loading="lazy" decoding="async" />}
+                </span>
+                <span class="guide-body">
+                  <span class="guide-tag">{guide.tag}</span>
+                  <strong>{guide.title}</strong>
+                  <p class="guide-description">{guide.description}</p>
+                  {guide.specs && <ul class="specs" aria-label="主な仕様">{guide.specs.map((spec) => <li>{spec}</li>)}</ul>}
+                  <span class="guide-more" aria-hidden="true">ビルドガイドを開く →</span>
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="guides" aria-labelledby="guides-title">
+        <div class="shell">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">BUILD GUIDES</p>
+              <h2 class="section-title" id="guides-title">ガイドを探す</h2>
+            </div>
+            <p class="section-intro">本体、追加デバイス、ファームウェア、過去モデルのガイドをすべて載せています。分類やキーワードで絞り込めます。</p>
+          </div>
+          <div class="finder-tools">
+            <div class="filters" role="group" aria-label="分類で絞り込む">
+              <button type="button" data-filter="all" aria-pressed="true">すべて<small>{finderGuides.length}</small></button>
+              {groups.map((group) => (
+                <button type="button" data-filter={group.id} aria-pressed="false">{group.title}<small>{group.count}</small></button>
+              ))}
+            </div>
+            <label class="search">
+              <input type="search" id="guide-search" placeholder="キーワードで探す（例：トラックボール）" aria-label="ガイドをキーワードで探す" autocomplete="off" />
+            </label>
+          </div>
+          <p class="finder-status" role="status" aria-live="polite">{finderGuides.length}件を表示しています</p>
+          <ul class="finder-list">
+            {finderGuides.map((guide) => (
+              <li data-group={guide.group} data-text={`${guide.title} ${guide.tag} ${guide.description} ${groupTitle[guide.group]}`.toLowerCase()}>
+                <a class="row" href={guide.href}>
+                  <span class="row-thumb" aria-hidden="true">
+                    {guide.thumb && <Image src={guide.thumb} alt="" width={232} height={174} fit="cover" loading="lazy" />}
+                    {guide.thumbSrc && <img src={guide.thumbSrc} alt="" loading="lazy" decoding="async" />}
+                    {!guide.thumb && !guide.thumbSrc && guide.mark}
+                  </span>
+                  <span>
+                    <span class="row-group">{groupTitle[guide.group]} ・ {guide.tag}</span>
+                    <strong>{guide.title}</strong>
+                    <p>{guide.description}</p>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p class="finder-empty" hidden>条件に合うガイドがありません。分類を「すべて」に戻すか、別のキーワードで試してください。</p>
+        </div>
+      </section>
+
+      <section class="section" id="tools" aria-labelledby="tools-title">
+        <div class="shell">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">TOOLS</p>
+              <h2 class="section-title" id="tools-title">ツール</h2>
+            </div>
+            <p class="section-intro">キーボードの設計やファームウェアの更新に使える、制作したツールです。</p>
+          </div>
+          <div class="tool-grid">
+            {tools.map((tool) => (
+              <a class="tool" href={tool.href}>
+                <span class="guide-tag">{tool.tag}</span>
+                <strong>{tool.title}</strong>
+                <p>{tool.description}</p>
+                <b aria-hidden="true">外部サイトを開く ↗</b>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <div>
+          <strong>なれはてぷれいぐらうんど</strong>
+          <p>Narehate Playground / Custom keyboard build guides</p>
+        </div>
+        <nav aria-label="関連リンク">
+          <a href={`${base}test/guides/91repositories/`}>リポジトリ一覧</a>
+          <a href={`${base}test/guides/90firmwareguide/`}>ファームウェアの書き込み方</a>
+          <a href="https://te9no.booth.pm/">BOOTH</a>
+          <a href="https://note.com/teporz">note</a>
+          <a href="https://zenn.dev/te9no">Zenn</a>
+          <a href="https://x.com/teporz">X</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script>
+      // ---- guide finder: one group filter combined with a keyword
+      const items = Array.from(document.querySelectorAll<HTMLElement>('.finder-list > li'));
+      const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.filters button'));
+      const search = document.querySelector<HTMLInputElement>('#guide-search')!;
+      const finderStatus = document.querySelector<HTMLElement>('.finder-status')!;
+      const empty = document.querySelector<HTMLElement>('.finder-empty')!;
+      let activeGroup = 'all';
+
+      const applyFilter = () => {
+        const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        let shown = 0;
+        for (const item of items) {
+          const inGroup = activeGroup === 'all' || item.dataset.group === activeGroup;
+          const matches = words.every((word) => item.dataset.text!.includes(word));
+          item.hidden = !(inGroup && matches);
+          if (!item.hidden) shown += 1;
+        }
+        finderStatus.textContent = `${shown}件を表示しています`;
+        empty.hidden = shown > 0;
+      };
+
+      for (const button of filterButtons) {
+        button.addEventListener('click', () => {
+          activeGroup = button.dataset.filter!;
+          for (const other of filterButtons) other.setAttribute('aria-pressed', String(other === button));
+          applyFilter();
+        });
+      }
+      search.addEventListener('input', applyFilter);
+
+      // ---- the mascot: drag to rotate, keep turning for a surprise
+      const control = document.querySelector<HTMLButtonElement>('.solstice-control')!;
+      const logo = document.querySelector<HTMLImageElement>('.solstice-logo')!;
+      const artwork = document.querySelector<HTMLElement>('.solstice-art')!;
+      const reset = document.querySelector<HTMLButtonElement>('.solstice-reset')!;
+      const status = document.querySelector<HTMLElement>('.solstice-status')!;
+      let yaw = 0;
+      let pitch = 0;
+      let rotationDistance = 0;
+      let transformed = false;
+      const originalSrc = logo.src;
+      const equinoxSrc = control.dataset.equinoxSrc!;
+      // Load the second artwork before the surprise is triggered.
+      const equinoxImage = new Image();
+      equinoxImage.src = equinoxSrc;
+      const rotate = (degrees: number) => {
+        yaw += degrees;
+        rotationDistance += Math.abs(degrees);
+        if (!transformed && rotationDistance >= 360 * 3) {
+          transformed = true;
+          logo.src = equinoxSrc;
+          control.setAttribute('aria-label', 'Equinoxくんを回す');
+          status.textContent = 'Equinoxくんに変身！';
+        }
+      };
+      let drag: { id: number; x: number; y: number } | null = null;
+      const render = () => {
+        pitch = Math.max(-50, Math.min(50, pitch));
+        yaw %= 360;
+        artwork.style.setProperty('--pitch', `${pitch}deg`);
+        artwork.style.setProperty('--yaw', `${yaw}deg`);
+      };
+      const stop = () => {
+        const id = drag?.id;
+        drag = null;
+        control.removeAttribute('data-dragging');
+        if (id !== undefined && control.hasPointerCapture(id)) control.releasePointerCapture(id);
+      };
+      const restore = () => {
+        stop();
+        yaw = 0;
+        pitch = 0;
+        rotationDistance = 0;
+        transformed = false;
+        logo.src = originalSrc;
+        control.setAttribute('aria-label', 'Solsticeくんを回す');
+        status.textContent = '回し続けると…？（矢印キーも対応）';
+        render();
+      };
+      control.addEventListener('pointerdown', (event) => {
+        if (!event.isPrimary || event.button !== 0 || drag) return;
+        drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        control.setPointerCapture(event.pointerId);
+        control.setAttribute('data-dragging', '');
+      });
+      control.addEventListener('pointermove', (event) => {
+        if (!drag || drag.id !== event.pointerId) return;
+        rotate((event.clientX - drag.x) * .7);
+        // Keep vertical touch gestures available for scrolling the page.
+        if (event.pointerType !== 'touch') pitch -= (event.clientY - drag.y) * .4;
+        drag.x = event.clientX;
+        drag.y = event.clientY;
+        render();
+      });
+      for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+        control.addEventListener(name, stop);
+      }
+      control.addEventListener('keydown', (event) => {
+        if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'Escape'].includes(event.key)) return;
+        event.preventDefault();
+        if (event.key === 'ArrowLeft') rotate(-15);
+        if (event.key === 'ArrowRight') rotate(15);
+        if (event.key === 'ArrowUp') pitch += 10;
+        if (event.key === 'ArrowDown') pitch -= 10;
+        if (event.key === 'Home' || event.key === 'Escape') restore();
+        render();
+      });
+      // Native keyboard / assistive activation rotates without a drag.
+      control.addEventListener('click', (event) => {
+        if (event.detail === 0) { rotate(30); render(); }
+      });
+      reset.addEventListener('click', restore);
+      window.addEventListener('blur', stop);
+    </script>
+    <script is:inline>
+      (() => {
+        const canvas = document.getElementById('particle-field');
+        const ctx = canvas.getContext('2d');
+        const cursor = document.querySelector('.cursor-light');
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const pointer = { x: -999, y: -999 };
+        let width = 0;
+        let height = 0;
+        let particles = [];
+        let frame = 0;
+
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = window.innerWidth;
+          height = window.innerHeight;
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          particles = Array.from({ length: Math.min(90, Math.floor(width / 14)) }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.7,
+            vy: (Math.random() - 0.5) * 0.7,
+            r: Math.random() * 1.7 + 0.4,
+          }));
+        }
+
+        function draw() {
+          ctx.clearRect(0, 0, width, height);
+          for (const p of particles) {
+            const dx = p.x - pointer.x;
+            const dy = p.y - pointer.y;
+            const dist = Math.max(Math.sqrt(dx * dx + dy * dy), 1);
+            if (dist < 150) {
+              p.vx += dx / dist * 0.015;
+              p.vy += dy / dist * 0.015;
+            }
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vx *= 0.985;
+            p.vy *= 0.985;
+            if (p.x < 0 || p.x > width) p.vx *= -1;
+            if (p.y < 0 || p.y > height) p.vy *= -1;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(77, 232, 255, .72)';
+            ctx.fill();
+          }
+          for (let i = 0; i < particles.length; i++) {
+            for (let j = i + 1; j < particles.length; j++) {
+              const a = particles[i];
+              const b = particles[j];
+              const dx = a.x - b.x;
+              const dy = a.y - b.y;
+              const dist = Math.sqrt(dx * dx + dy * dy);
+              if (dist < 110) {
+                ctx.strokeStyle = `rgba(77, 232, 255, ${0.18 * (1 - dist / 110)})`;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.stroke();
+              }
+            }
+          }
+          frame = requestAnimationFrame(draw);
+        }
+
+        function sync() {
+          cancelAnimationFrame(frame);
+          if (!reduceMotion.matches && !document.hidden) draw();
+          else ctx.clearRect(0, 0, width, height);
+        }
+
+        window.addEventListener('resize', resize);
+        window.addEventListener('pointermove', (event) => {
+          pointer.x = event.clientX;
+          pointer.y = event.clientY;
+          cursor.style.transform = `translate(${event.clientX - 224}px, ${event.clientY - 224}px)`;
+        });
+        document.addEventListener('visibilitychange', sync);
+        reduceMotion.addEventListener('change', sync);
+        resize();
+        sync();
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,79 @@
+---
+import GoogleAnalytics from '../../components/GoogleAnalytics.astro';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
+
+// Pages that are published for review before they replace or join the main site.
+const entries = [
+  {
+    href: `${base}test/top/`,
+    label: 'TOP',
+    title: '更新版トップページ',
+    description: 'ガイドのカードに写真を付け、分類とファームウェアの入口を整理したトップページの更新版です。',
+  },
+  {
+    href: `${base}test/guides/`,
+    label: 'GUIDES',
+    title: '更新版ビルドガイド',
+    description: '文体・手順・注意書き・写真の説明を見直した、全ガイドの更新版です。現在公開中の版と見比べられます。',
+  },
+  {
+    href: `${base}test/choose/`,
+    label: 'CHOOSE',
+    title: 'はじめての1台を選ぶ',
+    description: '配列の違い、製品比較、変えられることを確認できます。必要部品を含む推奨構成から試算できます。',
+  },
+];
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>TEST / 試作公開 | Narehate Playground</title>
+    <link rel="icon" href={`${base}favicon.png`} type="image/png" />
+    <GoogleAnalytics />
+    <style>
+      :root { color-scheme: dark; --bg:#05070d; --card:rgba(3, 8, 18, .72); --ink:#f6f8ff; --muted:rgba(246,248,255,.72); --line:rgba(77,232,255,.24); --cyan:#4de8ff; --hot:#ff3d71; --dark:#02060d; --lime:#d7ff3f; --acid:#d7ff3f; }
+      * { box-sizing: border-box; }
+      body { margin: 0; color: var(--ink); font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", sans-serif; background: radial-gradient(circle at 20% 0%, rgba(77,232,255,.18), transparent 28rem), radial-gradient(circle at 95% 10%, rgba(255,61,113,.12), transparent 26rem), var(--bg); background-attachment: fixed; }
+      main { width: min(1100px, calc(100% - 32px)); margin: 0 auto; padding: 2rem 0 5rem; }
+      a { color: var(--cyan); }
+      a:focus-visible { outline: 2px solid var(--acid); outline-offset: 3px; }
+      .back { display: inline-flex; margin-bottom: 2rem; border: 1px solid var(--line); border-radius: 10px; padding: .55rem .9rem; background: var(--card); text-decoration: none; color: var(--ink); font-size: .88rem; font-weight: 700; }
+      .back:hover { border-color: var(--cyan); background: rgba(77, 232, 255, .08); }
+      .badge { display: inline-block; border: 1px dashed var(--hot); border-radius: 999px; padding: .25rem .7rem; font-size: .75rem; font-weight: 800; letter-spacing: .12em; }
+      h1 { margin: .75rem 0; font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1.35; }
+      p { color: var(--muted); line-height: 1.85; }
+      ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; margin: 2rem 0; padding: 0; list-style: none; }
+      li a { display: flex; flex-direction: column; height: 100%; border: 1px solid var(--line); border-radius: 14px; padding: 1.2rem 1.3rem; background: var(--card); color: var(--ink); text-decoration: none; transition: border-color .18s ease, background .18s ease; }
+      li a:hover { border-color: var(--acid); background: rgba(15, 28, 52, .84); }
+      li small { color: var(--cyan); font-family: "Cascadia Code", Consolas, monospace; font-size: .72rem; letter-spacing: .14em; }
+      li strong { display: block; margin-top: .6rem; font-size: 1.25rem; line-height: 1.4; }
+      li p { margin: .6rem 0 1rem; font-size: .9rem; }
+      li span { margin-top: auto; color: var(--acid); font-size: .8rem; font-weight: 800; }
+      .published { border-top: 1px solid var(--line); padding-top: 1.5rem; font-size: .9rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="back" href={base}>← トップページへ</a>
+      <div><span class="badge">TEST / 試作公開</span></div>
+      <h1>公開前のページ</h1>
+      <p>正式に公開する前の、確認用のページを置いています。内容は予告なく変わることがあります。</p>
+      <ul>
+        {entries.map((entry) => (
+          <li>
+            <a href={entry.href}>
+              <small>{entry.label}</small>
+              <strong>{entry.title}</strong>
+              <p>{entry.description}</p>
+              <span aria-hidden="true">開く →</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="published">価格シミュレータは正式公開しました：<a href={`${base}price/`}>価格シミュレータを開く</a></p>
+    </main>
+  </body>
+</html>
