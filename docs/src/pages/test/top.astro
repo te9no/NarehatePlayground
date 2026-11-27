@@ -1,5 +1,5 @@
 ---
-import { Image, getImage } from 'astro:assets';
+import { Image } from 'astro:assets';
 import GoogleAnalytics from '../../components/GoogleAnalytics.astro';
 import KonamiTheme from '../../components/KonamiTheme.astro';
 import thumbSparAkasha from '../../content/docs/guides/SparAkasha/image11.png';
@@ -18,26 +18,28 @@ import thumbSolstice from '../../content/docs/guides/GeaconSolstice/img11.png';
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
 const guideModules = import.meta.glob('../../content/docs/guides-test/*.{md,mdx}', { eager: true });
 
-// Card metadata. Titles and descriptions come from each guide's frontmatter;
-// `specs` repeats the purchase checklist of the guide as a short readout.
+// Polaris, Solstice, Equinox: the products are named after the sky, so the
+// page is an observatory. The mascot is the sun, the products orbit it, and
+// every guide is an entry in the catalogue below.
+// `line` restates what each guide's purchase checklist already says.
 const guideInfo = {
-  '10sparakasha': { group: 'archive', tag: 'Lotus / 分割', thumb: thumbSparAkasha },
-  '11marimo': { group: 'module', tag: '補助入力デバイス', thumb: thumbMaRiMo },
-  '20geaconpolaris': { group: 'keyboard', tag: 'GRIN / 分割', thumb: thumbPolaris, specs: [['KEYS', '46'], ['SWITCH', 'Choc V2'], ['POINTING', '左右にモジュール'], ['POWER', '単4 Ni-MH ×2']] },
-  '21berkut51': { group: 'keyboard', tag: '一体型 / トラックボール', thumb: thumbBerkut, specs: [['KEYS', '48'], ['SWITCH', 'MX互換'], ['POINTING', '中央にトラックボール'], ['POWER', '単4 Ni-MH ×1']] },
-  '22sparakashaananta': { group: 'keyboard', tag: 'Lotus / 分割', thumb: thumbAnanta, specs: [['KEYS', '46'], ['SWITCH', 'MX／Choc V2／ALPS'], ['POINTING', '左右にモジュール'], ['POWER', '単3 Ni-MH ×2']] },
-  '23cornixtp': { group: 'module', tag: 'Cornix用拡張', thumb: thumbCornixTP },
-  '24madula': { group: 'module', tag: 'Cornix用Central / 3キー', thumb: thumbMadula },
-  '25geaconequinox': { group: 'keyboard', tag: '分割 / ダイヤル＋トラックボール', thumb: thumbEquinox, specs: [['KEYS', 'US 63／JIS 64'], ['SWITCH', 'Choc V2'], ['POINTING', 'ダイヤル＋19mmボール'], ['POWER', '単3 ×2']] },
-  '26lowprofiletrackball19': { group: 'module', tag: '19mm / トラックボール', thumb: thumbTrackball19 },
-  '30solkatstice': { group: 'archive', tag: '40キー / 一体型', thumb: thumbSolkatstice },
-  '31geacon': { group: 'archive', tag: 'GRIN / 一体型', thumb: thumbGeacon },
-  '32geaconsolstice': { group: 'archive', tag: 'GRIN / 分割', thumb: thumbSolstice },
-  '90firmwareguide': { group: 'firmware', tag: 'ZMK / ファームウェア' },
-  '91repositories': { group: 'firmware', tag: 'GitHub / 公開ソース' },
+  '20geaconpolaris': { group: 'keyboard', thumb: thumbPolaris, line: '左右にモジュールを載せられる46キーの分割キーボード', specs: ['46キー', 'Choc V2', '単4 Ni-MH ×2'] },
+  '21berkut51': { group: 'keyboard', thumb: thumbBerkut, line: '中央にトラックボールを据えた、左右のキー部が動く一体型', specs: ['48キー', 'MX互換', '単4 Ni-MH ×1'] },
+  '22sparakashaananta': { group: 'keyboard', thumb: thumbAnanta, line: 'MX・Choc V2・ALPSから選べる46キーの分割キーボード', specs: ['46キー', '左右にモジュール', '単3 Ni-MH ×2'] },
+  '25geaconequinox': { group: 'keyboard', thumb: thumbEquinox, line: '左手に光学ダイヤル、右手にトラックボールを備えた分割キーボード', specs: ['US 63／JIS 64キー', 'Choc V2', '単3 ×2'] },
+  '11marimo': { group: 'module', thumb: thumbMaRiMo, line: '6つのキーと3つのモジュールスロットを持つ入力デバイス' },
+  '23cornixtp': { group: 'module', thumb: thumbCornixTP, line: 'Cornixにトラックパッドを足す中央ユニット' },
+  '24madula': { group: 'module', thumb: thumbMadula, line: '左右のCornixをつなぐ、3キーとポインティングデバイスの中央ユニット' },
+  '26lowprofiletrackball19': { group: 'module', thumb: thumbTrackball19, short: 'Trackball 19', line: '薄いキーボードに収まる19mmのトラックボール' },
+  '90firmwareguide': { group: 'firmware', line: 'UF2の選び方から書き込み、復旧までの共通手順' },
+  '91repositories': { group: 'firmware', line: 'ファームウェアとツールの公開先をまとめた一覧' },
+  '10sparakasha': { group: 'archive', thumb: thumbSparAkasha, line: 'MeKaBuのモジュールを使う46キーの分割キーボード' },
+  '30solkatstice': { group: 'archive', thumb: thumbSolkatstice, line: '25mmトラックボールを載せた40キーの試作機' },
+  '31geacon': { group: 'archive', thumb: thumbGeacon, line: 'JISとUSを選べる、34mmトラックボールつきの一体型' },
+  '32geaconsolstice': { group: 'archive', thumb: thumbSolstice, line: 'Geaconを左右に分けた、トラックボールつきの分割キーボード' },
 };
 
-// This page sets names in display type, so drop the "guide" suffix and emoji.
+// Names are set in display type, so drop the "guide" suffix and emoji.
 const displayName = (title) => title
   .replace(/\s*(ビルドガイド|組み立てガイド)\s*$/, '')
   .replace(/\p{Extended_Pictographic}|️|‍/gu, '')
@@ -48,62 +50,54 @@ const guides = Object.entries(guideModules)
     const filename = file.split('/').pop() ?? '';
     const slug = filename.replace(/\.(md|mdx)$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
     const title = module.frontmatter?.title || filename.replace(/\.(md|mdx)$/, '');
-    return {
-      href: `${base}test/guides/${slug}/`,
-      title: displayName(title),
-      slug,
-      description: module.frontmatter?.description ?? '',
-      ...guideInfo[slug],
-    };
+    return { href: `${base}test/guides/${slug}/`, name: displayName(title), slug, no: slug.slice(0, 2), ...guideInfo[slug] };
   })
+  .filter((guide) => guide.group)
   .sort((a, b) => a.slug.localeCompare(b.slug));
 
 guides.push({
-  href: `${base}guides/stokerjack/`, title: 'Stokerjack', slug: 'stokerjack',
-  group: 'keyboard', tag: '60キー R3 / 砲弾型LED', specs: [['KEYS', '60'], ['REV', 'R3'], ['LED', '砲弾型LED']],
-  description: 'R3部品表と極性図で組み立て、USB・電池で動作確認。DYA Studio版の書き込みと4灯の読み方も紹介します。',
-  previewSrc: `${base}guides/stokerjack/assets/r3-overview.png`,
+  href: `${base}guides/stokerjack/`, name: 'Stokerjack', slug: 'stokerjack', no: 'SJ',
+  group: 'keyboard', line: '砲弾型LEDで状態を知らせる60キーのキーボード', specs: ['60キー', 'R3'],
+  thumbSrc: `${base}guides/stokerjack/assets/r3-overview.png`,
 });
-
 guides.push({
-  href: `${base}cornix-firmware/`, title: 'CornixTP・Madula ファームウェアガイド', slug: 'cornix-firmware',
-  group: 'firmware', tag: 'Cornix / 3台への書き込み',
-  description: '中央機器を選ぶと、3台へ書き込むUF2と、接続を最初からやり直す順序を確認できます。',
+  href: `${base}cornix-firmware/`, name: 'CornixTP・Madulaのファームウェア', slug: 'cornix-firmware', no: 'CF',
+  group: 'firmware', line: '3台それぞれに書き込むファイルを選べる早見表',
 });
-
-// One optimized preview per guide, shared by the index rows and the hover card.
-for (const guide of guides) {
-  if (guide.thumb) guide.previewSrc = (await getImage({ src: guide.thumb, width: 520, height: 360, fit: 'cover' })).src;
-}
 
 const groups = [
-  { id: 'keyboard', title: 'キーボード本体', code: 'KBD' },
-  { id: 'module', title: 'モジュール', code: 'MOD' },
-  { id: 'firmware', title: 'ファームウェア・資料', code: 'FW' },
-  { id: 'archive', title: '過去モデル', code: 'ARC' },
-].map((group) => ({ ...group, count: guides.filter((guide) => guide.group === group.id).length }));
-const groupOf = Object.fromEntries(groups.map((group) => [group.id, group]));
+  { id: 'keyboard', title: 'キーボード本体', en: 'KEYBOARDS' },
+  { id: 'module', title: 'モジュール', en: 'MODULES' },
+  { id: 'firmware', title: 'ファームウェア・資料', en: 'FIRMWARE' },
+  { id: 'archive', title: '過去モデル', en: 'ARCHIVE' },
+].map((group) => ({ ...group, guides: guides.filter((guide) => guide.group === group.id) }));
 
-const keyboards = guides.filter((guide) => guide.group === 'keyboard');
-const indexGuides = groups.flatMap((group) => guides.filter((guide) => guide.group === group.id));
-const pad = (number) => String(number).padStart(2, '0');
-// "GeaconPolaris" may wrap as "Geacon / Polaris", never inside a word.
-const nameParts = (name) => name.split(/(?<=[a-z0-9])(?=[A-Z])/);
-
-const tickerNames = guides.filter((guide) => guide.group === 'keyboard' || guide.group === 'module').map((guide) => guide.title);
+// Three orbits around the mascot. Durations differ so the sky never repeats.
+const orbits = [
+  { id: 'keyboard', size: 60, seconds: 110, reverse: false },
+  { id: 'module', size: 80, seconds: 170, reverse: true },
+  { id: 'archive', size: 100, seconds: 240, reverse: false },
+].map((orbit, ring) => {
+  const bodies = guides.filter((guide) => guide.group === orbit.id);
+  return {
+    ...orbit,
+    bodies: bodies.map((guide, index) => ({ ...guide, angle: Math.round((360 / bodies.length) * index + ring * 37) })),
+  };
+});
 
 const steps = [
-  { no: '01', en: 'CHOOSE', title: '選ぶ', text: '配列、スイッチ、ポインティングデバイスの違いから製品を比較します。', link: 'はじめての方へ', href: `${base}test/choose/` },
-  { no: '02', en: 'ESTIMATE', title: '確かめる', text: '本体と部品を選び、必要な費用と買うものの一覧を確認します。', link: '価格を試す', href: `${base}price/` },
-  { no: '03', en: 'BUILD', title: '組み立てる', text: '製品別の手順と、ファームウェアの書き込み方を探します。', link: 'ガイドを探す', href: '#guides' },
+  { no: '01', title: '選ぶ', text: '配列、スイッチ、ポインティングデバイスの違いから製品を比べます。', link: 'はじめての方へ', href: `${base}test/choose/` },
+  { no: '02', title: '確かめる', text: '本体と部品を選び、必要な費用と買うものの一覧を確認します。', link: '価格を試す', href: `${base}price/` },
+  { no: '03', title: '組み立てる', text: '製品別の手順と、ファームウェアの書き込み方を探します。', link: 'ガイドを探す', href: '#catalog' },
 ];
 
 const tools = [
-  { href: 'https://klemodern.netlify.app/', title: 'Forma', tag: 'LAYOUT EDITOR', description: 'ブラウザーでキーボードの配列を編集するツール。自分の作りたい配列を考えるときに使えます。' },
-  { href: 'https://github.com/te9no/ZMKHelperAndroid', title: 'ZMK Helper Android', tag: 'ANDROID 8.0+ / FLASH', description: 'Android端末からGitHub ActionsのZMKファームウェアを取得し、USBでUF2を書き込めるアプリ。対応機器ではBluetooth経由の更新も可能です。' },
-  { href: 'https://te9no.github.io/zmk-shield-fleet/', title: 'ZMK Shield Fleet', tag: 'ZMK / FLEET STATUS', description: '複数のキーボードリポジトリに共通する変更の反映状況を、まとめて確認できるダッシュボードです。' },
+  { href: 'https://klemodern.netlify.app/', name: 'Forma', note: 'ブラウザーでキーボードの配列を編集するツール。' },
+  { href: 'https://github.com/te9no/ZMKHelperAndroid', name: 'ZMK Helper Android', note: 'Android端末からZMKファームウェアを取得して書き込むアプリ。' },
+  { href: 'https://te9no.github.io/zmk-shield-fleet/', name: 'ZMK Shield Fleet', note: '複数のキーボードに共通する変更の反映状況を確認できるダッシュボード。' },
 ];
 
+const total = guides.length;
 const pageDescription = '自作キーボードのビルドガイド、製品の選び方、価格の試算をまとめた「なれはてぷれいぐらうんど」のサイトです。';
 ---
 <!doctype html>
@@ -115,249 +109,199 @@ const pageDescription = '自作キーボードのビルドガイド、製品の�
     <meta name="description" content={pageDescription} />
     <title>トップページ（更新版） / TEST | Narehate Playground</title>
     <link rel="icon" href={`${base}favicon.png`} type="image/png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" />
     <GoogleAnalytics />
     <style>
       :root {
         color-scheme: dark;
-        --bg: #04030a;
-        --ink: #e4e6f2;
-        --muted: rgba(246, 247, 255, .66);
-        --line: rgba(246, 247, 255, .16);
-        --cyan: #35f0ff;
-        --hot: #ff2d78;
-        --acid: #d4ff2a;
-        --violet: #7a2bff;
-        --display: Impact, Haettenschweiler, 'Arial Narrow Bold', 'Franklin Gothic Bold', 'Arial Black', sans-serif;
+        --bg: #06070d;
+        --ink: #e3e5f0;
+        --muted: #9396aa;
+        --rule: rgba(160, 170, 210, .22);
+        --cyan: #3fdcee;
+        --hot: #ff4a86;
+        --acid: #c4ec2e;
+        --violet: #a07bff;
+        --sans: 'Noto Sans JP', 'Yu Gothic', 'Hiragino Kaku Gothic ProN', sans-serif;
         --mono: 'Cascadia Code', Consolas, 'SFMono-Regular', Menlo, monospace;
-        --jp: 'Yu Gothic', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
-        --pad: clamp(16px, 3.2vw, 48px);
+        --pad: clamp(16px, 4vw, 56px);
       }
 
       * { box-sizing: border-box; }
       html { background: var(--bg); scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
-      body { margin: 0; overflow-x: hidden; color: var(--ink); font-family: var(--jp); line-height: 1.8; font-synthesis: none; }
-      /* A thin CRT skin over the whole page. */
-      body::after { content: ""; position: fixed; inset: 0; z-index: 60; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 4px); mix-blend-mode: overlay; }
+      main { overflow-x: clip; }
+      body {
+        margin: 0;
+        overflow-x: hidden;
+        color: var(--ink);
+        font-family: var(--sans);
+        line-height: 1.8;
+        /* A faint star field: three sparse dot layers at different pitches. */
+        background:
+          radial-gradient(1px 1px at 20% 30%, rgba(227, 229, 240, .5) 50%, transparent 51%) 0 0 / 260px 260px,
+          radial-gradient(1px 1px at 70% 60%, rgba(227, 229, 240, .35) 50%, transparent 51%) 0 0 / 190px 190px,
+          radial-gradient(1.5px 1.5px at 45% 85%, rgba(63, 220, 238, .4) 50%, transparent 51%) 0 0 / 410px 410px,
+          var(--bg);
+      }
       a { color: inherit; }
       button, input { font: inherit; color: inherit; }
-      :focus-visible { outline: 3px solid var(--acid); outline-offset: 3px; }
+      :focus-visible { outline: 2px solid var(--acid); outline-offset: 3px; }
       [hidden] { display: none !important; }
-      .mono { font-family: var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+      .mono { font-family: var(--mono); letter-spacing: .12em; }
 
-      .test-banner { position: relative; z-index: 31; margin: 0; border-bottom: 1px solid var(--hot); padding: .35rem 1rem; background: #0b0410; color: var(--muted); font-size: .74rem; text-align: center; }
+      .test-banner { margin: 0; border-bottom: 1px solid var(--rule); padding: .35rem var(--pad); color: var(--muted); font-size: .72rem; text-align: center; }
       .test-banner a { color: var(--cyan); }
 
-      /* ---- top bar */
-      .nav { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem var(--pad); border-bottom: 1px solid var(--line); background: rgba(4, 3, 10, .72); backdrop-filter: blur(14px); }
-      .brand { display: inline-flex; align-items: center; gap: .7rem; font: 700 .8rem var(--mono); letter-spacing: .16em; text-decoration: none; }
-      .brand-mark { width: 1.5rem; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(var(--cyan), var(--hot), var(--acid), var(--cyan)); animation: spin 5s linear infinite; }
-      .brand b { color: var(--acid); }
-      .nav-links { display: flex; align-items: stretch; }
-      .nav-links a { border-left: 1px solid var(--line); padding: .35rem .95rem; font-size: .8rem; font-weight: 800; text-decoration: none; transition: background .15s, color .15s; }
-      .nav-links a:hover { background: var(--ink); color: var(--bg); }
-      .nav-links .nav-primary { background: #b9de1e; color: #101500; border-left: 0; }
-      .nav-links .nav-primary:hover { background: var(--ink); }
+      /* ---- header */
+      .nav { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem var(--pad); border-bottom: 1px solid var(--rule); background: rgba(6, 7, 13, .8); backdrop-filter: blur(12px); }
+      .brand { display: inline-flex; align-items: center; gap: .7rem; font-size: .92rem; font-weight: 900; letter-spacing: .08em; text-decoration: none; }
+      .brand-mark { width: 1.4rem; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(var(--cyan), var(--hot), var(--acid), var(--cyan)); animation: spin 8s linear infinite; }
+      .nav-links { display: flex; align-items: center; gap: .3rem; }
+      .nav-links a { border-radius: 999px; padding: .4rem .85rem; font-size: .82rem; font-weight: 700; text-decoration: none; }
+      .nav-links a:hover { background: rgba(227, 229, 240, .1); }
+      .nav-links .nav-primary { border: 1px solid var(--acid); color: var(--acid); }
+      .nav-links .nav-primary:hover { background: var(--acid); color: #10160a; }
 
-      /* ---- hero: giant type, a striped sun, a grid floor running to the horizon */
-      .hero { position: relative; display: grid; grid-template-rows: auto 1fr auto; min-height: max(640px, calc(100svh - 5.5rem)); overflow: hidden; padding: clamp(1rem, 3vw, 2.5rem) var(--pad) clamp(1.2rem, 3vw, 2.5rem); background: radial-gradient(120% 70% at 70% 62%, rgba(122, 43, 255, .28), transparent 60%), radial-gradient(60% 50% at 10% 0%, rgba(53, 240, 255, .12), transparent 70%), linear-gradient(#04030a 0%, #0c0420 55%, #1c0530 100%); }
-      .floor { position: absolute; inset: 58% -60% -2% -60%; z-index: 0; perspective: 420px; pointer-events: none; }
-      .floor::before { content: ""; position: absolute; inset: 0; transform: rotateX(74deg); transform-origin: 50% 0; background: linear-gradient(90deg, rgba(53, 240, 255, .4) 2px, transparent 2px) 50% 0 / 80px 80px, linear-gradient(rgba(255, 45, 120, .45) 2px, transparent 2px) 0 0 / 80px 80px; -webkit-mask-image: linear-gradient(transparent, #000 30%); mask-image: linear-gradient(transparent, #000 30%); animation: floor-run 1.6s linear infinite; }
-      .horizon { position: absolute; left: 0; right: 0; top: 58%; z-index: 0; height: 2px; background: var(--hot); box-shadow: 0 0 18px 3px rgba(255, 45, 120, .45), 0 0 90px 24px rgba(255, 45, 120, .16); }
-      .sun { position: absolute; z-index: 0; right: clamp(0rem, 5vw, 7rem); top: 58%; width: min(46vw, 70vh, 640px); aspect-ratio: 1; border-radius: 50%; transform: translateY(-58%); background: linear-gradient(#d9b23c 0%, #c95f2c 38%, #b01f58 68%, #5a0f86 100%); opacity: .82; -webkit-mask-image: repeating-linear-gradient(#000 0 7%, transparent 7% 8.6%), linear-gradient(#000 0 55%, transparent 55%); mask-image: linear-gradient(#000 0 52%, transparent 52%), repeating-linear-gradient(#000 0 5.2%, transparent 5.2% 7.4%); -webkit-mask-composite: source-over; mask-composite: add; box-shadow: 0 0 90px rgba(255, 45, 120, .28); }
-
-      .hud { position: relative; z-index: 3; display: flex; justify-content: space-between; gap: 1rem; color: var(--cyan); font: 700 .68rem var(--mono); letter-spacing: .16em; }
-      .hud span::before { content: "▮ "; color: var(--hot); animation: blink 1.2s steps(1) infinite; }
-
-      .hero h1 { position: relative; z-index: 3; align-self: start; pointer-events: none; margin: clamp(.4rem, 1.5vw, 1.2rem) 0 0; font-family: var(--display); font-size: clamp(4.4rem, 19vw, 21rem); font-weight: 400; line-height: .8; letter-spacing: -.02em; text-transform: uppercase; }
+      /* ---- hero */
+      .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: clamp(1rem, 4vw, 4rem); min-height: min(820px, calc(100svh - 6rem)); padding: clamp(1.5rem, 4vw, 3rem) var(--pad); }
+      .hero-copy { position: relative; z-index: 2; min-width: 0; }
+      .kicker { margin: 0 0 1.2rem; color: var(--cyan); font: 700 .72rem var(--mono); letter-spacing: .2em; }
+      .hero h1 { margin: 0; font-size: clamp(2.9rem, 7.4vw, 7.4rem); font-weight: 900; line-height: .92; letter-spacing: -.05em; }
       .hero h1 span { display: block; }
-      .hero h1 .title-main { position: relative; width: fit-content; color: #dfe2ee; text-shadow: .035em .035em 0 var(--hot), -.02em -.02em 0 var(--cyan); }
-      .hero h1 .title-main::before, .hero h1 .title-main::after { content: attr(data-text); position: absolute; inset: 0; pointer-events: none; opacity: 0; }
-      .hero h1 .title-main::before { color: var(--cyan); animation: glitch-a 4.2s infinite; }
-      .hero h1 .title-main::after { color: var(--acid); animation: glitch-b 4.2s infinite; }
-      .hero h1 .title-sub { margin-top: .06em; font-size: .37em; letter-spacing: .34em; color: transparent; -webkit-text-stroke: 2px var(--acid); }
+      .hero h1 .title-sub { color: transparent; -webkit-text-stroke: 1.5px var(--ink); }
+      .tagline { margin: 1.6rem 0 0; font-size: clamp(1.2rem, 2.2vw, 1.75rem); font-weight: 900; letter-spacing: -.01em; }
+      .tagline em { font-style: normal; color: var(--acid); }
+      .lead { max-width: 32rem; margin: .7rem 0 0; color: var(--muted); font-size: .95rem; }
+      .hero-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.6rem; }
+      .button { display: inline-flex; align-items: center; border: 1px solid var(--rule); border-radius: 999px; padding: .75rem 1.3rem; font-size: .92rem; font-weight: 900; text-decoration: none; transition: border-color .15s, background .15s, color .15s; }
+      .button:hover { border-color: var(--ink); }
+      .button.primary { border-color: var(--acid); background: var(--acid); color: #10160a; }
+      .button.primary:hover { background: transparent; color: var(--acid); }
+      .hero-note { margin: 1.6rem 0 0; color: var(--muted); font-size: .74rem; }
+      .hero-note button { margin-left: .6rem; border: 1px solid var(--rule); border-radius: 999px; padding: .1rem .7rem; background: transparent; font-size: .72rem; cursor: pointer; }
+      .hero-note button:hover { border-color: var(--ink); }
 
-      /* The mascot is white-on-black artwork: screen blending drops the black. */
-      .visual { position: absolute; z-index: 2; right: clamp(0rem, 5vw, 7rem); top: 58%; width: min(46vw, 70vh, 640px); aspect-ratio: 1; transform: translateY(-58%); mix-blend-mode: screen; opacity: .9; filter: drop-shadow(0 0 16px rgba(53, 240, 255, .5)); }
-      .solstice-control { position: absolute; inset: 6%; display: grid; place-items: center; border: 0; border-radius: 50%; padding: 0; background: transparent; cursor: grab; touch-action: pan-y pinch-zoom; user-select: none; perspective: 900px; }
+      /* ---- the system: the mascot as the sun, the products in orbit */
+      .system { position: relative; justify-self: center; width: min(92%, 74vh, 680px); aspect-ratio: 1; }
+      .system::before { content: ""; position: absolute; inset: 22%; border-radius: 50%; background: radial-gradient(circle, rgba(63, 220, 238, .16), transparent 70%); }
+      .visual { position: absolute; inset: 35%; z-index: 3; }
+      .solstice-control { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; border: 1px solid var(--rule); border-radius: 50%; padding: 0; background: #000; cursor: grab; touch-action: pan-y pinch-zoom; user-select: none; perspective: 700px; }
       .solstice-control[data-dragging] { cursor: grabbing; }
       .solstice-art { width: 100%; height: 100%; pointer-events: none; transform: rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg)); }
-      .solstice-logo { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+      .solstice-logo { display: block; width: 100%; height: 100%; object-fit: cover; }
+      .orbit { position: absolute; inset: calc((100% - var(--size)) / 2); border: 1px solid var(--rule); border-radius: 50%; pointer-events: none; animation: spin var(--seconds) linear infinite; }
+      .orbit[data-reverse] { animation-direction: reverse; }
+      .orbit[data-id="module"] { border-style: dashed; }
+      .body { position: absolute; inset: 0; transform: rotate(var(--angle)); }
+      /* Two counter-rotations keep each label upright: one for its place on
+         the ring, one for the ring's own motion. */
+      .body-pin { position: absolute; left: 100%; top: 50%; transform: rotate(calc(var(--angle) * -1)); }
+      .body a { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: .3rem; transform: translate(-50%, -.4rem); color: var(--ink); font-size: .74rem; font-weight: 700; white-space: nowrap; text-decoration: none; pointer-events: auto; animation: spin-label var(--seconds) linear infinite reverse; transform-origin: 50% .4rem; }
+      .orbit[data-reverse] .body a { animation-direction: normal; }
+      .body a::before { content: ""; flex: none; width: .8rem; aspect-ratio: 1; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(6, 7, 13, .9), 0 0 14px var(--accent); }
+      .body a span { border-radius: 4px; padding: 0 .35rem; background: rgba(6, 7, 13, .78); }
+      .body a:hover span, .body a:focus-visible span { background: var(--accent); color: #0a0c12; }
+      .orbit[data-id="keyboard"] { --accent: var(--cyan); }
+      .orbit[data-id="module"] { --accent: var(--hot); }
+      .orbit[data-id="archive"] { --accent: var(--violet); }
+      .system:hover .orbit, .system:hover .body a, .system:focus-within .orbit, .system:focus-within .body a { animation-play-state: paused; }
+      .legend { position: absolute; left: 0; bottom: -1.6rem; z-index: 4; display: flex; flex-wrap: wrap; gap: .2rem .9rem; margin: 0; padding: 0; color: var(--muted); font: 700 .64rem var(--mono); letter-spacing: .1em; list-style: none; }
+      .legend li::before { content: ""; display: inline-block; width: .5rem; aspect-ratio: 1; margin-right: .4rem; border-radius: 50%; background: var(--accent); }
 
-      .hero-bottom { position: relative; z-index: 4; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.2rem 2rem; }
-      .pitch { max-width: 36rem; border-left: 6px solid var(--acid); padding: .9rem 1.2rem 1rem; background: rgba(4, 3, 10, .78); backdrop-filter: blur(8px); }
-      .tagline { margin: 0; font-size: clamp(1.5rem, 3.4vw, 2.8rem); font-weight: 900; line-height: 1.3; letter-spacing: -.02em; }
-      .tagline em { display: inline-block; font-style: normal; color: var(--acid); }
-      .lead { margin: .5rem 0 0; color: var(--muted); font-size: .92rem; }
-      .hero-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1rem; }
-      .button { display: inline-flex; align-items: center; gap: .6rem; border: 1px solid rgba(246, 247, 255, .6); padding: .8rem 1.3rem; background: rgba(4, 3, 10, .7); font-size: .95rem; font-weight: 900; text-decoration: none; box-shadow: 6px 6px 0 rgba(255, 45, 120, .7); transition: transform .12s, box-shadow .12s, background .12s, color .12s; }
-      .button:hover { transform: translate(3px, 3px); box-shadow: 3px 3px 0 var(--hot); }
-      .button.primary { border-color: #b9de1e; background: #b9de1e; color: #101500; box-shadow: 6px 6px 0 rgba(255, 45, 120, .8); }
-      .button.primary:hover { box-shadow: 3px 3px 0 rgba(255, 45, 120, .8); }
-      .solstice-tools { display: flex; align-items: center; gap: .8rem; color: var(--muted); font-size: .72rem; line-height: 1.6; text-align: right; }
-      .solstice-tools p { margin: 0; }
-      .solstice-reset { border: 1px solid var(--line); padding: .55rem .8rem; background: rgba(4, 3, 10, .7); font-size: .72rem; cursor: pointer; white-space: nowrap; }
-      .solstice-reset:hover { background: var(--ink); color: var(--bg); }
+      /* ---- three steps on one trajectory */
+      .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--rule); }
+      .action { position: relative; display: flex; flex-direction: column; padding: clamp(1.2rem, 2.6vw, 2.2rem) var(--pad); text-decoration: none; transition: background .15s; }
+      .action + .action { border-left: 1px solid var(--rule); }
+      .action:hover { background: rgba(196, 236, 46, .06); }
+      .action-no { color: var(--acid); font: 700 .78rem var(--mono); letter-spacing: .16em; }
+      .action-no::after { content: ""; display: inline-block; width: 2.4rem; height: 1px; margin-left: .7rem; background: currentColor; vertical-align: middle; }
+      .action strong { margin-top: .5rem; font-size: clamp(1.6rem, 3.2vw, 2.6rem); font-weight: 900; line-height: 1.2; letter-spacing: -.03em; }
+      .action p { margin: .5rem 0 1rem; color: var(--muted); font-size: .88rem; }
+      .action b { margin-top: auto; font-size: .86rem; }
+      .action b::after { content: " →"; display: inline-block; transition: transform .15s; }
+      .action:hover b::after { transform: translateX(5px); }
 
-      /* ---- tickers */
-      .ticker { overflow: hidden; border-block: 1px solid var(--hot); background: #0b0410; color: var(--hot); }
-      .ticker.alt { border-color: rgba(212, 255, 42, .7); background: #0a0c05; color: var(--acid); }
-      .ticker-track { display: flex; width: max-content; animation: ticker 36s linear infinite; }
-      .ticker.alt .ticker-track { animation-direction: reverse; animation-duration: 44s; }
-      .ticker-track span { padding: .45rem 1.1rem; font-family: var(--display); font-size: clamp(1.2rem, 2.4vw, 2rem); letter-spacing: .04em; white-space: nowrap; text-transform: uppercase; }
-      .ticker-track span::after { content: "✳"; margin-left: 2.2rem; }
+      /* ---- catalogue */
+      .catalog { padding: clamp(2.5rem, 6vw, 5rem) var(--pad); }
+      .section-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 1.6rem; }
+      .section-title { margin: 0; font-size: clamp(2rem, 5vw, 4rem); font-weight: 900; line-height: 1.05; letter-spacing: -.04em; }
+      .section-title small { display: block; margin-bottom: .7rem; color: var(--cyan); font: 700 .72rem var(--mono); letter-spacing: .2em; }
+      .finder-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+      .filters { display: flex; flex-wrap: wrap; gap: .35rem; }
+      .filters button { border: 1px solid var(--rule); border-radius: 999px; padding: .35rem .9rem; background: transparent; font-size: .82rem; font-weight: 700; cursor: pointer; }
+      .filters button small { margin-left: .35rem; color: var(--muted); font: 700 .7rem var(--mono); }
+      .filters button:hover { border-color: var(--ink); }
+      .filters button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+      .filters button[aria-pressed="true"] small { color: var(--bg); }
+      .search input { width: min(100%, 17rem); border: 1px solid var(--rule); border-radius: 999px; padding: .42rem 1rem; background: transparent; font-size: .84rem; }
+      .search input::placeholder { color: #6d7086; }
+      .search input:focus { border-color: var(--cyan); outline: none; }
+      .finder-status { margin: 0 0 .5rem; color: var(--muted); font: .72rem var(--mono); letter-spacing: .06em; }
+      .group { --accent: var(--ink); margin-top: 2.2rem; }
+      .group[data-group="keyboard"] { --accent: var(--cyan); }
+      .group[data-group="module"] { --accent: var(--hot); }
+      .group[data-group="firmware"] { --accent: var(--acid); }
+      .group[data-group="archive"] { --accent: var(--violet); }
+      .group-title { display: flex; align-items: baseline; gap: .8rem; margin: 0; border-bottom: 1px solid var(--accent); padding-bottom: .5rem; font-size: 1.05rem; font-weight: 900; }
+      .group-title small { color: var(--accent); font: 700 .7rem var(--mono); letter-spacing: .18em; }
+      .guide { display: grid; grid-template-columns: 3rem 132px minmax(0, 1.1fr) minmax(0, .9fr) 2rem; align-items: center; gap: clamp(.7rem, 2vw, 1.6rem); border-bottom: 1px solid var(--rule); padding: .7rem .4rem; text-decoration: none; transition: background .15s, padding .15s; }
+      .guide-no { color: var(--accent); font: 700 .8rem var(--mono); letter-spacing: .08em; }
+      .guide-thumb { display: grid; place-items: center; overflow: hidden; aspect-ratio: 3 / 2; border-radius: 6px; background: #10121c; color: var(--accent); font: 700 1rem var(--mono); }
+      .guide-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(.75) brightness(.8); transition: filter .2s, transform .3s; }
+      .guide strong { display: block; font-size: clamp(1.15rem, 2.1vw, 1.7rem); font-weight: 900; line-height: 1.3; letter-spacing: -.02em; overflow-wrap: anywhere; }
+      .guide-line { display: block; color: var(--muted); font-size: .84rem; line-height: 1.6; }
+      .specs { display: flex; flex-wrap: wrap; gap: .3rem .5rem; margin: 0; padding: 0; color: var(--muted); font: 700 .72rem var(--mono); list-style: none; }
+      .specs li { border: 1px solid var(--rule); border-radius: 4px; padding: 0 .45rem; }
+      .guide-go { color: var(--accent); font-size: 1.2rem; text-align: right; transition: transform .15s; }
+      .guide:hover, .guide:focus-visible { background: rgba(227, 229, 240, .05); padding-left: .9rem; }
+      .guide:hover .guide-thumb img { filter: none; transform: scale(1.05); }
+      .guide:hover .guide-go { transform: translateX(5px); }
+      .finder-empty { margin: 2rem 0 0; border: 1px dashed var(--rule); border-radius: 8px; padding: 2rem; color: var(--muted); text-align: center; }
 
-      /* ---- steps: a full-bleed acid slab */
-      .steps { background: linear-gradient(#0a0c05, #06060d); color: var(--ink); }
-      .steps .section-title { color: var(--acid); }
-      .steps .section-title small { color: var(--ink); }
-      .steps-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 2rem; padding: clamp(1.6rem, 4vw, 3rem) var(--pad) clamp(.8rem, 2vw, 1.4rem); }
-      .section-title { margin: 0; font-family: var(--display); font-size: clamp(2.6rem, 8vw, 7.5rem); font-weight: 400; line-height: .9; letter-spacing: .01em; text-transform: uppercase; }
-      .section-title small { display: block; margin-top: .6rem; font: 900 clamp(1rem, 1.6vw, 1.3rem) var(--jp); letter-spacing: 0; }
-      .steps-head p { max-width: 26rem; margin: 0; color: var(--muted); font-size: .9rem; }
-      .action { display: grid; grid-template-columns: clamp(4.5rem, 14vw, 13rem) minmax(0, 1fr) auto; align-items: center; gap: clamp(.8rem, 3vw, 3rem); border-top: 2px solid rgba(212, 255, 42, .45); padding: clamp(.8rem, 2vw, 1.4rem) var(--pad); text-decoration: none; transition: background .16s, color .16s, padding .16s; }
-      .action:last-child { border-bottom: 2px solid rgba(212, 255, 42, .45); }
-      .action-no { font-family: var(--display); font-size: clamp(3.4rem, 11vw, 10rem); line-height: .85; color: transparent; -webkit-text-stroke: 2px rgba(212, 255, 42, .8); }
-      .action strong { display: block; font-size: clamp(1.8rem, 5vw, 4.4rem); font-weight: 900; line-height: 1.15; letter-spacing: -.03em; }
-      .action strong span { margin-left: .8rem; font: 700 clamp(.66rem, 1vw, .82rem) var(--mono); letter-spacing: .18em; vertical-align: middle; }
-      .action p { max-width: 34rem; margin: .25rem 0 0; color: var(--muted); font-size: .9rem; }
-      .action-go { display: inline-flex; align-items: center; gap: .6rem; font-size: .9rem; font-weight: 900; white-space: nowrap; }
-      .action-go i { display: grid; place-items: center; width: clamp(2.6rem, 5vw, 4.4rem); aspect-ratio: 1; border: 3px solid currentColor; border-radius: 50%; font-size: clamp(1.2rem, 2.2vw, 2rem); font-style: normal; transition: transform .2s; }
-      .action:hover { background: rgba(212, 255, 42, .1); color: var(--acid); padding-left: calc(var(--pad) + 1.2rem); }
-      .action:hover .action-no { color: var(--acid); }
-      .action:hover .action-go i { transform: rotate(-45deg); background: var(--acid); color: #101500; }
-
-      /* ---- lineup: one keyboard per slide */
-      .lineup { position: relative; padding: clamp(2.5rem, 6vw, 5rem) 0 clamp(2rem, 5vw, 4rem); background: radial-gradient(80% 60% at 100% 0%, rgba(255, 45, 120, .2), transparent 70%), radial-gradient(70% 60% at 0% 100%, rgba(53, 240, 255, .16), transparent 70%), var(--bg); }
-      .lineup-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; padding: 0 var(--pad) clamp(1.2rem, 3vw, 2rem); }
-      .lineup-head .section-title small { color: var(--muted); }
-      .lineup-controls { display: flex; align-items: center; gap: .8rem; }
-      .lineup-count { color: var(--cyan); font: 700 .8rem var(--mono); letter-spacing: .14em; }
-      .lineup-controls button { width: 3.4rem; aspect-ratio: 1; border: 2px solid var(--ink); background: transparent; font-size: 1.3rem; cursor: pointer; transition: background .15s, color .15s; }
-      .lineup-controls button:hover { background: var(--ink); color: var(--bg); }
-      .lineup-track { display: flex; gap: clamp(12px, 2vw, 28px); overflow-x: auto; padding: 0 var(--pad) 1.2rem; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); scrollbar-width: thin; scrollbar-color: var(--hot) transparent; }
-      .guide { position: relative; display: grid; flex: 0 0 min(1180px, 88vw); grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); overflow: hidden; border: 1px solid rgba(246, 247, 255, .45); background: #07061a; text-decoration: none; scroll-snap-align: start; transition: border-color .2s, box-shadow .2s; }
-      .guide:hover { border-color: var(--acid); box-shadow: 10px 10px 0 var(--hot); }
-      .guide-body { position: relative; display: flex; flex-direction: column; padding: clamp(1.1rem, 2.6vw, 2.2rem); }
-      .guide-no { position: absolute; right: clamp(.6rem, 1.6vw, 1.4rem); top: clamp(.2rem, 1vw, .8rem); font-family: var(--display); font-size: clamp(4rem, 10vw, 9rem); line-height: 1; color: transparent; -webkit-text-stroke: 1.5px rgba(246, 247, 255, .28); }
-      .guide-tag { position: relative; color: var(--cyan); font: 700 .72rem var(--mono); letter-spacing: .12em; }
-      .guide strong { position: relative; margin-top: .7rem; font-family: var(--display); font-size: clamp(2.3rem, 4.8vw, 4.6rem); font-weight: 400; line-height: .94; letter-spacing: .005em; text-transform: uppercase; overflow-wrap: break-word; }
-      .guide-description { margin: .9rem 0 0; color: var(--muted); font-size: .9rem; }
-      .specs { display: grid; gap: 0; margin: 1.2rem 0 0; }
-      .specs div { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr); gap: .8rem; border-top: 1px solid var(--line); padding: .42rem 0; }
-      .specs div:last-child { border-bottom: 1px solid var(--line); }
-      .specs dt { color: var(--hot); font: 700 .68rem/2 var(--mono); letter-spacing: .16em; }
-      .specs dd { margin: 0; font-size: .95rem; font-weight: 800; }
-      .guide-more { display: inline-flex; align-self: start; margin-top: auto; border: 1px solid var(--acid); padding: .6rem 1rem; background: transparent; color: var(--acid); font-size: .84rem; font-weight: 900; transform: translateY(1.2rem); }
-      .guide:hover .guide-more { background: var(--acid); color: #101500; }
-      .guide-thumb { position: relative; min-height: clamp(220px, 34vw, 460px); overflow: hidden; background: #000; clip-path: polygon(11% 0, 100% 0, 100% 100%, 0 100%); }
-      .guide-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(.9) contrast(1.1) brightness(.6); transition: filter .35s, transform .6s; }
-      .guide-thumb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, var(--violet), var(--hot)); mix-blend-mode: color; opacity: .7; transition: opacity .35s; }
-      .guide:hover .guide-thumb img { filter: none; transform: scale(1.04); }
-      .guide:hover .guide-thumb::after { opacity: 0; }
-
-      /* ---- index: every guide as a line in a listing */
-      .index { padding: clamp(2.5rem, 6vw, 5rem) var(--pad); border-top: 1px solid rgba(246, 247, 255, .3); background: linear-gradient(rgba(53, 240, 255, .05) 1px, transparent 1px) 0 0 / 100% 40px, #05040d; }
-      .index-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: clamp(1.2rem, 3vw, 2rem); }
-      .index-head .section-title small { color: var(--muted); }
-      .prompt { color: var(--acid); font: 700 .8rem var(--mono); letter-spacing: .06em; text-transform: none; }
-      .finder-tools { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; margin-bottom: .8rem; }
-      .filters { display: flex; flex-wrap: wrap; }
-      .filters button { margin-right: -1px; border: 1px solid rgba(246, 247, 255, .5); padding: .5rem .95rem; background: transparent; font-size: .84rem; font-weight: 800; cursor: pointer; transition: background .15s, color .15s; }
-      .filters button small { margin-left: .4rem; color: var(--cyan); font: 700 .72rem var(--mono); }
-      .filters button:hover { background: rgba(246, 247, 255, .12); }
-      .filters button[aria-pressed="true"] { position: relative; z-index: 1; border-color: var(--acid); background: rgba(212, 255, 42, .14); color: var(--acid); }
-      .filters button[aria-pressed="true"] small { color: var(--acid); }
-      .search { display: flex; flex: 1 1 16rem; align-items: center; gap: .6rem; max-width: 28rem; margin-left: auto; border: 1px solid rgba(246, 247, 255, .5); padding: 0 .9rem; }
-      .search:focus-within { border-color: var(--cyan); box-shadow: 0 0 0 4px rgba(53, 240, 255, .2); }
-      .search span { color: var(--acid); font: 700 .8rem var(--mono); }
-      .search input { flex: 1; min-width: 0; border: 0; padding: .6rem 0; background: transparent; font: .9rem var(--jp); outline: none; }
-      .search input::placeholder { color: rgba(246, 247, 255, .4); }
-      .finder-status { margin: 0 0 .4rem; color: var(--muted); font: .74rem var(--mono); letter-spacing: .08em; }
-      .finder-list { margin: 0; padding: 0; border-top: 1px solid rgba(246, 247, 255, .5); list-style: none; }
-      .row { display: grid; grid-template-columns: 3.2rem 5rem minmax(0, 1.25fr) minmax(0, 1fr) 2.4rem; align-items: center; gap: clamp(.6rem, 2vw, 1.6rem); border-bottom: 1px solid var(--line); padding: .7rem .6rem; text-decoration: none; transition: background .12s, color .12s, padding .12s; }
-      .row-no { color: var(--hot); font: 700 .78rem var(--mono); }
-      .row-code { width: fit-content; border: 1px solid currentColor; padding: 0 .45rem; color: var(--cyan); font: 700 .66rem/1.9 var(--mono); letter-spacing: .12em; }
-      .row strong { font-size: clamp(1.05rem, 2vw, 1.55rem); font-weight: 900; line-height: 1.35; letter-spacing: -.01em; overflow-wrap: anywhere; }
-      .row-tag { display: block; color: var(--muted); font: .68rem var(--mono); letter-spacing: .06em; }
-      .row p { display: -webkit-box; overflow: hidden; margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.6; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
-      .row-go { font-size: 1.3rem; text-align: right; transition: transform .15s; }
-      .row:hover, .row:focus-visible { background: rgba(212, 255, 42, .1); color: var(--acid); padding-left: 1.2rem; box-shadow: inset 4px 0 0 var(--acid); }
-      .row:hover .row-go { transform: translateX(6px); }
-      .finder-empty { border: 2px dashed var(--line); padding: 2rem; color: var(--muted); text-align: center; }
-      /* Photo that follows the pointer over the listing (fine pointers only). */
-      .preview { position: fixed; left: 0; top: 0; z-index: 40; width: 300px; aspect-ratio: 13 / 9; overflow: hidden; border: 2px solid var(--ink); background: #000; box-shadow: 8px 8px 0 var(--hot); pointer-events: none; opacity: 0; transition: opacity .12s; }
-      .preview.is-on { opacity: 1; }
-      .preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
-
-      /* ---- tools */
-      .tools { padding: clamp(2.5rem, 6vw, 5rem) var(--pad); border-top: 1px solid rgba(122, 43, 255, .7); background: radial-gradient(90% 80% at 0% 0%, rgba(122, 43, 255, .32), transparent 70%), #0a0618; }
-      .tools .section-title { margin-bottom: clamp(1.2rem, 3vw, 2rem); }
-      .tool-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid rgba(246, 247, 255, .45); }
-      .tool { display: flex; flex-direction: column; padding: clamp(1.1rem, 2.4vw, 2rem); background: #0b0520; text-decoration: none; transition: background .16s, color .16s; }
-      .tool + .tool { border-left: 1px solid rgba(246, 247, 255, .45); }
-      .tool .guide-tag { color: var(--acid); }
-      .tool strong { margin-top: .6rem; font-family: var(--display); font-size: clamp(1.8rem, 3.4vw, 3rem); font-weight: 400; line-height: 1; text-transform: uppercase; }
-      .tool p { margin: .8rem 0 1.4rem; color: var(--muted); font-size: .86rem; }
-      .tool b { margin-top: auto; font-size: .84rem; }
-      .tool:hover { background: rgba(122, 43, 255, .28); }
-
-      /* ---- footer */
-      .site-footer { overflow: hidden; border-top: 1px solid rgba(246, 247, 255, .3); background: #000; }
-      .footer-word { margin: 0; padding: .1em var(--pad) 0; font-family: var(--display); font-size: clamp(3.6rem, 17.6vw, 20rem); line-height: .82; letter-spacing: -.01em; white-space: nowrap; color: transparent; -webkit-text-stroke: 1.5px rgba(246, 247, 255, .28); }
-      .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 3rem; padding: 1.4rem var(--pad) 2.2rem; color: var(--muted); font-size: .82rem; }
-      .site-footer nav { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; }
-      .site-footer nav a:hover { color: var(--acid); }
-
-      /* ---- sections slide in once */
-      .reveal { opacity: 0; transform: translateY(28px); transition: opacity .6s ease, transform .6s ease; }
-      .reveal.is-in { opacity: 1; transform: none; }
+      /* ---- tools and footer */
+      .tools { padding: 0 var(--pad) clamp(2.5rem, 6vw, 5rem); }
+      .tool-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      .tool { display: flex; flex-direction: column; border: 1px solid var(--rule); border-radius: 10px; padding: 1.1rem 1.2rem; text-decoration: none; transition: border-color .15s; }
+      .tool:hover { border-color: var(--ink); }
+      .tool strong { font-size: 1.15rem; font-weight: 900; }
+      .tool p { margin: .3rem 0 .9rem; color: var(--muted); font-size: .84rem; }
+      .tool b { margin-top: auto; color: var(--cyan); font-size: .8rem; }
+      .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; border-top: 1px solid var(--rule); padding: 1.4rem var(--pad) 2.4rem; color: var(--muted); font-size: .8rem; }
+      .site-footer nav { display: flex; flex-wrap: wrap; gap: .2rem 1.3rem; }
+      .site-footer a:hover { color: var(--ink); }
 
       @keyframes spin { to { transform: rotate(360deg); } }
-      @keyframes blink { 50% { opacity: 0; } }
-      @keyframes floor-run { to { background-position: 50% 80px, 0 80px; } }
-      @keyframes ticker { to { transform: translateX(-50%); } }
-      @keyframes glitch-a { 0%, 84%, 92%, 100% { opacity: 0; transform: none; clip-path: inset(0); } 85% { opacity: .9; transform: translateX(.04em); clip-path: inset(8% 0 62%); } 88% { opacity: .9; transform: translateX(-.03em); clip-path: inset(48% 0 22%); } }
-      @keyframes glitch-b { 0%, 84%, 92%, 100% { opacity: 0; transform: none; clip-path: inset(0); } 86% { opacity: .9; transform: translateX(-.05em); clip-path: inset(30% 0 44%); } 90% { opacity: .9; transform: translateX(.03em); clip-path: inset(74% 0 4%); } }
+      @keyframes spin-label { from { transform: translate(-50%, -.4rem) rotate(0deg); } to { transform: translate(-50%, -.4rem) rotate(360deg); } }
 
       @media (max-width: 900px) {
-        .hero { grid-template-rows: auto auto auto; min-height: 0; padding-bottom: 1.4rem; }
-        .sun, .visual { position: relative; right: auto; top: auto; grid-row: 3; grid-column: 1; justify-self: center; width: min(88vw, 30rem); margin-top: .8rem; transform: none; }
-        .hero-bottom { grid-row: 4; margin-top: 1rem; }
-        .floor { inset: 62% -60% -2% -60%; }
-        .horizon { top: 62%; }
-        .solstice-tools { width: 100%; justify-content: space-between; text-align: left; }
-        .guide { grid-template-columns: 1fr; }
-        .guide-thumb { order: -1; min-height: 0; aspect-ratio: 16 / 9; clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%); }
-        .guide-more { transform: none; margin-top: 1.2rem; }
-        .tool-grid { grid-template-columns: 1fr; }
-        .tool + .tool { border-left: 0; border-top: 1px solid rgba(246, 247, 255, .45); }
-        .row { grid-template-columns: 2.4rem minmax(0, 1fr) 1.6rem; row-gap: .15rem; }
-        .row-code { display: none; }
-        .row p { grid-column: 2; }
-        .row-go { grid-row: 1; grid-column: 3; }
-        .search { margin-left: 0; max-width: none; }
+        .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+        .system { width: min(100%, 34rem); margin-top: 1rem; }
+        .steps { grid-template-columns: minmax(0, 1fr); }
+        .action + .action { border-left: 0; border-top: 1px solid var(--rule); }
+        .guide { grid-template-columns: 96px minmax(0, 1fr) 1.4rem; row-gap: .3rem; }
+        .guide-no { display: none; }
+        .specs { grid-column: 2; }
+        .guide-go { grid-row: 1; grid-column: 3; }
+        .guide-thumb { grid-row: 1 / span 2; align-self: start; }
+        .tool-grid { grid-template-columns: minmax(0, 1fr); }
       }
 
       @media (max-width: 640px) {
         .brand span:last-child { display: none; }
-        .nav { padding-inline: 12px; }
-        .nav-links a { padding: .35rem .6rem; font-size: .72rem; white-space: nowrap; }
+        .nav-links a { padding: .35rem .6rem; font-size: .74rem; white-space: nowrap; }
         .nav-links a:nth-last-child(-n+2) { display: none; }
-        .hud span:last-child { display: none; }
-        .hero h1 .title-sub { letter-spacing: .2em; -webkit-text-stroke-width: 1.2px; }
-        .action { grid-template-columns: 3.6rem minmax(0, 1fr); }
-        .action-go { grid-column: 2; }
-        .action-go i { width: 2.2rem; border-width: 2px; }
+        .body a { font-size: .62rem; }
+        .body a::before { width: .6rem; }
         .filters { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--pad) * -1); padding: 0 var(--pad) 4px; }
         .filters button { white-space: nowrap; }
-        .guide { flex-basis: 90vw; }
-        .test-banner { font-size: .68rem; }
+        .search, .search input { width: 100%; }
       }
 
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { animation: none !important; transition: none !important; }
         html { scroll-behavior: auto; }
-        .reveal { opacity: 1; transform: none; }
       }
     </style>
   </head>
@@ -366,11 +310,11 @@ const pageDescription = '自作キーボードのビルドガイド、製品の�
     <p class="test-banner">TEST / 試作公開　トップページの更新版です。ガイドのリンクは<a href={`${base}test/guides/`}>更新版ガイド</a>を開きます。<a href={base}>現在のトップページはこちら</a></p>
 
     <header class="nav">
-      <a class="brand" href={`${base}test/top/`}><span class="brand-mark" aria-hidden="true"></span><span>NAREHATE<b>//</b>PLAYGROUND</span></a>
+      <a class="brand" href={`${base}test/top/`}><span class="brand-mark" aria-hidden="true"></span><span>NAREHATE PLAYGROUND</span></a>
       <nav class="nav-links" aria-label="メインメニュー">
         <a class="nav-primary" href={`${base}test/choose/`}>はじめての方へ</a>
         <a href={`${base}price/`}>価格を試す</a>
-        <a href="#guides">ガイド</a>
+        <a href="#catalog">ガイド</a>
         <a href="#tools">ツール</a>
         <a href="https://te9no.booth.pm/">BOOTH</a>
       </nav>
@@ -378,137 +322,99 @@ const pageDescription = '自作キーボードのビルドガイド、製品の�
 
     <main>
       <section class="hero">
-        <div class="floor" aria-hidden="true"></div>
-        <div class="horizon" aria-hidden="true"></div>
-        <div class="sun" aria-hidden="true"></div>
-        <p class="hud" aria-hidden="true"><span>SYS ONLINE</span><span>{pad(keyboards.length)} KEYBOARDS / {pad(indexGuides.length)} GUIDES / ZMK</span></p>
-        <h1><span class="title-main" data-text="NAREHATE">NAREHATE</span><span class="title-sub">PLAYGROUND</span></h1>
-        <div class="visual">
-          <button class="solstice-control" type="button" aria-label="Solsticeくんを回す" aria-describedby="solstice-help" data-equinox-src={`${base}equinox.jpg`}>
-            <span class="solstice-art"><img class="solstice-logo" src={`${base}Polaris.jpg`} alt="" draggable="false" /></span>
-          </button>
+        <div class="hero-copy">
+          <p class="kicker">CUSTOM KEYBOARD OBSERVATORY</p>
+          <h1><span>NAREHATE</span><span class="title-sub">PLAYGROUND</span></h1>
+          <p class="tagline">選ぶ。確かめる。<em>組み立てる。</em></p>
+          <p class="lead">なれはてぷれいぐらうんどのキーボードを、自分に合う一台の選び方から、必要な費用、組み立ての手順までまとめています。</p>
+          <div class="hero-actions">
+            <a class="button primary" href={`${base}test/choose/`}>はじめての1台を選ぶ</a>
+            <a class="button" href="#catalog">ビルドガイドを探す</a>
+          </div>
+          <p class="hero-note"><span id="solstice-help"><span class="solstice-status" role="status">中心の顔はドラッグで回せます。回し続けると…？</span></span><button class="solstice-reset" type="button">元に戻す</button></p>
         </div>
-        <div class="hero-bottom">
-          <div class="pitch">
-            <p class="tagline">選ぶ。確かめる。<em>組み立てる。</em></p>
-            <p class="lead">なれはてぷれいぐらうんどのキーボードを、自分に合う一台の選び方から、必要な費用、組み立ての手順までまとめています。</p>
-            <div class="hero-actions">
-              <a class="button primary" href={`${base}test/choose/`}>はじめての1台を選ぶ →</a>
-              <a class="button" href="#guides">ビルドガイドを探す</a>
+
+        <div class="system">
+          {orbits.map((orbit) => (
+            <div class="orbit" data-id={orbit.id} data-reverse={orbit.reverse ? '' : undefined} style={`--size: ${orbit.size}%; --seconds: ${orbit.seconds}s`}>
+              {orbit.bodies.map((body) => (
+                <div class="body" style={`--angle: ${body.angle}deg`}>
+                  <div class="body-pin"><a href={body.href}><span>{body.short ?? body.name}</span></a></div>
+                </div>
+              ))}
             </div>
+          ))}
+          <div class="visual">
+            <button class="solstice-control" type="button" aria-label="Solsticeくんを回す" aria-describedby="solstice-help" data-equinox-src={`${base}equinox.jpg`}>
+              <span class="solstice-art"><img class="solstice-logo" src={`${base}Polaris.jpg`} alt="" draggable="false" /></span>
+            </button>
           </div>
-          <div class="solstice-tools">
-            <p id="solstice-help">太陽の中の顔はドラッグで回せます<br /><span class="solstice-status" role="status">回し続けると…？（矢印キーも対応）</span></p>
-            <button class="solstice-reset" type="button">元に戻す</button>
-          </div>
+          <ul class="legend" aria-hidden="true">
+            <li style="--accent: var(--cyan)">KEYBOARD</li>
+            <li style="--accent: var(--hot)">MODULE</li>
+            <li style="--accent: var(--violet)">ARCHIVE</li>
+          </ul>
         </div>
       </section>
 
-      <div class="ticker" aria-hidden="true">
-        <div class="ticker-track">
-          {[...tickerNames, ...tickerNames].map((name) => <span>{name}</span>)}
-        </div>
-      </div>
-
-      <section class="steps" aria-labelledby="steps-title">
-        <div class="steps-head">
-          <h2 class="section-title" id="steps-title">How to start<small>はじめの3ステップ</small></h2>
-          <p>どれから始めても大丈夫です。迷ったら 01 から順に進むと、必要なものがそろいます。</p>
-        </div>
+      <nav class="steps" aria-label="はじめの3ステップ">
         {steps.map((step) => (
           <a class="action" href={step.href}>
-            <span class="action-no" aria-hidden="true">{step.no}</span>
-            <span>
-              <strong>{step.title}<span>{step.en}</span></strong>
-              <p>{step.text}</p>
-            </span>
-            <span class="action-go">{step.link}<i aria-hidden="true">→</i></span>
+            <span class="action-no">{step.no}</span>
+            <strong>{step.title}</strong>
+            <p>{step.text}</p>
+            <b>{step.link}</b>
           </a>
         ))}
-      </section>
+      </nav>
 
-      <section class="lineup" id="keyboards" aria-labelledby="keyboards-title">
-        <div class="lineup-head reveal">
-          <h2 class="section-title" id="keyboards-title">Lineup<small>キーボード本体 — 横にスクロールして見比べる</small></h2>
-          <div class="lineup-controls">
-            <span class="lineup-count" aria-live="polite">01 / {pad(keyboards.length)}</span>
-            <button type="button" data-dir="-1" aria-label="前のキーボード">←</button>
-            <button type="button" data-dir="1" aria-label="次のキーボード">→</button>
+      <section class="catalog" id="catalog" aria-labelledby="catalog-title">
+        <div class="section-head">
+          <h2 class="section-title" id="catalog-title"><small>CATALOGUE — {total} ENTRIES</small>ガイドを探す</h2>
+          <div class="finder-tools">
+            <div class="filters" role="group" aria-label="分類で絞り込む">
+              <button type="button" data-filter="all" aria-pressed="true">すべて<small>{total}</small></button>
+              {groups.map((group) => (
+                <button type="button" data-filter={group.id} aria-pressed="false">{group.title}<small>{group.guides.length}</small></button>
+              ))}
+            </div>
+            <label class="search">
+              <input type="search" id="guide-search" placeholder="キーワードで探す" aria-label="ガイドをキーワードで探す" autocomplete="off" />
+            </label>
           </div>
         </div>
-        <div class="lineup-track" tabindex="0" aria-label="キーボード本体の一覧">
-          {keyboards.map((guide, index) => (
-            <a class="guide" href={guide.href}>
-              <span class="guide-body">
-                <span class="guide-no" aria-hidden="true">{pad(index + 1)}</span>
-                <span class="guide-tag">{guide.tag}</span>
-                <strong>{nameParts(guide.title).map((part) => <>{part}<wbr /></>)}</strong>
-                <p class="guide-description">{guide.description}</p>
-                {guide.specs && (
-                  <dl class="specs">
-                    {guide.specs.map(([label, value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
-                  </dl>
-                )}
-                <span class="guide-more">ビルドガイドを開く →</span>
-              </span>
-              <span class="guide-thumb">
-                {guide.thumb
-                  ? <Image src={guide.thumb} alt="" width={1100} height={760} fit="cover" loading={index === 0 ? 'eager' : 'lazy'} />
-                  : <img src={guide.previewSrc} alt="" loading="lazy" decoding="async" />}
-              </span>
-            </a>
-          ))}
-        </div>
-      </section>
+        <p class="finder-status" role="status" aria-live="polite">{total}件を表示しています</p>
 
-      <div class="ticker alt" aria-hidden="true">
-        <div class="ticker-track">
-          {Array.from({ length: 8 }, () => ['BUILD GUIDES', 'FIRMWARE', 'ZMK', 'UF2']).flat().map((word) => <span>{word}</span>)}
-        </div>
-      </div>
-
-      <section class="index" id="guides" aria-labelledby="guides-title">
-        <div class="index-head reveal">
-          <h2 class="section-title" id="guides-title">Index<small>ガイドを探す — 全{indexGuides.length}件</small></h2>
-          <p class="prompt" aria-hidden="true">&gt; ls ./guides --all</p>
-        </div>
-        <div class="finder-tools">
-          <div class="filters" role="group" aria-label="分類で絞り込む">
-            <button type="button" data-filter="all" aria-pressed="true">すべて<small>{indexGuides.length}</small></button>
-            {groups.map((group) => (
-              <button type="button" data-filter={group.id} aria-pressed="false">{group.title}<small>{group.count}</small></button>
-            ))}
-          </div>
-          <label class="search">
-            <span aria-hidden="true">grep&gt;</span>
-            <input type="search" id="guide-search" placeholder="キーワード（例：トラックボール）" aria-label="ガイドをキーワードで探す" autocomplete="off" />
-          </label>
-        </div>
-        <p class="finder-status" role="status" aria-live="polite">{indexGuides.length}件を表示しています</p>
-        <ul class="finder-list">
-          {indexGuides.map((guide, index) => (
-            <li data-group={guide.group} data-text={`${guide.title} ${guide.tag} ${guide.description} ${groupOf[guide.group].title}`.toLowerCase()}>
-              <a class="row" href={guide.href} data-preview={guide.previewSrc}>
-                <span class="row-no" aria-hidden="true">{pad(index + 1)}</span>
-                <span class="row-code" title={groupOf[guide.group].title}>{groupOf[guide.group].code}</span>
-                <span><strong>{guide.title}</strong><span class="row-tag">{groupOf[guide.group].title} ・ {guide.tag}</span></span>
-                <p>{guide.description}</p>
-                <span class="row-go" aria-hidden="true">→</span>
+        {groups.map((group) => (
+          <section class="group" data-group={group.id} aria-labelledby={`group-${group.id}`}>
+            <h3 class="group-title" id={`group-${group.id}`}><small>{group.en}</small>{group.title}</h3>
+            {group.guides.map((guide) => (
+              <a class="guide" href={guide.href} data-text={`${guide.name} ${guide.line} ${group.title} ${(guide.specs ?? []).join(' ')}`.toLowerCase()}>
+                <span class="guide-no" aria-hidden="true">No.{guide.no}</span>
+                <span class="guide-thumb" aria-hidden="true">
+                  {guide.thumb && <Image src={guide.thumb} alt="" width={396} height={264} fit="cover" loading="lazy" />}
+                  {guide.thumbSrc && <img src={guide.thumbSrc} alt="" loading="lazy" decoding="async" />}
+                  {!guide.thumb && !guide.thumbSrc && guide.no}
+                </span>
+                <span><strong>{guide.name}</strong><span class="guide-line">{guide.line}</span></span>
+                <ul class="specs">{(guide.specs ?? []).map((spec) => <li>{spec}</li>)}</ul>
+                <span class="guide-go" aria-hidden="true">→</span>
               </a>
-            </li>
-          ))}
-        </ul>
+            ))}
+          </section>
+        ))}
         <p class="finder-empty" hidden>条件に合うガイドがありません。分類を「すべて」に戻すか、別のキーワードで試してください。</p>
       </section>
 
       <section class="tools" id="tools" aria-labelledby="tools-title">
-        <h2 class="section-title reveal" id="tools-title">Tools<small>設計とファームウェア更新のためのツール</small></h2>
+        <div class="section-head">
+          <h2 class="section-title" id="tools-title"><small>TOOLS</small>ツール</h2>
+        </div>
         <div class="tool-grid">
           {tools.map((tool) => (
             <a class="tool" href={tool.href}>
-              <span class="guide-tag">{tool.tag}</span>
-              <strong>{tool.title}</strong>
-              <p>{tool.description}</p>
+              <strong>{tool.name}</strong>
+              <p>{tool.note}</p>
               <b aria-hidden="true">外部サイトを開く ↗</b>
             </a>
           ))}
@@ -517,27 +423,19 @@ const pageDescription = '自作キーボードのビルドガイド、製品の�
     </main>
 
     <footer class="site-footer">
-      <p class="footer-word" aria-hidden="true">NAREHATE PLAYGROUND</p>
-      <div class="footer-inner">
-        <span>なれはてぷれいぐらうんど / Custom keyboard build guides</span>
-        <nav aria-label="関連リンク">
-          <a href={`${base}test/guides/91repositories/`}>リポジトリ一覧</a>
-          <a href={`${base}test/guides/90firmwareguide/`}>ファームウェアの書き込み方</a>
-          <a href="https://te9no.booth.pm/">BOOTH</a>
-          <a href="https://note.com/teporz">note</a>
-          <a href="https://zenn.dev/te9no">Zenn</a>
-          <a href="https://x.com/teporz">X</a>
-        </nav>
-      </div>
+      <span>© Narehate Playground / Custom keyboard build guides</span>
+      <nav aria-label="関連リンク">
+        <a href={`${base}test/guides/91repositories/`}>リポジトリ一覧</a>
+        <a href="https://te9no.booth.pm/">BOOTH</a>
+        <a href="https://note.com/teporz">note</a>
+        <a href="https://zenn.dev/te9no">Zenn</a>
+        <a href="https://x.com/teporz">X</a>
+      </nav>
     </footer>
 
-    <div class="preview" aria-hidden="true"><img alt="" /></div>
-
     <script>
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-      // ---- index: one group filter combined with keywords
-      const items = Array.from(document.querySelectorAll<HTMLElement>('.finder-list > li'));
+      // ---- catalogue: one group filter combined with keywords
+      const sections = Array.from(document.querySelectorAll<HTMLElement>('.group'));
       const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.filters button'));
       const search = document.querySelector<HTMLInputElement>('#guide-search')!;
       const finderStatus = document.querySelector<HTMLElement>('.finder-status')!;
@@ -547,11 +445,15 @@ const pageDescription = '自作キーボードのビルドガイド、製品の�
       const applyFilter = () => {
         const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
         let shown = 0;
-        for (const item of items) {
-          const inGroup = activeGroup === 'all' || item.dataset.group === activeGroup;
-          const matches = words.every((word) => item.dataset.text!.includes(word));
-          item.hidden = !(inGroup && matches);
-          if (!item.hidden) shown += 1;
+        for (const section of sections) {
+          const inGroup = activeGroup === 'all' || section.dataset.group === activeGroup;
+          let visible = 0;
+          for (const row of section.querySelectorAll<HTMLElement>('.guide')) {
+            row.hidden = !(inGroup && words.every((word) => row.dataset.text!.includes(word)));
+            if (!row.hidden) visible += 1;
+          }
+          section.hidden = visible === 0;
+          shown += visible;
         }
         finderStatus.textContent = `${shown}件を表示しています`;
         empty.hidden = shown > 0;
@@ -565,74 +467,13 @@ const pageDescription = '自作キーボードのビルドガイド、製品の�
       }
       search.addEventListener('input', applyFilter);
 
-      // ---- index: a photo follows the pointer over each line
-      const preview = document.querySelector<HTMLElement>('.preview')!;
-      const previewImage = preview.querySelector('img')!;
-      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-        const list = document.querySelector<HTMLElement>('.finder-list')!;
-        list.addEventListener('pointermove', (event) => {
-          const row = (event.target as HTMLElement).closest<HTMLElement>('.row');
-          const src = row?.dataset.preview;
-          if (!src) { preview.classList.remove('is-on'); return; }
-          if (previewImage.getAttribute('src') !== src) previewImage.src = src;
-          const x = Math.min(event.clientX + 28, window.innerWidth - 320);
-          const y = Math.min(event.clientY + 20, window.innerHeight - 230);
-          preview.style.transform = `translate(${x}px, ${y}px)`;
-          preview.classList.add('is-on');
-        });
-        list.addEventListener('pointerleave', () => preview.classList.remove('is-on'));
-      }
-
-      // ---- lineup: arrow buttons and a position readout
-      const track = document.querySelector<HTMLElement>('.lineup-track')!;
-      const slides = Array.from(track.querySelectorAll<HTMLElement>('.guide'));
-      const count = document.querySelector<HTMLElement>('.lineup-count')!;
-      const total = String(slides.length).padStart(2, '0');
-      const currentSlide = () => {
-        const left = track.getBoundingClientRect().left;
-        let best = 0;
-        slides.forEach((slide, index) => {
-          if (Math.abs(slide.getBoundingClientRect().left - left) < Math.abs(slides[best].getBoundingClientRect().left - left)) best = index;
-        });
-        return best;
-      };
-      for (const button of document.querySelectorAll<HTMLButtonElement>('.lineup-controls button')) {
-        button.addEventListener('click', () => {
-          const next = Math.max(0, Math.min(slides.length - 1, currentSlide() + Number(button.dataset.dir)));
-          slides[next].scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', inline: 'start', block: 'nearest' });
-        });
-      }
-      let ticking = false;
-      track.addEventListener('scroll', () => {
-        if (ticking) return;
-        ticking = true;
-        requestAnimationFrame(() => {
-          count.textContent = `${String(currentSlide() + 1).padStart(2, '0')} / ${total}`;
-          ticking = false;
-        });
-      });
-
-      // ---- section headings slide in once
-      const revealed = document.querySelectorAll('.reveal');
-      if ('IntersectionObserver' in window && !reduceMotion.matches) {
-        const observer = new IntersectionObserver((entries) => {
-          for (const entry of entries) {
-            if (!entry.isIntersecting) continue;
-            entry.target.classList.add('is-in');
-            observer.unobserve(entry.target);
-          }
-        }, { threshold: .2 });
-        revealed.forEach((element) => observer.observe(element));
-      } else {
-        revealed.forEach((element) => element.classList.add('is-in'));
-      }
-
       // ---- the mascot: drag to rotate, keep turning for a surprise
       const control = document.querySelector<HTMLButtonElement>('.solstice-control')!;
       const logo = document.querySelector<HTMLImageElement>('.solstice-logo')!;
       const artwork = document.querySelector<HTMLElement>('.solstice-art')!;
       const reset = document.querySelector<HTMLButtonElement>('.solstice-reset')!;
       const status = document.querySelector<HTMLElement>('.solstice-status')!;
+      const idleStatus = status.textContent!;
       let yaw = 0;
       let pitch = 0;
       let rotationDistance = 0;
@@ -673,7 +514,7 @@ const pageDescription = '自作キーボードのビルドガイド、製品の�
         transformed = false;
         logo.src = originalSrc;
         control.setAttribute('aria-label', 'Solsticeくんを回す');
-        status.textContent = '回し続けると…？（矢印キーも対応）';
+        status.textContent = idleStatus;
         render();
       };
       control.addEventListener('pointerdown', (event) => {
