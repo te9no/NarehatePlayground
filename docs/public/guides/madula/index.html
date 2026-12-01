@@ -48,6 +48,11 @@ li{margin:8px 0}
 #check-progress{font-size:13px;color:var(--accent);font-weight:bold}
 .chapter-actions{display:flex;justify-content:space-between;align-items:center;margin:18px 0}
 .chapter-actions span{font-size:13px}
+.variant{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.variant span{font-size:13px;color:#627885}
+.variant button{background:#fff;color:var(--ink);border:1px solid var(--line);padding:6px 14px}
+.variant button[aria-pressed=true]{background:#a95722;border-color:#a95722;color:#fff}
+body[data-variant=ulp] [data-only=choc],body[data-variant=choc] [data-only=ulp]{display:none!important}
 .view-link{font-size:12px;padding:5px 10px;margin:0 0 6px;background:#ebf3f4;color:#18586b;border:1px solid #bad1d8}
 .reading a{overflow-wrap:anywhere}
 footer{font-size:12px;color:#6a7c86;margin:25px 0}
@@ -97,38 +102,42 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
 <header>
   <p><a href="../../">← ビルドガイド一覧へ</a></p>
   <h1>MADULA / 組み立てガイド</h1>
-  <p>左右のCornixと組み合わせる中央ユニット ｜ XIAO nRF52840 ｜ ULPキースイッチ × 3</p>
+  <p>左右のCornixと組み合わせる中央ユニット ｜ XIAO nRF52840 ｜ Choc V2版・ULP版</p>
   <p><a href="../../cornix-firmware/">CornixTP・Madula ファームウェアガイド</a> · <a href="#firmware">書き込み</a> · <a href="#trouble">動かないとき</a></p>
 </header>
 <main class="shell">
-<nav aria-label="組み立て工程">
-  <a href="#overview">概要</a><a href="#prepare">準備</a><a href="#parts">部品</a><a href="#xiao">1 XIAO</a><a href="#pcba">2 実装済み部品</a><a href="#switches">3 キースイッチ</a><a href="#power">4 電源スイッチ</a><a href="#headers">5 接続ピン</a><a href="#battery">6 電池端子</a><a href="#stack">7 組み合わせ</a><a href="#ffc">8 モジュール</a><a href="#check">9 最終確認</a><a href="#firmware">10 書き込み</a><a href="#test">11 動作確認</a><a href="#trouble">困ったとき</a>
-</nav>
+<div class="variant" role="group" aria-label="基板の版"><span>基板の版：</span><button type="button" data-v="choc">Choc V2版（最新）</button><button type="button" data-v="ulp">ULP版</button></div>
+<nav aria-label="組み立て工程" id="steps-nav"></nav>
 <div class="layout">
 <div class="reading">
 
-<section class="chapter" id="overview">
-  <span class="step">00 / 概要</span>
+<section class="chapter" id="overview" data-nav="概要" hidden>
+  <span class="step"></span>
   <h2>Madulaとは</h2>
   <p>Madulaは、左右のCornixと組み合わせて使う中央ユニットです。中央の3キーに加え、トラックボール、トラックポイント、IQSトラックパッドのいずれかを搭載できます。PCとはMadulaを接続し、左右のCornixはMadulaの子機として動作します。</p>
 <pre>Cornix 左（子機） ──無線──┐
                         ├─ Madula（親機） ──USBまたはBluetooth── PC
 Cornix 右（子機） ──無線──┘</pre>
-  <p>右の3Dモデルでは、工程ごとに取り付ける部品を強調して表示します。ドラッグで回転、ホイールやピンチで拡大できます。右がメインPCB、左が3キーPCBで、最後に3キーPCBを裏返してメインPCBの下に重ねます。</p>
+  <p>上のボタンで基板の版を選ぶと、手順と3Dモデルが切り替わります。最新はChoc V2版です。</p>
+  <p data-only="choc">Choc V2版は、パネルの一番端にあるChoc V2用PCBを切り離して使います。メインPCBを裏返して下に置き、その上にChoc V2スイッチを付けたPCBを重ねて、3Dプリントのケースに収めます。</p>
+  <p data-only="ulp">ULP版は、3キーPCBにULPキースイッチを付け、裏返してメインPCBの下に重ねます。右の3Dモデルでは、右がメインPCB、左が3キーPCBです。</p>
+  <p>右の3Dモデルでは、工程ごとに取り付ける部品を強調して表示します。ドラッグで回転、ホイールやピンチで拡大できます。</p>
   <h3>購入前チェック</h3>
   <table>
     <tr><th>確認項目</th><th>必要なもの・注意点</th></tr>
     <tr><td>対象</td><td>Madula本体の組み立てガイド。左右のCornixは別途必要</td></tr>
     <tr><td>ポインティングモジュール</td><td>PMW3610トラックボール／ADS1220 LPPSトラックポイント／IQS9151トラックパッドから1種類を選択</td></tr>
-    <tr><td>スイッチ・キーキャップ</td><td>中央3キーはULPキースイッチ。対応するキーキャップを3個用意</td></tr>
+    <tr data-only="choc"><td>スイッチ・キーキャップ</td><td>中央3キーはKailh Choc V2。Choc V2対応のキーキャップを3個用意</td></tr>
+    <tr data-only="ulp"><td>スイッチ・キーキャップ</td><td>中央3キーはULPキースイッチ。対応するキーキャップを3個用意</td></tr>
+    <tr data-only="choc"><td>ケース</td><td>3Dプリントのケース6点（試作設計）</td></tr>
     <tr><td>電池</td><td>商品ページまたは同梱案内で指定された充電池を使用。種類や極性を推測して通電しない</td></tr>
     <tr><td>ファームウェア</td><td>Madula、左Cornix、右Cornixの3台に、それぞれ対応するUF2が必要</td></tr>
   </table>
   <p>購入した構成によって部品や実装済みの範囲が異なる場合があります。手元の同梱表と基板の版が本ページと異なる場合は、同梱案内を優先してください。</p>
 </section>
 
-<section class="chapter" id="prepare" hidden>
-  <span class="step">01 / 準備</span>
+<section class="chapter" id="prepare" data-nav="準備" hidden>
+  <span class="step"></span>
   <h2>作業を始める前に</h2>
   <ol>
     <li>はんだ付けやFFCケーブルの抜き差しは、USBと電池を外して行います。電源スイッチをOFFにするだけでは作業しないでください。</li>
@@ -139,8 +148,8 @@ Cornix 右（子機） ──無線──┘</pre>
   <div class="info"><p>3台へ書くファイルは、搭載するポインティングモジュールを選ぶだけで確認できる<a href="../../cornix-firmware/"><strong>CornixTP・Madula ファームウェアガイド</strong></a>にまとめています。</p></div>
 </section>
 
-<section class="chapter" id="parts" hidden>
-  <span class="step">02 / 部品</span>
+<section class="chapter" id="parts" data-nav="部品" data-variant="ulp" hidden>
+  <span class="step"></span>
   <h2>部品の確認</h2>
   <p>写真の構成では、次の部品を使用します。</p>
   <table>
@@ -158,8 +167,40 @@ Cornix 右（子機） ──無線──┘</pre>
   <p>このほか、はんだごて、はんだ、ピンセット、ニッパー、絶縁に使う付属テープまたは同等品を用意します。</p>
 </section>
 
-<section class="chapter" id="xiao" hidden>
-  <span class="step">03 / 工程 1</span>
+<section class="chapter" id="c-parts" data-nav="部品" data-variant="choc" data-view="parts" hidden>
+  <span class="step"></span>
+  <h2>部品の確認（Choc V2版）</h2>
+  <table>
+    <tr><th>名前</th><th>数</th><th>備考</th></tr>
+    <tr><td>MadulaメインPCB</td><td class="num">1</td><td>XIAO、電源スイッチ、電池端子、接続ピンを実装</td></tr>
+    <tr><td>Choc V2用PCB</td><td class="num">1</td><td>パネルの一番端の基板を切り離して使用（SW7〜SW9、J5、SUP1/SUP2）</td></tr>
+    <tr><td>Seeed Studio XIAO nRF52840</td><td class="num">1</td><td>Madulaの親機</td></tr>
+    <tr><td>Kailh Choc V2 スイッチ</td><td class="num">3</td><td>中央3キー用</td></tr>
+    <tr><td>Choc V2対応キーキャップ</td><td class="num">3</td><td></td></tr>
+    <tr><td>スライドスイッチ</td><td class="num">1</td><td>電源用</td></tr>
+    <tr><td>電池端子（単4形用）</td><td class="num">1組</td><td>タカチ IT-4SM（マイナス・ばね側）と IT-4SP（プラス・平板側）</td></tr>
+    <tr><td>ピンヘッダー（4ピン）</td><td class="num">1</td><td>メインPCBのU102からChoc PCBのJ5へ</td></tr>
+    <tr><td>支持ピン・スペーサー</td><td class="num">各2</td><td>SUP1/SUP2用。直径1.0 mmのピンと高さ1.7 mmのスペーサー（組み付け案）</td></tr>
+    <tr><td>ポインティングモジュール</td><td class="num">1</td><td>購入した構成により異なる</td></tr>
+    <tr><td>FFCケーブル</td><td class="num">1</td><td>モジュール接続用</td></tr>
+    <tr><td>3Dプリントケース</td><td class="num">6</td><td>ベース、電池カバー、MCUカバー、中間フレーム、上蓋、独立スイッチプレート</td></tr>
+  </table>
+  <p>このほか、はんだごて、はんだ、ピンセット、ニッパー、やすり、絶縁に使う付属テープまたは同等品を用意します。</p>
+</section>
+
+<section class="chapter" id="c-cut" data-nav="基板を切り離す" data-num data-variant="choc" hidden>
+  <span class="step"></span>
+  <h2>Choc V2用PCBを切り離す</h2>
+  <p>Choc V2版では、パネルの一番端にあるChoc V2用PCB（SW7〜SW9とJ5がある基板）を切り離して使います。</p>
+  <ol>
+    <li>Choc V2用PCBとつながっている2か所の接続ブリッジを、ニッパーなどで切ります。基板を曲げて折らないでください。</li>
+    <li>残ったブリッジを、やすりで基板の端面までそろえます。ケースは端面がそろっている前提で設計しています。</li>
+    <li>削りくずを落とし、パッドや穴に残っていないことを確認します。</li>
+  </ol>
+</section>
+
+<section class="chapter" id="xiao" data-nav="XIAO" data-num hidden>
+  <span class="step"></span>
   <h2>XIAOを取り付ける</h2>
   <p>XIAOのUSB Type-Cコネクタが、メインPCBの外周側を向くように置きます。基板の輪郭と写真を照合し、表裏を間違えないでください。</p>
   <figure><img loading="lazy" src="photos/01-xiao-placement.jpg" alt="MadulaメインPCBにXIAOを配置した状態"><figcaption>メインPCBにXIAOを置いた状態。</figcaption></figure>
@@ -176,16 +217,16 @@ Cornix 右（子機） ──無線──┘</pre>
   </div>
 </section>
 
-<section class="chapter" id="pcba" hidden>
-  <span class="step">04 / 工程 2</span>
+<section class="chapter" id="pcba" data-nav="実装済み部品" data-num hidden>
+  <span class="step"></span>
   <h2>メインPCBの実装済み部品を確認する</h2>
   <p>RGB LEDとFFCコネクタが実装済みの場合は、追加のはんだ付けは不要です。コネクタのラッチが欠けていないこと、LEDや周囲の小型部品がずれていないことを目視します。</p>
   <figure><img loading="lazy" src="photos/03-main-pcb-led-ffc.jpg" alt="MadulaメインPCBのRGB LEDとFFCコネクタ"><figcaption>XIAOの裏側にあるRGB LEDとFFCコネクタ。</figcaption></figure>
   <div class="info"><p>3Dモデルと写真では、XIAOの上に昇圧基板（H4）が重なっています。実装済みの範囲は購入した構成によって異なるため、同梱案内で確認してください。</p></div>
 </section>
 
-<section class="chapter" id="switches" hidden>
-  <span class="step">05 / 工程 3</span>
+<section class="chapter" id="switches" data-nav="キースイッチ" data-num data-variant="ulp" hidden>
+  <span class="step"></span>
   <h2>3キー基板にULPキースイッチを取り付ける</h2>
   <p>3個のULPキースイッチを、基板の印字に合わせて置きます。各スイッチが基板に密着し、端子がパッドの上にあることを確認してください。</p>
   <figure><img loading="lazy" src="photos/04-ulp-switches-placement.jpg" alt="3キーPCBにULPキースイッチを配置した状態"><figcaption>3個のスイッチを配置した状態。</figcaption></figure>
@@ -199,15 +240,15 @@ Cornix 右（子機） ──無線──┘</pre>
   <figure><img loading="lazy" src="photos/06-ulp-switch-center-pads.jpg" alt="3キーPCB背面中央のULPキースイッチパッドをはんだ付け"><figcaption>背面中央のスイッチパッド。</figcaption></figure>
 </section>
 
-<section class="chapter" id="power" hidden>
-  <span class="step">06 / 工程 4</span>
+<section class="chapter" id="power" data-nav="電源スイッチ" data-num hidden>
+  <span class="step"></span>
   <h2>電源スイッチを取り付ける</h2>
   <p>スライドスイッチをメインPCBの外形と印字に合わせて差し込み、基板へ密着させます。1か所を仮止めし、スイッチが傾いていないことと、つまみが無理なく動くことを確認してから残りをはんだ付けします。</p>
   <figure><img loading="lazy" src="photos/09-power-switch.jpg" alt="Madulaの電源スイッチ実装位置"></figure>
 </section>
 
-<section class="chapter" id="headers" hidden>
-  <span class="step">07 / 工程 5</span>
+<section class="chapter" id="headers" data-nav="接続ピン" data-num data-variant="ulp" hidden>
+  <span class="step"></span>
   <h2>基板接続用のピンを取り付ける</h2>
   <div class="note"><p><strong>この段階では、基板接続用のピンをメインPCB側だけにはんだ付けします。</strong>3キーPCB側は位置合わせに使うだけで、はんだ付けしないでください。両方のPCBへ固定すると、次の工程で電池端子を取り付けられなくなります。</p></div>
   <p>メインPCBへ基板接続用のピンやコネクタを、写真と基板の印字に合わせて取り付けます。</p>
@@ -221,8 +262,19 @@ Cornix 右（子機） ──無線──┘</pre>
   <figure><img loading="lazy" src="photos/11-board-parts-overview.jpg" alt="MadulaのメインPCBと3キーPCBを接続前に確認"></figure>
 </section>
 
-<section class="chapter" id="battery" hidden>
-  <span class="step">08 / 工程 6</span>
+<section class="chapter" id="c-headers" data-nav="接続ピン" data-num data-variant="choc" data-view="headers" hidden>
+  <span class="step"></span>
+  <h2>基板接続用のピンを取り付ける</h2>
+  <p>メインPCBのU102に4ピンのピンヘッダーを取り付け、メインPCB側をはんだ付けします。ピンの先は、あとでChoc PCBのJ5の穴に通します。</p>
+  <ol>
+    <li>Choc PCBを仮に合わせ、4本のピンがJ5の穴へまっすぐ入ることを確認します。</li>
+    <li>ピンが基板に対して垂直な状態で1本を仮止めし、傾きを直してから残りをはんだ付けします。</li>
+    <li>ケースの設計では、ピンの先はChoc PCBの上面からわずかに出る長さです。長すぎる場合は、重ねた後に高さを確認して切りそろえます。</li>
+  </ol>
+</section>
+
+<section class="chapter" id="battery" data-nav="電池端子" data-num hidden>
+  <span class="step"></span>
   <h2>電池端子を取り付ける</h2>
   <p>電池端子（IT-4SM・IT-4SP）は、足が上になる向きで電池窓の端に立て、足をコの字型に折り曲げて窓の縁にかけ、メインPCBのスロットへはめ込みます。</p>
   <p>電池端子の下に、カプトンテープやビニールテープなどを貼って絶縁します。ばね側と平板側を、基板の印字と写真に合わせて取り付けてください。端子の金属部分が、周囲のパッドや部品へ触れないことを確認します。</p>
@@ -231,11 +283,12 @@ Cornix 右（子機） ──無線──┘</pre>
     <figure><img loading="lazy" src="photos/13-battery-flat-terminal.jpg" alt="平板側の電池端子と絶縁材"><figcaption>平板側（プラス、IT-4SP）。</figcaption></figure>
   </div>
   <p>両方の端子をはんだ付けしたら、端子が同じ軸上にあり、電池を斜めに押し付ける状態になっていないことを確認します。<strong>この時点ではまだ電池を入れません。</strong></p>
-  <figure><img loading="lazy" src="photos/14-battery-terminals-installed.jpg" alt="Madulaの電池端子を取り付けた状態"></figure>
+  <figure><img loading="lazy" src="photos/14-battery-terminals-installed.jpg" alt="Madulaの電池端子を取り付けた状態"><figcaption>写真はULP版です。</figcaption></figure>
+  <div class="info" data-only="choc"><p>Choc V2版では、完成時にメインPCBを裏返すため、電池端子は下を向きます。電池はケースのベースが受けます。</p></div>
 </section>
 
-<section class="chapter" id="stack" hidden>
-  <span class="step">09 / 工程 7</span>
+<section class="chapter" id="stack" data-nav="組み合わせ" data-num data-variant="ulp" hidden>
+  <span class="step"></span>
   <h2>2枚の基板を組み合わせる</h2>
   <p>接続ピンと固定位置をそろえ、メインPCBと3キーPCBをゆっくり合わせます。入りにくい場合は力をかけず、ピンの曲がりや位置ずれを確認してください。</p>
   <p>3Dモデルの再生ボタンで、3キーPCBを裏返して重ねる動きを確認できます。キースイッチは外側（メインPCBと反対側）を向きます。</p>
@@ -243,8 +296,33 @@ Cornix 右（子機） ──無線──┘</pre>
   <figure><img loading="lazy" src="photos/15-board-stack.jpg" alt="組み合わせたMadulaの基板を横から確認"><figcaption>横から見た状態。上がメインPCB、下が3キーPCB。</figcaption></figure>
 </section>
 
-<section class="chapter" id="ffc" hidden>
-  <span class="step">10 / 工程 8</span>
+<section class="chapter" id="c-switches" data-nav="キースイッチ" data-num data-variant="choc" hidden>
+  <span class="step"></span>
+  <h2>Choc V2スイッチを取り付ける</h2>
+  <p>Choc V2スイッチは、独立スイッチプレート（3Dプリント）に差し込んでから、Choc PCBに合わせてはんだ付けします。</p>
+  <ol>
+    <li>3個のChoc V2スイッチを、スイッチプレートの穴へ上から差し込みます。</li>
+    <li>スイッチの端子が曲がっていないことを確認し、Choc PCBの穴へ通します。</li>
+    <li>スイッチがプレートとPCBに密着した状態で、各スイッチの片側を仮止めします。</li>
+    <li>浮きや傾きがないことを確認してから、残りの端子をはんだ付けします。</li>
+  </ol>
+  <div class="note"><p>スイッチプレートはケースの上蓋とは別の部品です。上蓋を外しても、スイッチとPCBはプレートと一緒に本体側に残ります。</p></div>
+</section>
+
+<section class="chapter" id="c-stack" data-nav="組み合わせ" data-num data-variant="choc" hidden>
+  <span class="step"></span>
+  <h2>Choc PCBをメインPCBに重ねる</h2>
+  <p>メインPCBを裏返し（XIAOと電池端子が下）、その上にChoc PCBを重ねます。3Dモデルの再生ボタンで、重ねる動きを確認できます。</p>
+  <ol>
+    <li>SUP1/SUP2の位置に、高さ1.7 mmのスペーサーと直径1.0 mmの支持ピンを置きます。</li>
+    <li>U102のピンをChoc PCBのJ5の穴へまっすぐ通し、ゆっくり重ねます。入りにくい場合は力をかけず、ピンの曲がりを確認してください。</li>
+    <li>2枚が平行で、部品同士が接触していないことを確認してから、J5をはんだ付けします。</li>
+  </ol>
+  <div class="note"><p>支持ピンとスペーサーは組み付け案です。固定方法と寸法は、手元の部品とケースに合わせて確認してください。</p></div>
+</section>
+
+<section class="chapter" id="ffc" data-nav="モジュール" data-num hidden>
+  <span class="step"></span>
   <h2>ポインティングモジュールを接続する</h2>
   <ol>
     <li>USBと電池が外れていることを確認します。</li>
@@ -255,13 +333,27 @@ Cornix 右（子機） ──無線──┘</pre>
   <div class="note"><p>FFCケーブルの接点面は、基板の版やモジュールで異なる場合があります。写真だけで推測せず、基板の印字と購入したモジュールの案内に従ってください。抜き差しするときに、ケーブルだけを強く引っ張らないでください。</p></div>
 </section>
 
-<section class="chapter" id="check" hidden>
-  <span class="step">11 / 工程 9</span>
+<section class="chapter" id="c-case" data-nav="ケース" data-num data-variant="choc" hidden>
+  <span class="step"></span>
+  <h2>3Dプリントケースに収める</h2>
+  <p>ケースは、ベース、電池カバー、MCUカバー、中間フレーム、上蓋の5点と、前の工程で使った独立スイッチプレートの計6点です。3Dモデルの再生ボタンで、各部品が収まる向きを確認できます。</p>
+  <ol>
+    <li>組み合わせた基板をベースに収めます。電池はベースが受けます。</li>
+    <li>電池カバーとMCUカバーを、下側から取り付けます。</li>
+    <li>中間フレームを重ねます。</li>
+    <li>モジュールを右上の位置に置き、FFCがつながっていることを確認してから上蓋を取り付けます。</li>
+  </ol>
+  <p>上蓋を外すと、モジュールを持ち上げてFFCを抜き差しできます。</p>
+  <div class="note"><p>ケースは試作中の設計です。実物の嵌合は確認中のため、無理に押し込まず、干渉がないか確かめながら組み立ててください。</p></div>
+</section>
+
+<section class="chapter" id="check" data-nav="最終確認" data-num hidden>
+  <span class="step"></span>
   <h2>通電前の最終確認</h2>
   <p id="check-progress"></p>
   <div id="checks">
     <label class="check"><input type="checkbox">XIAOの全パッドにはんだ不良やブリッジがない</label>
-    <label class="check"><input type="checkbox">3個のULPキースイッチが基板へ密着している</label>
+    <label class="check"><input type="checkbox">3個のキースイッチが基板（Choc V2版はスイッチプレート）へ密着している</label>
     <label class="check"><input type="checkbox">電源スイッチが滑らかに動く</label>
     <label class="check"><input type="checkbox">電池端子の向きと絶縁が正しい</label>
     <label class="check"><input type="checkbox">2枚の基板が平行で、部品同士が接触していない</label>
@@ -271,8 +363,8 @@ Cornix 右（子機） ──無線──┘</pre>
   <div class="note"><p>異常な発熱や異臭があった場合は、すぐにUSBと電池を外してください。</p></div>
 </section>
 
-<section class="chapter" id="firmware" hidden>
-  <span class="step">12 / 工程 10</span>
+<section class="chapter" id="firmware" data-nav="書き込み" data-num hidden>
+  <span class="step"></span>
   <h2>ファームウェアを書き込む</h2>
   <p>Madulaに搭載したポインティングモジュールと同じファイルを選びます。異なるモジュール用のファイルでは、キーが動いてもポインターが動作しません。</p>
   <table>
@@ -297,8 +389,8 @@ Cornix 右（子機） ──無線──┘</pre>
   <p>通常の書き込みで、名前に <code>reset</code> が含まれる復旧用ファイルを先に使う必要はありません。</p>
 </section>
 
-<section class="chapter" id="test" hidden>
-  <span class="step">13 / 工程 11</span>
+<section class="chapter" id="test" data-nav="動作確認" data-num hidden>
+  <span class="step"></span>
   <h2>初回接続と動作確認</h2>
   <ol>
     <li>3台の電源を入れ直し、MadulaをPCへUSB接続します。</li>
@@ -310,14 +402,14 @@ Cornix 右（子機） ──無線──┘</pre>
   <p>DYA Studioで設定する場合も、MadulaをUSB接続してStudio用のシリアルポートを選びます。</p>
 </section>
 
-<section class="chapter" id="trouble" hidden>
-  <span class="step">14 / 困ったとき</span>
+<section class="chapter" id="trouble" data-nav="困ったとき" hidden>
+  <span class="step"></span>
   <h2>動かないときの確認</h2>
   <table>
     <tr><th>症状</th><th>確認・対処</th></tr>
     <tr><td>RESETを2回押してもドライブが出ない</td><td>データ通信対応のUSBケーブルか確認し、PC本体のUSBポートへ直接接続してやり直す</td></tr>
     <tr><td>左右の片側だけ入力できない</td><td>該当側の電源と、左右に書いた <code>production</code> ファイルを確認する</td></tr>
-    <tr><td>左右は動くが中央3キーが動かない</td><td>ULPキースイッチの浮き・はんだ付けと、Madula用ファームウェアを確認する</td></tr>
+    <tr><td>左右は動くが中央3キーが動かない</td><td>キースイッチの浮き・はんだ付け（Choc V2版はJ5の接続も）と、Madula用ファームウェアを確認する</td></tr>
     <tr><td>キーは動くがポインターが動かない</td><td>搭載モジュールとMadula用UF2の対応を確認。FFCを確認するときはUSBと電池を外す</td></tr>
     <tr><td>USBでは動くがBluetoothでは動かない</td><td>PC側の古い登録、選択中のBluetoothプロファイル、Madulaの給電を確認する</td></tr>
     <tr><td>Madulaと左右が接続しない</td><td>3台が同じ配布版の通常ファームウェアか確認し、すべての電源を入れ直す</td></tr>
@@ -342,31 +434,50 @@ Cornix 右（子機） ──無線──┘</pre>
   </div>
 </aside>
 </div>
-<footer><p>3D基板：Madula（EasyEDA STEP、2026-11-15取得）。写真の構成と手元の基板の版が異なる場合は、同梱案内を優先してください。</p></footer>
+<footer><p>3D基板：Madula（EasyEDA STEP、2026-11-15取得）。Choc V2版のケース・配置はMadula ChocV2の試作設計データ。写真の構成と手元の基板の版が異なる場合は、同梱案内を優先してください。</p></footer>
 </main>
 <script>
-const chapters=[...document.querySelectorAll('.chapter')],links=[...document.querySelectorAll('nav a')],el=id=>document.getElementById(id);
-let current='overview',ready=false;
-// chapters without their own 3D step show the finished stack
-const viewFor=id=>({prepare:'overview',check:'done',firmware:'done',test:'done',trouble:'done'})[id]||id;
-function activate(){
-  current=location.hash.slice(1);if(!chapters.some(s=>s.id===current))current='overview';
-  chapters.forEach(s=>s.hidden=s.id!==current);
-  links.forEach(a=>a.hash==='#'+current?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current'));
-  const i=chapters.findIndex(s=>s.id===current);
-  el('previous').disabled=i===0;el('next').disabled=i===chapters.length-1;el('chapter-count').textContent=`${i+1} / ${chapters.length}`;
-  el('viewer-title').textContent=document.getElementById(current).querySelector('h2').textContent;
-  if(ready)document.dispatchEvent(new CustomEvent('guide-chapter',{detail:viewFor(current)}));
+const chapters=[...document.querySelectorAll('.chapter')],nav=document.getElementById('steps-nav'),el=id=>document.getElementById(id);
+let variant='choc',current='overview',ready=false;
+try{variant=new URLSearchParams(location.search).get('v')||localStorage.getItem('madula-variant')||'choc'}catch{}
+if(!['choc','ulp'].includes(variant))variant='choc';
+// chapters without their own 3D step show the finished state
+const viewFor=s=>s.dataset.view||({prepare:'overview',check:'done',firmware:'done',test:'done',trouble:'done'})[s.id]||s.id;
+const visible=()=>chapters.filter(s=>!s.dataset.variant||s.dataset.variant===variant);
+function build(){
+  document.body.dataset.variant=variant;
+  document.querySelectorAll('.variant button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===variant)));
+  nav.replaceChildren();let n=0;
+  for(const s of visible()){
+    const a=document.createElement('a');a.href='#'+s.id;
+    if(s.hasAttribute('data-num')){n++;a.textContent=n+' '+s.dataset.nav;s.querySelector('.step').textContent=String(n).padStart(2,'0')+' / 工程 '+n;}
+    else{a.textContent=s.dataset.nav;s.querySelector('.step').textContent=s.dataset.nav;}
+    nav.append(a);
+  }
 }
+function activate(){
+  const list=visible();current=location.hash.slice(1);
+  if(!list.some(s=>s.id===current)){
+    const twin={'parts':'c-parts','c-parts':'parts','headers':'c-headers','c-headers':'headers','switches':'c-switches','c-switches':'switches','stack':'c-stack','c-stack':'stack'}[current];
+    current=list.some(s=>s.id===twin)?twin:'overview';
+  }
+  chapters.forEach(s=>s.hidden=s.id!==current);
+  nav.querySelectorAll('a').forEach(a=>a.hash==='#'+current?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current'));
+  const i=list.findIndex(s=>s.id===current);
+  el('previous').disabled=i===0;el('next').disabled=i===list.length-1;el('chapter-count').textContent=`${i+1} / ${list.length}`;
+  el('viewer-title').textContent=el(current).querySelector('h2').textContent;
+  if(ready)document.dispatchEvent(new CustomEvent('guide-chapter',{detail:{id:viewFor(el(current)),variant}}));
+}
+document.querySelectorAll('.variant button').forEach(b=>b.onclick=()=>{variant=b.dataset.v;try{localStorage.setItem('madula-variant',variant)}catch{}build();activate()});
 document.addEventListener('guide-ready',()=>{ready=true;activate()});
-el('previous').onclick=()=>{location.hash=chapters[chapters.findIndex(s=>s.id===current)-1].id;scrollTo({top:0})};
-el('next').onclick=()=>{location.hash=chapters[chapters.findIndex(s=>s.id===current)+1].id;scrollTo({top:0})};
+el('previous').onclick=()=>{const l=visible();location.hash=l[l.findIndex(s=>s.id===current)-1].id;scrollTo({top:0})};
+el('next').onclick=()=>{const l=visible();location.hash=l[l.findIndex(s=>s.id===current)+1].id;scrollTo({top:0})};
 addEventListener('hashchange',activate);
 const boxes=[...document.querySelectorAll('#checks input')];
 function count(){el('check-progress').textContent=`${boxes.filter(b=>b.checked).length} / ${boxes.length} 項目確認`;try{localStorage.setItem('madula-guide-checks',JSON.stringify(boxes.map(b=>b.checked)))}catch{}}
 try{const saved=JSON.parse(localStorage.getItem('madula-guide-checks')||'[]');boxes.forEach((b,i)=>b.checked=!!saved[i])}catch{}
 boxes.forEach(b=>b.addEventListener('change',count));count();
-activate();
+build();activate();
 </script>
 <script type="module" src="assets/madula-viewer.js"></script>
 </body>
