@@ -150,7 +150,7 @@ Cornix 右（子機） ──無線──┘</pre>
     <tr><td>Seeed Studio XIAO nRF52840</td><td class="num">1</td><td>Madulaの親機</td></tr>
     <tr><td>ULPキースイッチ</td><td class="num">3</td><td>中央3キー用</td></tr>
     <tr><td>スライドスイッチ</td><td class="num">1</td><td>電源用</td></tr>
-    <tr><td>電池端子</td><td class="num">1組</td><td>ばね側と平板側</td></tr>
+    <tr><td>電池端子（単4形用）</td><td class="num">1組</td><td>タカチ IT-4SM（マイナス・ばね側）と IT-4SP（プラス・平板側）</td></tr>
     <tr><td>基板接続用のピン・コネクタ</td><td class="num">1組</td><td>2枚のPCBを接続</td></tr>
     <tr><td>ポインティングモジュール</td><td class="num">1</td><td>購入した構成により異なる</td></tr>
     <tr><td>FFCケーブル</td><td class="num">1</td><td>モジュール接続用</td></tr>
@@ -226,8 +226,8 @@ Cornix 右（子機） ──無線──┘</pre>
   <h2>電池端子を取り付ける</h2>
   <p>電池端子の下に、カプトンテープやビニールテープなどを貼って絶縁します。ばね側と平板側を、基板の印字と写真に合わせて取り付けてください。端子の金属部分が、周囲のパッドや部品へ触れないことを確認します。</p>
   <div class="pair">
-    <figure><img loading="lazy" src="photos/12-battery-spring-terminal.jpg" alt="ばね側の電池端子と絶縁材"><figcaption>ばね側（XIAO寄り）。</figcaption></figure>
-    <figure><img loading="lazy" src="photos/13-battery-flat-terminal.jpg" alt="平板側の電池端子と絶縁材"><figcaption>平板側。</figcaption></figure>
+    <figure><img loading="lazy" src="photos/12-battery-spring-terminal.jpg" alt="ばね側の電池端子と絶縁材"><figcaption>ばね側（マイナス、IT-4SM）。XIAO寄りのスロット。</figcaption></figure>
+    <figure><img loading="lazy" src="photos/13-battery-flat-terminal.jpg" alt="平板側の電池端子と絶縁材"><figcaption>平板側（プラス、IT-4SP）。</figcaption></figure>
   </div>
   <p>両方の端子をはんだ付けしたら、端子が同じ軸上にあり、電池を斜めに押し付ける状態になっていないことを確認します。<strong>この時点ではまだ電池を入れません。</strong></p>
   <figure><img loading="lazy" src="photos/14-battery-terminals-installed.jpg" alt="Madulaの電池端子を取り付けた状態"></figure>
@@ -337,7 +337,7 @@ Cornix 右（子機） ──無線──┘</pre>
     <div class="row"><button class="primary" id="play">再生</button><button id="restart">最初から</button><input id="timeline" type="range" min="0" max="1000" value="1000" aria-label="工程の進み具合"><span id="progress"></span></div>
     <p id="detail"></p>
     <label><input type="checkbox" id="dim" checked> ほかの部品を薄く表示</label>
-    <details><summary>表示とモデルについて</summary><p>基板・XIAO・キースイッチ・電源スイッチ・ピンヘッダー・FFCコネクタなどは、EasyEDAから書き出したSTEPモデルを軽量化したものです。電池端子と支持ピンはモデルにないため、位置を示す説明用の形状です。シルクと配線は省略しています。</p><p><a href="vendor/LICENSE">Three.js / MIT</a></p></details>
+    <details><summary>表示とモデルについて</summary><p>基板・XIAO・キースイッチ・電源スイッチ・ピンヘッダー・FFCコネクタなどは、EasyEDAから書き出したSTEPモデルを軽量化したものです。電池端子はタカチのカタログ図面（IT-4SM・IT-4SP）の寸法から作った形状です。支持ピンと絶縁テープは位置を示す説明用の形状です。シルクと配線は省略しています。</p><p><a href="vendor/LICENSE">Three.js / MIT</a></p></details>
   </div>
 </aside>
 </div>

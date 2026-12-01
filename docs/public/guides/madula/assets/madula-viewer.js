@@ -42,23 +42,27 @@ function addMesh(ref, group, geo, color, kind, pos, rot) {
   if (pos) m.position.set(...pos); if (rot) m.rotation.set(...rot);
   p.holder.add(m); p.meshes.push(m); p.illustrative = true; return m;
 }
-// Battery contacts stand in the two slots at the ends of the main PCB's battery window.
-// three.js: X = x, Y = z, Z = -y.  Window centre x ≈ 0.1; slots at y ≈ -13.5 and -67.6.
-// The plate spans from just above the 3-key PCB (folded, Y = -2.5) to above the main PCB.
-const BAT_X = 0.1, BAT_Y = 4.2;
-// Plates stand at the window edges (y ≈ -15.4 / -66.1); tabs reach over to the slots and go through them.
-for (const [ref, z, slot, dir] of [['BAT+', 15.6, 13.5, 1], ['BAT-', 65.9, 67.6, -1]]) {
-  addMesh(ref, 'main', new T.BoxGeometry(9.5, 12.6, .35), S.silver, 'metal', [BAT_X, BAT_Y, z]);
-  const reach = Math.abs(z - slot);
-  addMesh(ref, 'main', new T.BoxGeometry(3, .3, reach), S.silver, 'metal', [BAT_X, 1.75, (z + slot) / 2]);
-  addMesh(ref, 'main', new T.BoxGeometry(3, 3, .3), S.silver, 'metal', [BAT_X, .4, slot]);
-  if (ref === 'BAT+') {
-    const pts = []; for (let i = 0; i <= 160; i++) { const q = i / 160, a = q * Math.PI * 9, r = 3.6 - q * 1.6; pts.push(new T.Vector3(BAT_X + r * Math.cos(a), BAT_Y + r * Math.sin(a), z + dir * (.4 + q * 6.5))); }
-    addMesh(ref, 'main', new T.TubeGeometry(new T.CatmullRomCurve3(pts), 320, .28, 6), S.silver, 'metal');
+// Battery contacts: Takachi IT-4SM (AAA minus, spring) at the XIAO end and IT-4SP (AAA plus) at the far end.
+// Dimensions from the Takachi IT-series drawing: plate t0.3, IT-4SP W9 x H9.5 (contact 4 mm below the top),
+// IT-4SM W9 x H11 (spring centre 5.5 mm below the top, free length 6, wire φ0.5), tab 3 wide x 6 long.
+// Each plate stands on the main PCB over its slot (y ≈ -13.5 / -67.6) with the tab through the slot.
+// three.js: X = x, Y = z, Z = -y.  Window centre x ≈ 0.1.
+const BAT_X = 0.1, PCB_TOP = 1.6, BAT_CENTER = PCB_TOP + 9.5 - 4;   // both contacts meet the cell here
+for (const [ref, z, dir, h] of [['IT-4SM', 13.5, 1, 11], ['IT-4SP', 67.6, -1, 9.5]]) {
+  const plateY = BAT_CENTER - (h === 11 ? 5.5 : 4) + h / 2;   // plate centre
+  addMesh(ref, 'main', new T.BoxGeometry(9, h, .3), S.silver, 'metal', [BAT_X, plateY, z]);
+  // tab through the slot; drawn down to just above the folded 3-key PCB
+  addMesh(ref, 'main', new T.BoxGeometry(3, 4, .3), S.silver, 'metal', [BAT_X, PCB_TOP - 2, z]);
+  if (ref === 'IT-4SM') {
+    const pts = []; for (let i = 0; i <= 160; i++) { const q = i / 160, a = q * Math.PI * 10, r = 3.3 - q * 1.6; pts.push(new T.Vector3(BAT_X + r * Math.cos(a), BAT_CENTER + r * Math.sin(a), z + dir * (.4 + q * 5.6))); }
+    addMesh(ref, 'main', new T.TubeGeometry(new T.CatmullRomCurve3(pts), 320, .25, 6), S.silver, 'metal');
   } else {
-    addMesh(ref, 'main', new T.CylinderGeometry(2.2, 2.2, .8, 24), S.silver, 'metal', [BAT_X, BAT_Y, z + dir * .5], [Math.PI / 2, 0, 0]);
+    const dome = new T.SphereGeometry(2, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2); dome.scale(1, .6, 1);
+    addMesh(ref, 'main', dome, S.silver, 'metal', [BAT_X, BAT_CENTER, z + dir * .15], [dir * Math.PI / 2, 0, 0]);
   }
 }
+// Insulating tape on the 3-key PCB where the contact tabs come through (STEP z < 0 faces the main PCB once folded).
+for (const z of [14.6, 66.5]) addMesh('TAPE', 'keys', new T.BoxGeometry(8, .2, 6), S.tape, 'plastic', [-23.6, -.12, z]);
 // Support pins between the boards (holes at x = 8 on the main PCB).
 for (const z of [31.8, 50.7]) addMesh('PINS', 'main', new T.CylinderGeometry(.32, .32, 11, 10), S.pin, 'metal', [8, -2.6, z]);
 
@@ -71,8 +75,8 @@ const C = {
   switches: { label: 'SW3〜SW5 · ULPキースイッチ', refs: ['SW3', 'SW4', 'SW5'], move: 'drop', fold: 0, view: 'detail', note: '3個を基板に密着させ、片側を仮止め→反対側→仮止め側の順に。最後に裏から中央パッドもはんだ付けします。' },
   power: { label: 'SW_BATL1 · 電源スイッチ', refs: ['SW_BATL1'], move: 'drop', fold: 0, view: 'detail', note: '外形と印字に合わせて差し込み、1か所を仮止めして傾きとつまみの動きを確認します。' },
   headers: { label: 'U102 · 基板接続用ピン', refs: ['U102', 'PINS'], move: 'rise', fold: 0, view: 'detail', note: 'はんだ付けはメインPCB側だけ。3キーPCBは位置合わせに使い、ここでは固定しません。' },
-  battery: { label: '電池端子', refs: ['BAT+', 'BAT-'], move: 'drop', fold: 0, view: 'detail', note: 'メインPCBの電池窓の両端にあるスロットへ取り付けます。ばね側はXIAO寄り。端子の形は説明用です。下に絶縁テープを貼ってから取り付けます。' },
-  stack: { label: '2枚を組み合わせる', refs: ['KEYS', 'SW3', 'SW4', 'SW5', 'U103'], move: 'fold', fold: 1, view: 'front', board: true, note: '3キーPCBを裏返し、ピンをまっすぐ通してメインPCBの下に重ねます。キースイッチは外側を向きます。' },
+  battery: { label: '電池端子 · IT-4SM / IT-4SP', refs: ['IT-4SM', 'IT-4SP'], move: 'drop', fold: 0, view: 'detail', note: 'タカチ IT-4SM（マイナス・ばね）をXIAO寄り、IT-4SP（プラス）を反対側のスロットへ。寸法はカタログ図面から作成。電池を入れるのは最後です。' },
+  stack: { label: '2枚を組み合わせる', refs: ['KEYS', 'SW3', 'SW4', 'SW5', 'U103', 'TAPE'], move: 'fold', fold: 1, view: 'front', board: true, note: '3キーPCBを裏返し、ピンをまっすぐ通してメインPCBの下に重ねます。キースイッチは外側を向きます。黄色は電池端子の足が当たる位置の絶縁テープです（説明用）。' },
   ffc: { label: 'J4 · FFCコネクタ', refs: ['J4'], move: 'none', fold: 1, view: 'bottom', note: '組み合わせた後も、J4はXIAO側の端から差し込めます。ラッチを開き、まっすぐ奥まで。' },
   done: { label: '完成状態', refs: [], board: true, fold: 1, view: 'whole', note: 'メインPCBの下に3キーPCBが重なった状態です。' },
 };
