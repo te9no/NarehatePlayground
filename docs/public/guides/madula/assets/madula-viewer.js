@@ -42,15 +42,21 @@ function addMesh(ref, group, geo, color, kind, pos, rot) {
   if (pos) m.position.set(...pos); if (rot) m.rotation.set(...rot);
   p.holder.add(m); p.meshes.push(m); p.illustrative = true; return m;
 }
-// Battery contacts sit on the back of the 3-key PCB (STEP z < 0, toward the main PCB once folded).
-// three.js: X = x, Y = z, Z = -y.  Key PCB centre x ≈ -23.6; slots at y ≈ -16 and -66.
-for (const [ref, z, dir] of [['BAT+', 15.6, 1], ['BAT-', 66.4, -1]]) {
-  addMesh(ref, 'keys', new T.BoxGeometry(9, .25, 8), S.tape, 'plastic', [-23.6, -.15, z + dir * 1.5]);
-  addMesh(ref, 'keys', new T.BoxGeometry(9.5, 10, .35), S.silver, 'metal', [-23.6, -5.2, z]);
-  for (const dx of [-3, 3]) addMesh(ref, 'keys', new T.BoxGeometry(1, 3, .35), S.silver, 'metal', [-23.6 + dx, .2, z]);
+// Battery contacts stand in the two slots at the ends of the main PCB's battery window.
+// three.js: X = x, Y = z, Z = -y.  Window centre x ≈ 0.1; slots at y ≈ -13.5 and -67.6.
+// The plate spans from just above the 3-key PCB (folded, Y = -2.5) to above the main PCB.
+const BAT_X = 0.1, BAT_Y = 4.2;
+// Plates stand at the window edges (y ≈ -15.4 / -66.1); tabs reach over to the slots and go through them.
+for (const [ref, z, slot, dir] of [['BAT+', 15.6, 13.5, 1], ['BAT-', 65.9, 67.6, -1]]) {
+  addMesh(ref, 'main', new T.BoxGeometry(9.5, 12.6, .35), S.silver, 'metal', [BAT_X, BAT_Y, z]);
+  const reach = Math.abs(z - slot);
+  addMesh(ref, 'main', new T.BoxGeometry(3, .3, reach), S.silver, 'metal', [BAT_X, 1.75, (z + slot) / 2]);
+  addMesh(ref, 'main', new T.BoxGeometry(3, 3, .3), S.silver, 'metal', [BAT_X, .4, slot]);
   if (ref === 'BAT+') {
-    const pts = []; for (let i = 0; i <= 160; i++) { const q = i / 160, a = q * Math.PI * 9, r = 3.6 - q * 1.6; pts.push(new T.Vector3(-23.6 + r * Math.cos(a), -5.2 + r * Math.sin(a), z + dir * (.4 + q * 6.5))); }
-    addMesh(ref, 'keys', new T.TubeGeometry(new T.CatmullRomCurve3(pts), 320, .28, 6), S.silver, 'metal');
+    const pts = []; for (let i = 0; i <= 160; i++) { const q = i / 160, a = q * Math.PI * 9, r = 3.6 - q * 1.6; pts.push(new T.Vector3(BAT_X + r * Math.cos(a), BAT_Y + r * Math.sin(a), z + dir * (.4 + q * 6.5))); }
+    addMesh(ref, 'main', new T.TubeGeometry(new T.CatmullRomCurve3(pts), 320, .28, 6), S.silver, 'metal');
+  } else {
+    addMesh(ref, 'main', new T.CylinderGeometry(2.2, 2.2, .8, 24), S.silver, 'metal', [BAT_X, BAT_Y, z + dir * .5], [Math.PI / 2, 0, 0]);
   }
 }
 // Support pins between the boards (holes at x = 8 on the main PCB).
@@ -65,8 +71,8 @@ const C = {
   switches: { label: 'SW3〜SW5 · ULPキースイッチ', refs: ['SW3', 'SW4', 'SW5'], move: 'drop', fold: 0, view: 'detail', note: '3個を基板に密着させ、片側を仮止め→反対側→仮止め側の順に。最後に裏から中央パッドもはんだ付けします。' },
   power: { label: 'SW_BATL1 · 電源スイッチ', refs: ['SW_BATL1'], move: 'drop', fold: 0, view: 'detail', note: '外形と印字に合わせて差し込み、1か所を仮止めして傾きとつまみの動きを確認します。' },
   headers: { label: 'U102 · 基板接続用ピン', refs: ['U102', 'PINS'], move: 'rise', fold: 0, view: 'detail', note: 'はんだ付けはメインPCB側だけ。3キーPCBは位置合わせに使い、ここでは固定しません。' },
-  battery: { label: '電池端子', refs: ['BAT+', 'BAT-'], move: 'drop-back', fold: 0, view: 'keysback', note: '写真の構成では、3キーPCBのメインPCB側の面に取り付けます。ばね側はXIAO寄り。黄色は絶縁テープ。端子の形は説明用です。' },
-  stack: { label: '2枚を組み合わせる', refs: ['KEYS', 'SW3', 'SW4', 'SW5', 'U103', 'BAT+', 'BAT-'], move: 'fold', fold: 1, view: 'front', board: true, note: '3キーPCBを裏返し、ピンをまっすぐ通してメインPCBの下に重ねます。キースイッチは外側を向きます。' },
+  battery: { label: '電池端子', refs: ['BAT+', 'BAT-'], move: 'drop', fold: 0, view: 'detail', note: 'メインPCBの電池窓の両端にあるスロットへ取り付けます。ばね側はXIAO寄り。端子の形は説明用です。下に絶縁テープを貼ってから取り付けます。' },
+  stack: { label: '2枚を組み合わせる', refs: ['KEYS', 'SW3', 'SW4', 'SW5', 'U103'], move: 'fold', fold: 1, view: 'front', board: true, note: '3キーPCBを裏返し、ピンをまっすぐ通してメインPCBの下に重ねます。キースイッチは外側を向きます。' },
   ffc: { label: 'J4 · FFCコネクタ', refs: ['J4'], move: 'none', fold: 1, view: 'bottom', note: '組み合わせた後も、J4はXIAO側の端から差し込めます。ラッチを開き、まっすぐ奥まで。' },
   done: { label: '完成状態', refs: [], board: true, fold: 1, view: 'whole', note: 'メインPCBの下に3キーPCBが重なった状態です。' },
 };
@@ -170,7 +176,6 @@ try {
     const m = new T.Mesh(geo, material(new T.Color(...item.color), item.kind));
     const p = holder(item.ref, item.group); p.group = item.group; p.holder.add(m); p.meshes.push(m);
   }
-  for (const r of ['BAT+', 'BAT-']) parts[r].group = 'keys';
   // centre the panel on the origin
   world.position.set(12, 0, -30);
   resize();
