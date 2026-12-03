@@ -152,7 +152,7 @@ const C = {
   'c-controls': { label: '電源スイッチ · リセットボタンの操作部品', refs: ['PSW_', 'RBTN_'], only: ['TOP_', 'PSW_', 'RBTN_', 'DIAL', 'SWITCH_'], move: 'rise', view: 'bottom', note: '上側ケースの内側から、丸形（電源）と長方形（リセット）の部品を差し込みます。' },
   'c-magnet': { label: 'マグネット（3×6 mm）', refs: ['MID_'], only: ['MID_', ...BELOW], move: 'none', view: 'whole', note: '片側6個を接着します。マグネットはこの3Dモデルには入っていません。写真で位置を確認してください。' },
   'c-module': { label: 'モジュールと基板をケースへ', refs: PCB, hide: ['TOP_', 'SWITCH_', 'DIAL', 'PSW_', 'RBTN_'], move: 'drop', view: 'front', note: 'FFCをつないだモジュールを右手の台座に差し込み、基板をケースに収めます。最後にボールを載せます。' },
-  'c-buckle': { label: 'バックル', refs: ['BUCKLE'], move: 'drop', view: 'detail', note: 'ケース側面に掛けて上下を固定します。図は1か所の例で、実際は8か所です。' },
+  'c-buckle': { label: 'バックル', refs: ['BUCKLE'], move: 'hinge', pivot: [207.7, 6.4, 114], angle: -45, view: 'side', note: '短いほうの爪をケース上面に引っ掛け、そこを軸に回して長いほうを底面側へはめます。図は1か所の例で、実際は8か所です。' },
   'c-cover': { label: 'バッテリーカバー', refs: ['COVER_'], move: 'explode', view: 'bottom', note: '電池を入れ、組み立てたカバーを合わせます。カバーはマグネットで固定されます。' },
   done: { label: '完成状態', refs: [], board: true, view: 'whole', final: true, note: 'GeaconEquinoxの完成状態です。' },
 };
@@ -171,7 +171,7 @@ function frame(mode) {
   const radius = Math.max(target.getBoundingSphere(new T.Sphere()).radius, 14) * (mode === 'whole' ? 1.0 : mode === 'front' ? .8 : 1.25);
   const half = T.MathUtils.degToRad(camera.fov / 2), fit = Math.min(half, Math.atan(Math.tan(half) * camera.aspect));
   controls.target.copy(center);
-  const dir = { whole: [0, 1, .62], detail: [.2, 1, .75], top: [0, 1, .001], bottom: [.15, -1, .45], front: [.25, .5, 1] }[mode] || [.2, 1, .7];
+  const dir = { whole: [0, 1, .62], detail: [.2, 1, .75], top: [0, 1, .001], bottom: [.15, -1, .45], front: [.25, .5, 1], side: [1, .4, .35] }[mode] || [.2, 1, .7];
   camera.position.copy(center).add(new T.Vector3(...dir).normalize().multiplyScalar(radius / Math.sin(fit)));
   controls.update(); invalidate();
 }
@@ -186,10 +186,14 @@ function apply() {
     if (c.only && !match(ref, c.only)) shown = false;
     if (c.hide && match(ref, c.hide)) shown = false;
     p.holder.visible = shown;
-    p.holder.position.set(0, 0, 0);
+    p.holder.position.set(0, 0, 0); p.holder.quaternion.identity();
     const ex = Object.entries(EXPLODE).find(([pre]) => ref.startsWith(pre));
     if (focus && c.move === 'explode' && ex) p.holder.position.set(...ex[1]).multiplyScalar(k);
     else if (focus && ['drop', 'rise'].includes(c.move)) p.holder.position.y = (c.move === 'rise' ? -22 : 26) * k;
+    else if (focus && c.move === 'hinge') {                  // swing about the hooked edge into place
+      const pv = new T.Vector3(...c.pivot), q = new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), T.MathUtils.degToRad(c.angle * k));
+      p.holder.quaternion.copy(q); p.holder.position.copy(pv).sub(pv.clone().applyQuaternion(q));
+    }
     for (const m of p.meshes) {
       const fade = dim && c.refs.length && !focus && !c.board;
       const glow = focus && !c.board;
