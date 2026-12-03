@@ -147,7 +147,7 @@ const C = {
   pretest: { label: '仮通電テスト', refs: [], board: true, view: 'whole', note: 'ケースに入れる前に、基板の状態でファームウェアを書き込み、キーとセンサーを確認します。' },
   'c-plate': { label: '底板 · 銘板 · 固定部品', refs: ['PLATE_', 'SUPPORT_'], only: ['BOTTOM_', 'PLATE_', 'SUPPORT_'], move: 'explode', view: 'whole', note: '銘板を底板の窓に外側から合わせ、内側の固定部品とねじ・ナットで留めます。' },
   'c-foam': { label: 'TPUフォーム', refs: ['FOAM_'], only: BELOW, move: 'drop', view: 'whole', note: '底板の内側にフォームを重ね、切り欠きと固定部品の位置を合わせます。' },
-  'c-knob': { label: 'ノブ', refs: ['DIAL'], only: ['TOP_L', 'DIAL'], move: 'drop', view: 'detail', note: '左手の上側ケースの四角い開口部に、組み立てたノブを取り付けます。下に光学ダイヤルのセンサー（U2）があります。' },
+  'c-knob': { label: 'ノブ', refs: ['DIAL'], only: ['TOP_L', 'DIAL'], move: 'drop', view: 'detail', note: 'ネジは締め切らず、ノブが抵抗なく回る状態で止めます。左手の上側ケースの四角い開口部に、組み立てたノブを取り付けます。下に光学ダイヤルのセンサー（U2）があります。' },
   'c-switch': { label: 'キースイッチ', refs: ['SWITCH_'], only: [...PCB, 'TOP_', 'DIAL', 'SWITCH_'], move: 'drop', view: 'detail', note: '基板に上側ケースを重ね、スイッチを1個ずつソケットへ。ケースに組み込む前に済ませます。' },
   'c-controls': { label: '電源スイッチ · リセットボタンの操作部品', refs: ['PSW_', 'RBTN_'], only: ['TOP_', 'PSW_', 'RBTN_', 'DIAL', 'SWITCH_'], move: 'rise', view: 'bottom', note: '上側ケースの内側から、丸形（電源）と長方形（リセット）の部品を差し込みます。' },
   'c-magnet': { label: 'マグネット（3×6 mm）', refs: ['MID_'], only: ['MID_', ...BELOW], move: 'none', view: 'whole', note: '片側6個を接着します。マグネットはこの3Dモデルには入っていません。写真で位置を確認してください。' },
