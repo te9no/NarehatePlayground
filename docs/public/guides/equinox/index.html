@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GeaconEquinox / 組み立てガイド</title>
+<meta name="description" content="左手に光学ダイヤル、右手にトラックボールを備えたGeaconEquinoxの組み立てガイド。3Dモデルで部品の位置と組み立ての順番を確認しながら、基板・ケースの組み立てからファームウェアの書き込みまで案内します。">
+<style>
+:root{--ink:#19364a;--line:#d9e2e7;--accent:#a95722}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f5;color:var(--ink);font:16px/1.8 system-ui,"Yu Gothic",sans-serif}
+a{color:#126a80;text-underline-offset:3px}
+button{font:inherit;cursor:pointer;background:#193b50;color:#fff;border:0;border-radius:7px;padding:8px 14px}
+button:disabled{opacity:.45;cursor:default}
+:is(button,a,input):focus-visible{outline:3px solid #c78536;outline-offset:3px}
+header{background:#142e40;color:#fff;padding:23px max(24px,4vw)}
+header h1{font-size:clamp(23px,3vw,36px);margin:0;letter-spacing:.04em}
+header p{margin:4px 0;color:#c3d5df;font-size:14px}
+header a{color:#9ed6df}
+.shell{max-width:1500px;margin:auto;padding:20px 24px}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:20px}
+nav a{background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 11px;text-decoration:none;font-size:14px}
+nav a[aria-current=step]{background:#193b50;color:#fff;border-color:#193b50}
+nav .group{width:100%;font-size:12px;color:#627885;margin:4px 0 -2px}
+.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(350px,1fr);gap:24px;align-items:start}
+.chapter{padding:28px;background:#fff;border:1px solid var(--line);border-radius:10px}
+[hidden]{display:none!important}
+h2{font-size:25px;line-height:1.5;margin:5px 0 20px}
+h3{font-size:19px;margin:26px 0 10px}
+.step{font-size:12px;color:var(--accent);font-weight:bold;letter-spacing:.05em}
+.chapter p{margin:14px 0}
+figure{margin:20px 0}
+figure img{max-width:100%;height:auto;display:block;max-height:460px;object-fit:contain;margin:auto;border-radius:6px;cursor:zoom-in}
+figcaption,.muted{font-size:13px;color:#627885}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair figure{margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#f0f4f5}
+td.num{text-align:right;white-space:nowrap}
+.note,.info{padding:14px 17px;border-left:3px solid #be8036;background:#fff7ea;margin:18px 0}
+.info{border-color:#438c98;background:#edf6f7}
+.note p,.info p{margin:6px 0}
+code{font-size:.9em;background:#eef3f5;border-radius:4px;padding:1px 5px}
+li{margin:8px 0}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.check input{width:18px;height:18px;margin-top:5px;flex:none}
+#check-progress{font-size:13px;color:var(--accent);font-weight:bold}
+.chapter-actions{display:flex;justify-content:space-between;align-items:center;margin:18px 0}
+.chapter-actions span{font-size:13px}
+.variant{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.variant span{font-size:13px;color:#627885}
+.variant button{background:#fff;color:var(--ink);border:1px solid var(--line);padding:6px 14px}
+.variant button[aria-pressed=true]{background:#a95722;border-color:#a95722;color:#fff}
+body[data-variant=us] [data-only=jis],body[data-variant=jis] [data-only=us]{display:none!important}
+tr.mine td{background:#fff7ea;font-weight:bold}
+.reading a{overflow-wrap:anywhere}
+footer{font-size:12px;color:#6a7c86;margin:25px 0}
+dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh}
+dialog img{max-width:96vw;max-height:90vh;display:block;border-radius:6px}
+dialog::backdrop{background:#000c}
+/* viewer */
+.viewer-panel{position:sticky;top:18px;background:#172c3d;color:#e6f0f5;border-radius:10px;overflow:hidden}
+.viewer-heading{padding:14px 20px;border-bottom:1px solid #385163}
+.viewer-heading h2{font-size:18px;margin:0}
+.viewer-heading p{font-size:13px;margin:0;color:#b5cedc}
+#viewport{height:min(58vh,520px);position:relative;background:radial-gradient(ellipse at center,#3a5163,#142839)}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.overlay{position:absolute;top:12px;left:15px;right:15px;pointer-events:none;z-index:1;text-shadow:0 1px 5px #102333}
+#badgeRef{font-weight:bold;font-size:17px}
+#modelType{font-size:11px;color:#b5cedc}
+#status{position:absolute;inset:auto 12px 12px;font-size:13px;padding:10px 12px;background:#203a50;border-radius:6px}
+#status:empty{display:none}
+.tools{display:flex;gap:5px;flex-wrap:wrap;padding:10px 15px}
+.tools button{font-size:12px;padding:5px 10px;background:#2e5066}
+.viewer-body{padding:4px 18px 16px}
+.viewer-body p{font-size:14px;margin:8px 0}
+.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.row button{font-size:13px;background:#2e5066}
+.row button.primary{background:#ad652e}
+input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
+#progress{font-size:12px;color:#edba7f;min-width:3em}
+.viewer-body label{font-size:13px}
+.viewer-panel details{font-size:12px;color:#aac2cf;margin-top:8px}
+.viewer-panel summary{cursor:pointer}
+.viewer-panel a{color:#b7e5eb}
+@media(max-width:850px){
+  .shell{padding:14px}.layout{grid-template-columns:1fr}
+  .viewer-panel{position:relative;top:auto;grid-row:1}
+  #viewport{height:34vh}.viewer-heading{display:none}.viewer-body p{font-size:13px;margin:4px 0}
+  .viewer-panel details{display:none}
+  .chapter{padding:20px}h2{font-size:22px}nav a{font-size:12px}header{padding:18px}
+  .pair{grid-template-columns:1fr}
+}
+@media print{
+  header{background:#fff;color:var(--ink)}.viewer-panel,nav,.chapter-actions,.variant{display:none!important}
+  .layout{display:block}.chapter,.chapter[hidden]{display:block!important;border:0;padding:15px 0}
+  body{background:#fff;font-size:11pt}figure,table{break-inside:avoid}
+}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-82D5WB33GW"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-82D5WB33GW");</script>
+</head>
+<body>
+<header>
+  <p><a href="../../">← ビルドガイド一覧へ</a></p>
+  <h1>GEACON EQUINOX / 組み立てガイド</h1>
+  <p>左右分割 ｜ 左手：光学ダイヤル（PAT9125EL） ｜ 右手：19mmトラックボール（PMW3610） ｜ XIAO nRF52840 Plus ×2 ｜ 単3形電池 ×2</p>
+  <p><a href="#firmware">ファームウェア</a> · <a href="#trouble">動かないとき</a> · <a href="../25geaconequinox/">写真中心の旧ガイド</a></p>
+</header>
+<main class="shell">
+<div class="variant" role="group" aria-label="キー配列"><span>組み立てる配列：</span><button type="button" data-v="us">US配列（63キー）</button><button type="button" data-v="jis">JIS配列（64キー）</button></div>
+<nav aria-label="組み立て工程" id="steps-nav"></nav>
+<div class="layout">
+<div class="reading">
+
+<section class="chapter" id="overview" data-nav="概要" hidden>
+  <span class="step"></span>
+  <h2>GeaconEquinoxとは</h2>
+  <p>GeaconEquinoxは、左手に光学ダイヤル、右手にトラックボールを備えた左右分割キーボードです。左手（Central）がPCとつながり、右手（Peripheral）とはBLEで通信します。</p>
+  <p>このページでは、右の3Dモデルで工程ごとに取り付ける部品を強調しながら、基板のはんだ付けからケースの組み立て、ファームウェアの書き込みまでを説明します。ドラッグで回転、ホイールやピンチで拡大できます。写真はクリックで拡大します。</p>
+  <div class="info"><p><strong>上のボタンで、組み立てる配列（US／JIS）を先に選んでください。</strong>ソケットとスタビライザーの位置、キーキャップ、書き込むファームウェアが配列によって変わります。3Dモデルのキー配置も切り替わります。</p></div>
+  <h3>全体の流れ</h3>
+  <table>
+    <tr><th>区分</th><th>内容</th></tr>
+    <tr><td>基板編</td><td>実装済み部品の確認、XIAOと電源スイッチ、昇圧基板、電池端子、ソケット、スタビライザー、センサーモジュール</td></tr>
+    <tr><td>仮通電テスト</td><td>ケースに入れる前に、ファームウェアを書き込んで動作を確認</td></tr>
+    <tr><td>ケース編</td><td>底板と銘板、TPUフォーム、ノブ、キースイッチ、操作部品、マグネット、モジュールと基板、バックル、バッテリーカバー</td></tr>
+    <tr><td>仕上げ</td><td>通電前のチェック、ファームウェアと動作確認</td></tr>
+  </table>
+  <h3>購入前チェック</h3>
+  <table>
+    <tr><th>確認項目</th><th>必要なもの・注意点</th></tr>
+    <tr><td>スイッチ・キーキャップ</td><td>Kailh Choc V2互換スイッチ ×64、対応キーキャップ（US 63個／JIS 64個）を別途用意（キットには付属しません）</td></tr>
+    <tr><td>ソケット</td><td>Choc V2用 ×65がキットに付属</td></tr>
+    <tr><td>電源</td><td>単3形電池を左右各1本、計2本を別途用意。アルカリ乾電池とNiMH充電池のどちらも使えます</td></tr>
+    <tr><td>トラックボール</td><td>19mmトラックボールモジュールはキットに付属。ボール（19mm）は別途用意</td></tr>
+    <tr><td>スタビライザー</td><td>ねじ固定式 ×2がキットに付属</td></tr>
+    <tr><td>ケース</td><td>ケース部品一式がキットに付属</td></tr>
+  </table>
+</section>
+
+<section class="chapter" id="kit" data-nav="キット内容" hidden>
+  <span class="step"></span>
+  <h2>キット内容と用意するもの</h2>
+  <p>開封したら、作業を始める前に下表と照合してください。不足や破損がある場合は、はんだ付けを始める前に販売者へ連絡してください。</p>
+  <table>
+    <tr><th>部品</th><th>数量</th><th>備考</th></tr>
+    <tr><td>メインPCB（左／右）</td><td class="num">各1</td><td>LED、リセットボタン、ダイオード、抵抗、コンデンサなどの小型部品、左手の光学ダイヤル用センサー（PAT9125EL）、右手のFFCコネクタは実装済み</td></tr>
+    <tr><td>Seeed Studio XIAO nRF52840 Plus</td><td class="num">2</td><td>左右各1</td></tr>
+    <tr><td>昇圧基板</td><td class="num">2個</td><td>左右各1、基板裏面に取り付け</td></tr>
+    <tr><td>電源スイッチ</td><td class="num">2個</td><td>左右各1</td></tr>
+    <tr><td>電池端子</td><td class="num">4</td><td>左右各2。単3形電池を左右各1本使用</td></tr>
+    <tr><td>キースイッチソケット</td><td class="num">65</td><td>取り付ける位置は配列で異なります（US 63位置／JIS 64位置）</td></tr>
+    <tr><td>19mmトラックボールモジュール（PMW3610）</td><td class="num">1</td><td>センサー基板（FFCコネクタ実装済み）、PMW3610、モジュールケース。<strong>センサーは実装されていないため、はんだ付けが必要</strong>。ボールは付属しません</td></tr>
+    <tr><td>FFCケーブル</td><td class="num">1</td><td>右手のセンサーモジュール接続用</td></tr>
+    <tr><td>スタビライザー（ねじ固定式）</td><td class="num">2</td><td>使う位置は配列で異なります</td></tr>
+    <tr><td>ケース部品一式</td><td class="num">1式</td><td>底板、上側ケース、銘板、固定部品、TPUフォーム、ノブと取り付け部品、電源スイッチ／リセットボタン用操作部品、バックル、バッテリーカバー</td></tr>
+    <tr><td>マグネット 3×6mm</td><td class="num">12</td><td>片側6個</td></tr>
+    <tr><td>バックル</td><td class="num">8</td><td></td></tr>
+    <tr><td>ねじ・ナット類</td><td class="num">1式</td><td>FLA-0305E（薄型ネジ）、FF-0304E（皿ネジ）、M3ナットなど</td></tr>
+  </table>
+  <h3>自分で用意するもの</h3>
+  <ul>
+    <li>キースイッチ（Kailh Choc V2互換）×64（取り付けはUS 63個／JIS 64個）</li>
+    <li>キーキャップ（下表）</li>
+    <li>単3形電池 ×2（アルカリ乾電池またはNiMH充電池）</li>
+    <li>トラックボール用のボール（19mm）</li>
+    <li>はんだごて、はんだ、ピンセット、作業マット、拡大鏡（テスターもあると便利）</li>
+    <li>ドライバー、接着剤（マグネット固定用、白化しないタイプ）</li>
+    <li>データ通信に対応したUSBケーブル</li>
+  </ul>
+  <table>
+    <tr><th>キーキャップ</th><th>US</th><th>JIS</th></tr>
+    <tr><td>1u</td><td class="num">53</td><td class="num">56</td></tr>
+    <tr><td>1.25u</td><td class="num">3</td><td class="num">3</td></tr>
+    <tr><td>1.5u</td><td class="num">2</td><td class="num">1</td></tr>
+    <tr><td>1.75u</td><td class="num">2</td><td class="num">2</td></tr>
+    <tr><td>2u</td><td class="num">1</td><td class="num">0</td></tr>
+    <tr><td>2.25u</td><td class="num">2</td><td class="num">1</td></tr>
+    <tr><td>縦長Enter（1.5u幅×2段）</td><td class="num">0</td><td class="num">1</td></tr>
+    <tr><td>合計</td><td class="num">63</td><td class="num">64</td></tr>
+  </table>
+  <div class="note"><p><strong>はんだ付けやケーブルの抜き差しは、USBと電池の両方を外して行います。</strong>基板の左右・表裏は、USB端子と切り欠きを目印にします。</p></div>
+</section>
+
+<section class="chapter" id="smd" data-nav="実装済み部品" data-num data-group="基板編" hidden>
+  <span class="step"></span>
+  <h2>基板の小型部品を確認する</h2>
+  <p>LED、ダイオード、抵抗、コンデンサなどの小型部品、左手の光学ダイヤル用センサー（PAT9125EL、U2）、右手のFFCコネクタ（J5）は実装済みです。<strong>この工程でははんだ付けは行いません。</strong></p>
+  <ol>
+    <li>左右の基板の両面を見て、小型部品が欠けていないか、傾きや浮きがないか確認します。</li>
+    <li>基板端のU2とその周辺部品は、下の写真と見比べて確認します。</li>
+    <li>欠けや傾きがあれば、はんだ付けを始める前に販売者へ連絡してください。</li>
+  </ol>
+  <figure><img loading="lazy" src="photos/01-onboard-component-detail.jpg" alt="基板端のU2と周辺部品の接写"><figcaption>基板端のU2（左手の光学ダイヤル用センサー）と周辺部品。</figcaption></figure>
+</section>
+
+<section class="chapter" id="xiao" data-nav="XIAO・電源スイッチ" data-num hidden>
+  <span class="step"></span>
+  <h2>XIAOと電源スイッチを取り付ける</h2>
+  <p>左右それぞれに<strong>Seeed Studio XIAO nRF52840 Plus</strong>を取り付けます。USB端子は基板の外周側を向きます。</p>
+  <ol>
+    <li>XIAOの輪郭とUSB端子の位置を基板に合わせ、各端子が対応するパッドに重なるように置きます。</li>
+    <li>端の端子を1か所仮止めし、位置ずれや傾きがないか確認します。</li>
+    <li>位置が決まったら、端子を順にはんだ付けします。基板側のパッドとXIAO側の端子の両方にはんだがなじむようにします。</li>
+    <li>裏面は、接続パッドをすべてはんだ付けします。</li>
+  </ol>
+  <figure><img loading="lazy" src="photos/02-xiao-and-leds.jpg" alt="XIAO nRF52840 Plusの取り付け例"><figcaption>XIAOの取り付け例。LEDとリセットボタンは実装済み。</figcaption></figure>
+  <p>電源スイッチは、つまみが基板の縁から外へ向くように置き、浮きがない状態で仮止めしてから残りの端子をはんだ付けします。</p>
+  <figure><img loading="lazy" src="photos/02b-power-switch-side.jpg" alt="基板の縁を横から見た電源スイッチ"><figcaption>横から見た電源スイッチ。つまみが基板の外側を向く。</figcaption></figure>
+</section>
+
+<section class="chapter" id="boost" data-nav="昇圧基板" data-num hidden>
+  <span class="step"></span>
+  <h2>昇圧基板を取り付ける</h2>
+  <div class="info"><p>裏面の昇圧基板は、<strong>電源スイッチの足を避けるため、写真のように少し斜めに取り付けます。</strong>傾きは左右で鏡像です。</p></div>
+  <p>裏面を上にし、USB端子を奥側にして置いたとき、左手側は上側が左へ、右手側は上側が右へ数度傾きます。</p>
+  <ol>
+    <li>昇圧基板の接続端子を取り付け位置に合わせ、電源スイッチの足に当たらないよう、少し斜めに配置します。</li>
+    <li>端子1か所を仮止めし、写真と照合しながら位置を調整します。</li>
+    <li>接続端子が対応するパッドに合っていることを確認し、残りをはんだ付けします。</li>
+  </ol>
+  <figure><img loading="lazy" src="photos/07-controller-back.jpg" alt="左右の基板裏面の昇圧基板"><figcaption>左右の基板裏面。昇圧基板の下に電池端子が並ぶ。</figcaption></figure>
+</section>
+
+<section class="chapter" id="battery" data-nav="電池端子" data-num hidden>
+  <span class="step"></span>
+  <h2>電池端子を取り付ける</h2>
+  <p>使用する電池は<strong>単3形電池を左右各1本</strong>（計2本）です。電池端子は電池の両端に当たる部品で、左右それぞれに2個取り付けます。極性は基板の表示に合わせてください。</p>
+  <ol>
+    <li>写真を参考に、基板の内側の切り欠きに沿って端子を配置します。</li>
+    <li>片側を仮止めし、端子の傾きや浮きを整えます。</li>
+    <li>残りをはんだ付けし、冷めるまで端子を動かさずに待ちます。</li>
+  </ol>
+  <figure><img loading="lazy" src="photos/03-battery-contacts.jpg" alt="左右それぞれの上下の電池端子"><figcaption>左右それぞれの上下の電池端子。</figcaption></figure>
+  <figure><img loading="lazy" src="photos/04-battery-contact-side.jpg" alt="電池端子を横から見た状態"><figcaption>横から見た状態。電池を受ける輪が基板の上下に張り出す。</figcaption></figure>
+</section>
+
+<section class="chapter" id="sockets" data-nav="ソケット" data-num hidden>
+  <span class="step"></span>
+  <h2>キースイッチソケットを取り付ける</h2>
+  <div class="note"><p><strong>ソケットは65個入っていますが、全部は取り付けません。</strong>取り付けるのは <span data-only="us">US配列で63位置</span><span data-only="jis">JIS配列で64位置</span> です。3Dモデルは選んだ配列の位置を表示しています。</p></div>
+  <p>左手の29位置はUS／JIS共通です。右手には、同じ電気的な位置に対して別の場所のパッドが3組あり（A〜C）、配列に合わせてどちらか一方を選びます。</p>
+  <figure><img loading="lazy" src="photos/socket-layout-us-jis.svg" alt="US配列とJIS配列の実装位置の比較"><figcaption>橙色のA〜C・Xが配列で異なる位置、紫のDは割り当てだけが異なる位置、緑のS1〜S3はスタビライザーの位置。</figcaption></figure>
+  <table>
+    <tr><th>記号</th><th>場所</th><th data-only="us">US配列</th><th data-only="jis">JIS配列</th></tr>
+    <tr><td>A</td><td>右手最上段、右端のBackspace周辺</td><td data-only="us">SW37A（2uのBackspace）</td><td data-only="jis">SW37（1uのキー）</td></tr>
+    <tr><td>X</td><td>右手最上段の最右端</td><td data-only="us"><strong>取り付けない</strong></td><td data-only="jis">SW38（1uのBackspace）</td></tr>
+    <tr><td>B</td><td>右手第2段の右端</td><td data-only="us">SW46（1.5uのキー）</td><td data-only="jis">SW46A（縦長のEnter）</td></tr>
+    <tr><td>C</td><td>右手第3段の右端付近</td><td data-only="us">SW53A（2.25uのEnter）</td><td data-only="jis">SW53（1uのキー）</td></tr>
+    <tr><td>D</td><td>右手第4段、↑キーの左上の1u</td><td colspan="2">SW59（キーの割り当てだけが異なります）</td></tr>
+  </table>
+  <ol>
+    <li>ソケットを基板の裏面に置き、スイッチのピンが通る穴とソケットの差し込み口を合わせます。</li>
+    <li>一方の端子を仮止めします。</li>
+    <li>ソケットを基板に密着させ、もう一方をはんだ付けします。</li>
+    <li>仮止めした側も確認し、浮きやはんだ不足があれば直します。</li>
+  </ol>
+  <div class="pair">
+    <figure><img loading="lazy" src="photos/08-sockets-sensor-side.jpg" alt="センサー接続側の基板全体のソケット"><figcaption>右手（センサー接続側）。</figcaption></figure>
+    <figure><img loading="lazy" src="photos/09-sockets-other-side.jpg" alt="反対側の基板全体のソケット"><figcaption>左手。</figcaption></figure>
+  </div>
+</section>
+
+<section class="chapter" id="stabs" data-nav="スタビライザー" data-num hidden>
+  <span class="step"></span>
+  <h2>スタビライザーを取り付ける</h2>
+  <p>スタビライザーは2個入っています。どちらの配列も2個とも使いますが、位置が異なります。</p>
+  <table>
+    <tr><th>記号</th><th>位置</th><th>使う配列</th></tr>
+    <tr><td>S1</td><td>左手のShift（左手最下段の長いキー）</td><td>US／JIS共通</td></tr>
+    <tr data-only="us" class="mine"><td>S2</td><td>右手最上段のBackspace（SW37A）</td><td>US（2u）</td></tr>
+    <tr data-only="jis" class="mine"><td>S3</td><td>右手の縦長Enter（SW46A）</td><td>JIS</td></tr>
+  </table>
+  <p data-only="us">USの横長Enter（C）にはスタビライザーを取り付けません。</p>
+  <figure data-only="us"><img loading="lazy" src="photos/30-stabilizer-us.jpg" alt="US配列のスタビライザーの位置"><figcaption>US配列。左手のShiftと右手のBackspaceに、どちらも横向きに付ける。</figcaption></figure>
+  <figure data-only="jis"><img loading="lazy" src="photos/31-stabilizer-jis.jpg" alt="JIS配列のスタビライザーの位置"><figcaption>JIS配列。左手のShiftは横向き、右手の縦長Enterは縦向きに付ける。</figcaption></figure>
+  <ol>
+    <li>スイッチを差し込む面から、スタビライザーの左右のハウジングを基板の取り付け穴に合わせます。</li>
+    <li>写真のワイヤーの向きに合わせ、ハウジングを基板に収めます。</li>
+    <li>基板を裏返し、左右のハウジングを裏側からねじで固定します。</li>
+    <li>左右の軸を押して、引っ掛からず上下することを確認します。</li>
+  </ol>
+  <div class="pair">
+    <figure><img loading="lazy" src="photos/21-stabilizer-switch-side.jpg" alt="スイッチ側から見たスタビライザー"><figcaption>スイッチ側。</figcaption></figure>
+    <figure><img loading="lazy" src="photos/22-stabilizer-screw-side.jpg" alt="裏側からねじで固定したスタビライザー"><figcaption>裏側からねじで固定。</figcaption></figure>
+  </div>
+</section>
+
+<section class="chapter" id="sensor" data-nav="センサーモジュール" data-num hidden>
+  <span class="step"></span>
+  <h2>センサーモジュールを組み立てて接続する</h2>
+  <p>左手の光学ダイヤル用センサー（PAT9125EL）は基板に実装済みです。この工程は<strong>右手のトラックボールモジュール</strong>だけです。</p>
+  <div class="note"><p>右手に接続できるモジュールは、この19mmトラックボールモジュール（PMW3610）のみです。他のMeKaBuモジュールには対応していません。</p></div>
+  <h3>部品の確認</h3>
+  <p>右手のメインPCBのFFCコネクタ、センサー基板、FFCケーブルを用意します。<strong>センサー（PMW3610）は実装されていないため、ここではんだ付けします。</strong></p>
+  <figure><img loading="lazy" src="photos/24-sensor-parts.jpg" alt="FFCコネクタ、センサー基板、FFCケーブル"><figcaption>右手のFFCコネクタ（上）、センサー基板（左下）、FFCケーブル（右下）。</figcaption></figure>
+  <h3>センサーのはんだ付け</h3>
+  <ol>
+    <li>センサー基板の「IC Side」と書かれた面に、PMW3610を載せます。向きは写真に合わせ、足を基板の穴に通します。</li>
+    <li>横から見て、PMW3610が基板に密着し、傾いていないことを確認します。</li>
+    <li>基板を裏返し、反対側の面に出た足をすべてはんだ付けします。</li>
+    <li>同じ面のレンズを、センサーの開口部に合わせて取り付けます。</li>
+  </ol>
+  <div class="pair">
+    <figure><img loading="lazy" src="photos/25-sensor-ic-side.jpg" alt="IC Side面に載せたPMW3610"><figcaption>IC Side面に載せたPMW3610。</figcaption></figure>
+    <figure><img loading="lazy" src="photos/26-sensor-pins-side.jpg" alt="PMW3610を横から見た状態"><figcaption>横から。足が基板を貫通している。</figcaption></figure>
+  </div>
+  <figure><img loading="lazy" src="photos/27-sensor-lens-side.jpg" alt="レンズ、FFCコネクタ、はんだ付けした足"><figcaption>反対側の面。レンズ、FFCコネクタ、はんだ付けしたセンサーの足。</figcaption></figure>
+  <div class="info"><p>センサー基板は縁を持ち、<strong>レンズ面には触れない</strong>ようにします。</p></div>
+  <h3>モジュールケースへの取り付け</h3>
+  <ol>
+    <li>センサー基板を、FFCコネクタが外側を向くようにモジュールケースの側面に取り付けます。</li>
+    <li>ケースの内側から、ボールの受け部の中央にレンズが見えることを確認します。</li>
+  </ol>
+  <div class="pair">
+    <figure><img loading="lazy" src="photos/28-sensor-on-housing.jpg" alt="モジュールケースの側面に取り付けたセンサー基板"><figcaption>FFCコネクタが外側を向く。</figcaption></figure>
+    <figure><img loading="lazy" src="photos/29-sensor-lens-view.jpg" alt="モジュールケースの内側から見たレンズ"><figcaption>受け部の中央からレンズが見える。</figcaption></figure>
+  </div>
+  <h3>FFCケーブルの接続</h3>
+  <ol>
+    <li>コネクタのロック方式を確認します。ロックがある場合は、指定された方向に解除します。</li>
+    <li>ケーブルの接点面をコネクタの接点に向け、斜めにせず、左右均等に奥まで差し込みます。</li>
+    <li>ロックを戻し、ケーブルが片側だけ抜けていないことを確認します。</li>
+    <li>反対側も同様に接続します。ケーブルには余裕を持たせます。</li>
+  </ol>
+  <p>モジュールのケースへの固定は、ケース編の「モジュールと基板」で行います。</p>
+</section>
+
+<section class="chapter" id="pretest" data-nav="仮通電テスト" data-num hidden>
+  <span class="step"></span>
+  <h2>仮通電テスト（必須）</h2>
+  <p>ケースに入れる前に、基板の状態で一度通電して確認します。ここで見つけた不具合は、ケースを閉めた後より直しやすいです。</p>
+  <ol>
+    <li>はんだのブリッジや金属くずがないか、もう一度確認します。</li>
+    <li><a href="#firmware">ファームウェア</a>の工程を参照して、左右それぞれにファームウェアを書き込みます。</li>
+    <li>左右に電池を入れて電源を入れ、左手（Central）をUSBでPCに接続します。スイッチをソケットに差し込み、左右すべてのキーが反応するか確認します。</li>
+    <li>左手のダイヤルは、センサーの約1cm上空で指を動かして、スクロールが機能することを確認します。右手のトラックボールは、センサーのレンズ付近で紙を動かして、カーソルが動くことを確認します（指では反応しません）。</li>
+    <li>反応しないキーがある場合は、電源を外してから、そのキーのソケットの浮き・はんだ付けとスイッチのピンを確認します。右手のトラックボールが反応しない場合は、FFC接続、センサーの足のはんだ付け、ファームウェアの構成を確認します。</li>
+  </ol>
+  <p>確認できたら、USBと電池の両方を外し、差し込んだスイッチは一度抜いておきます（本番の取り付けはケース編で行います）。</p>
+</section>
+
+<section class="chapter" id="c-plate" data-nav="底板と銘板" data-num data-group="ケース編" hidden>
+  <span class="step"></span>
+  <h2>底板に銘板を固定する</h2>
+  <p>使用するねじは <strong>FLA-0305E</strong>、ナットは <strong>M3</strong> です。樹脂部品が変形しない程度に締めます。</p>
+  <ol>
+    <li>底板と刻印がある銘板の穴位置を合わせます。刻印はケースの外側に向けます。</li>
+    <li>外側からねじを通し、内側に固定部品を配置します。固定部品は銘板の両端に1個ずつ使います。</li>
+    <li>各固定部品の3か所へナットを合わせます。すべてを仮止めしてから、位置ずれがないことを確認して少しずつ締めます。</li>
+  </ol>
+  <div class="pair">
+    <figure><img loading="lazy" src="photos/10-case-bottom-exterior.jpg" alt="EQUINOXの刻印を外側に向けた底板"><figcaption>底板の外側。</figcaption></figure>
+    <figure><img loading="lazy" src="photos/11-case-plate-retainers.jpg" alt="底板の内側の固定部品"><figcaption>底板の内側。銘板の端に固定部品を重ねる。</figcaption></figure>
+  </div>
+</section>
+
+<section class="chapter" id="c-foam" data-nav="TPUフォーム" data-num hidden>
+  <span class="step"></span>
+  <h2>TPUフォームを配置する</h2>
+  <ol>
+    <li>底板の内側を上にして、TPUフォームを重ねます。</li>
+    <li>外形と切り欠きの向きを合わせ、固定部品との位置関係を確認します。</li>
+    <li>部材のずれや浮きを整えます。</li>
+  </ol>
+  <figure><img loading="lazy" src="photos/12-case-mesh-layer.jpg" alt="底板の内側にTPUフォームを重ねた配置例"></figure>
+</section>
+
+<section class="chapter" id="c-knob" data-nav="ノブ" data-num hidden>
+  <span class="step"></span>
+  <h2>ノブを取り付ける</h2>
+  <p>ノブ本体、四角い取り付け部品、インサートナット、低頭ネジを用意します。</p>
+  <figure><img loading="lazy" src="photos/18-knob-parts.jpg" alt="ノブ本体、取り付け部品、固定ねじ"><figcaption>左からノブ本体、四角い取り付け部品、固定ねじ。</figcaption></figure>
+  <ol>
+    <li>ノブ裏面の穴に、はんだごてを使ってインサートナットを熱圧入します。</li>
+    <li>ノブ裏面のねじ穴と取り付け部品の中央の穴を合わせ、取り付け部品の裏側から低頭ネジを通してノブを留めます。</li>
+    <li>組み立てたノブを、左手の上側ケースの四角い開口部に合わせて取り付けます。</li>
+    <li>ノブが表側に出ていることを確認し、指で回して周囲に引っ掛からないか確かめます。</li>
+  </ol>
+  <div class="pair">
+    <figure><img loading="lazy" src="photos/19-knob-rear-screw.jpg" alt="ノブを取り付け部品に組み付けた裏側"><figcaption>中央の黒いねじで留めた裏側。</figcaption></figure>
+    <figure><img loading="lazy" src="photos/20-knob-installed.jpg" alt="上側ケースに取り付けたノブ"><figcaption>上側ケースに取り付けた状態。</figcaption></figure>
+  </div>
+</section>
+
+<section class="chapter" id="c-switch" data-nav="キースイッチ" data-num hidden>
+  <span class="step"></span>
+  <h2>キースイッチを取り付ける</h2>
+  <div class="note"><p><strong>スイッチはこのタイミングで取り付けます。</strong>ケースに組み込んでから差し込むと、上側ケース（トップケース）に力がかかって破損する恐れがあります。</p></div>
+  <ol>
+    <li>基板に上側ケース（トップケース）を重ねます。</li>
+    <li>基板を押さえながら、スイッチを1個ずつソケットに差し込みます（<span data-only="us">US配列は63個</span><span data-only="jis">JIS配列は64個</span>）。</li>
+    <li>すべてのスイッチが奥まで入っているか、ピンが曲がっていないか確認します。</li>
+  </ol>
+</section>
+
+<section class="chapter" id="c-controls" data-nav="操作部品" data-num hidden>
+  <span class="step"></span>
+  <h2>電源スイッチとリセットボタンの操作部品を取り付ける</h2>
+  <p>上側ケースを裏返し、電源スイッチとリセットボタン用の操作部品を取り付けます。</p>
+  <ol>
+    <li>丸形の電源スイッチ用部品と、長方形のリセットボタン用部品を、それぞれの取り付け位置に置きます。</li>
+    <li>電源スイッチ用部品は、中央の穴を合わせて差し込みます。</li>
+    <li>基板を仮に合わせ、操作部品の位置と動きを確認します。リセットボタンが押されっぱなしにならないようにします。</li>
+  </ol>
+  <figure><img loading="lazy" src="photos/13-case-switch-controls.jpg" alt="上側ケースの内側に配置した操作部品"></figure>
+</section>
+
+<section class="chapter" id="c-magnet" data-nav="マグネット" data-num hidden>
+  <span class="step"></span>
+  <h2>マグネットを取り付ける</h2>
+  <p><strong>3×6mmのマグネットを片側6個、左右合計12個</strong>使います。<strong>極性の向きは問いません。</strong>接着剤は白化しないタイプを選びます（例：<a href="https://link.amazon/B00RwWC7y">セメダイン スーパーXゴールド クリア</a>、<a href="https://link.amazon/B04cMQSKp">B7000 多目的接着剤</a>）。</p>
+  <ol>
+    <li>ケースのマグネット用のくぼみに、少量の接着剤を塗ります。</li>
+    <li>各くぼみにマグネットを入れ、片側6か所を固定します。</li>
+    <li>接着剤の指定時間に従って硬化させます。反対側も同様に取り付けます。</li>
+  </ol>
+  <figure><img loading="lazy" src="photos/23-case-magnets.jpg" alt="ケースの周囲6か所にマグネットを組み付けた状態"></figure>
+</section>
+
+<section class="chapter" id="c-module" data-nav="モジュールと基板" data-num hidden>
+  <span class="step"></span>
+  <h2>モジュールと基板をケースに収める</h2>
+  <ol>
+    <li>FFCケーブルを接続したトラックボールモジュールを、右手側のモジュール台座に差し込みます。</li>
+    <li>基板をケースに収めます。FFCケーブルを縁やねじに挟まないようにします。</li>
+    <li>19mmのボールをモジュールに載せます。</li>
+  </ol>
+</section>
+
+<section class="chapter" id="c-buckle" data-nav="バックル" data-num hidden>
+  <span class="step"></span>
+  <h2>バックルを取り付ける</h2>
+  <p>バックルには <strong>FF-0304E</strong> のねじを使います。</p>
+  <ol>
+    <li>バックルの内側から中央の穴へねじを入れ、ねじ頭を中央のくぼみに収めます。</li>
+    <li>上側ケースと底板の位置を合わせ、ケース側面へバックルを取り付けます。</li>
+    <li>バックルの縁をケースに掛けます。掛からないときは、無理に広げずケースの位置ずれやケーブルの挟み込みを直します。</li>
+  </ol>
+  <div class="pair">
+    <figure><img loading="lazy" src="photos/14-case-buckle-parts.jpg" alt="バックルと取り付け用ねじ"><figcaption>バックルとFF-0304E。</figcaption></figure>
+    <figure><img loading="lazy" src="photos/15-case-buckle-screw.jpg" alt="バックルの中央にねじを入れた状態"><figcaption>ねじ頭をくぼみに収める。</figcaption></figure>
+  </div>
+  <figure><img loading="lazy" src="photos/16-case-buckle-installed.jpg" alt="ケース側面に取り付けたバックル"><figcaption>ケース側面に取り付けたバックル。</figcaption></figure>
+</section>
+
+<section class="chapter" id="c-cover" data-nav="バッテリーカバー" data-num hidden>
+  <span class="step"></span>
+  <h2>バッテリーカバーを組み立てる</h2>
+  <p>スリットのあるカバー、黒い細長い部品、ねじ、ワッシャーを用意します。</p>
+  <figure><img loading="lazy" src="photos/17-case-battery-cover-parts.jpg" alt="バッテリーカバーの部品"><figcaption>白いカバー、黒い細長い部品、ねじ、ワッシャー。</figcaption></figure>
+  <ol>
+    <li>カバーの耳の穴に、ワッシャーを通したねじを表側から入れます。</li>
+    <li>裏側に黒い細長い部品を合わせ、ねじで留めます。反対側の耳も同様に留めます。</li>
+  </ol>
+  <figure><img loading="lazy" src="photos/17b-case-battery-cover-installed.jpg" alt="組み立てたバッテリーカバーの端"><figcaption>ワッシャー付きのねじで、裏側の黒い部品を留めた状態。</figcaption></figure>
+  <p>電池は最後に入れます。左右に単3形電池を1本ずつ入れ（極性は基板の表示どおり）、組み立てたカバーをケースに合わせてください。カバーはマグネットで固定されます。最後に、キーキャップをすべてのスイッチにはめます。</p>
+</section>
+
+<section class="chapter" id="check" data-nav="最終確認" data-num data-group="仕上げ" hidden>
+  <span class="step"></span>
+  <h2>通電前の最終確認</h2>
+  <p id="check-progress"></p>
+  <div id="checks">
+    <label class="check"><input type="checkbox">はんだのブリッジ、金属くず、部品同士の意図しない接触がない</label>
+    <label class="check"><input type="checkbox">FFCが奥まで入り、ケースに挟まれていない</label>
+    <label class="check"><input type="checkbox">電源スイッチとリセットボタンが動き、バックルが掛かっている</label>
+    <label class="check"><input type="checkbox">単3形電池を左右各1本ずつ入れ、極性が基板の表示どおり</label>
+  </div>
+  <div class="note"><p>通電後に異常な発熱や異臭があれば、USBと電池を外してください。</p></div>
+</section>
+
+<section class="chapter" id="firmware" data-nav="ファームウェア" data-num hidden>
+  <span class="step"></span>
+  <h2>ファームウェアを書き込む</h2>
+  <p>ファームウェアは<a href="https://github.com/te9no/zmk-keyboard-GeaconEquinox/releases/tag/zmk-0.4-20261109">GeaconEquinoxのReleases（zmk-0.4-20261109）</a>で配布しています。</p>
+  <div class="note"><p><strong>左右とも、組み立てた物理配列に合う組み合わせを使ってください。</strong>左右で配列を混ぜないでください。</p></div>
+  <table>
+    <tr><th>物理配列</th><th>左手（Central）</th><th>右手（Peripheral）</th></tr>
+    <tr id="fw-us"><td>US</td><td><code>geacon_equinox_left_us.uf2</code></td><td><code>geacon_equinox_right_us.uf2</code></td></tr>
+    <tr id="fw-jis"><td>JIS</td><td><code>geacon_equinox_left_jis.uf2</code></td><td><code>geacon_equinox_right_jis.uf2</code></td></tr>
+  </table>
+  <p>書き込みの基本的な流れ（UF2のコピー方法、書き込み用ドライブの出し方、設定リセットが必要な場合）は<a href="../90firmwareguide/">ファームウェアガイド</a>を参照してください。通常の書き込みで、設定消去用の <code>settings_reset</code> を先に書き込む必要はありません。技術資料はリポジトリの<a href="https://github.com/te9no/zmk-keyboard-GeaconEquinox/blob/main/docs/firmware.md">ファームウェアガイド</a>にあります。</p>
+  <p>組み立て後は、左右すべてのキーとセンサーの入力を確認します。無線で使う場合は、PCのBluetooth設定から左手（Central）を選んでペアリングしてください。</p>
+</section>
+
+<section class="chapter" id="trouble" data-nav="困ったとき" hidden>
+  <span class="step"></span>
+  <h2>動かないときの確認</h2>
+  <table>
+    <tr><th>症状</th><th>確認すること</th></tr>
+    <tr><td>キーが反応しない</td><td>電源を外し、スイッチのピン曲がり、ソケットの浮き、はんだ付けを確認</td></tr>
+    <tr><td>右手のトラックボールが反応しない</td><td>ファームウェアの構成、FFCの接続、センサーの足のはんだ付けを確認</td></tr>
+    <tr><td>左手のダイヤルが反応しない</td><td>左手のファームウェア（配列の組み合わせ）と、センサー周辺の実装状態を確認</td></tr>
+    <tr><td>右手だけ反応しない</td><td>右手の電源が入っているか、左右に同じ配列のファームウェアを書いたかを確認。PCと接続するのは左手（Central）</td></tr>
+  </table>
+</section>
+
+<div class="chapter-actions"><button id="previous">← 前の工程</button><span id="chapter-count"></span><button id="next">次の工程 →</button></div>
+</div>
+
+<aside class="viewer-panel" aria-label="3Dモデル">
+  <div class="viewer-heading"><h2 id="viewer-title">この工程の立体図</h2><p>ドラッグで回転、ホイール・ピンチで拡大。</p></div>
+  <div id="viewport"><div class="overlay"><div id="badgeRef">GeaconEquinox</div><div id="modelType"></div></div><div id="status" role="status">3Dモデルを読み込んでいます…</div></div>
+  <div class="tools"><button id="focus">この工程</button><button id="whole">全体</button><button id="top">上から</button><button id="bottom">下から</button></div>
+  <div class="viewer-body">
+    <div class="row"><button class="primary" id="play">再生</button><button id="restart">最初から</button><input id="timeline" type="range" min="0" max="1000" value="1000" aria-label="工程の進み具合"><span id="progress"></span></div>
+    <p id="detail"></p>
+    <label><input type="checkbox" id="dim" checked> ほかの部品を薄く表示</label>
+    <details><summary>表示とモデルについて</summary><p>基板・XIAO・電源スイッチ・電池端子・センサー・FFCコネクタは、EasyEDAから書き出したSTEPモデルを軽量化したものです（小型部品は箱で表示）。ケース、ノブ、操作部品、バックル、バッテリーカバー、トラックボールモジュールはケースの設計データ（Fusion）から表示しています。キースイッチはKailh PG1353のモデルで、位置はレイアウト定義をケースのスイッチ穴に合わせたものです。ソケット、スタビライザー、昇圧基板、FFCケーブルは位置を示す説明用の形状です。マグネットは表示していません。左右の半分は、見やすいように間を空けて表示しています。</p><p><a href="vendor/LICENSE">Three.js / MIT</a></p></details>
+  </div>
+</aside>
+</div>
+<footer><p>3D基板：GeaconEquinox（EasyEDA STEP、2026-09取得）。ケース：GeaconEquinoxのFusion設計データ（シートメタル底板の構成）。写真の構成と手元のキットが異なる場合は、同梱案内を優先してください。</p></footer>
+</main>
+<dialog id="zoom"><img alt=""></dialog>
+<script>
+const chapters=[...document.querySelectorAll('.chapter')],nav=document.getElementById('steps-nav'),el=id=>document.getElementById(id);
+let variant='us',current='overview',ready=false;
+try{variant=new URLSearchParams(location.search).get('v')||localStorage.getItem('equinox-layout')||'us'}catch{}
+if(!['us','jis'].includes(variant))variant='us';
+// chapters without their own 3D step show the finished state
+const viewFor=s=>({check:'done',firmware:'done',trouble:'done'})[s.id]||s.id;
+function build(){
+  document.body.dataset.variant=variant;
+  document.querySelectorAll('.variant button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===variant)));
+  el('fw-us').classList.toggle('mine',variant==='us');el('fw-jis').classList.toggle('mine',variant==='jis');
+  nav.replaceChildren();let n=0;
+  for(const s of chapters){
+    if(s.dataset.group){const g=document.createElement('span');g.className='group';g.textContent=s.dataset.group;nav.append(g)}
+    const a=document.createElement('a');a.href='#'+s.id;
+    if(s.hasAttribute('data-num')){n++;a.textContent=n+' '+s.dataset.nav;s.querySelector('.step').textContent=String(n).padStart(2,'0')+' / 工程 '+n;}
+    else{a.textContent=s.dataset.nav;s.querySelector('.step').textContent=s.dataset.nav;}
+    nav.append(a);
+  }
+}
+function activate(){
+  current=location.hash.slice(1);
+  if(!chapters.some(s=>s.id===current))current='overview';
+  chapters.forEach(s=>s.hidden=s.id!==current);
+  nav.querySelectorAll('a').forEach(a=>a.hash==='#'+current?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current'));
+  const i=chapters.findIndex(s=>s.id===current);
+  el('previous').disabled=i===0;el('next').disabled=i===chapters.length-1;el('chapter-count').textContent=`${i+1} / ${chapters.length}`;
+  el('viewer-title').textContent=el(current).querySelector('h2').textContent;
+  if(ready)document.dispatchEvent(new CustomEvent('guide-chapter',{detail:{id:viewFor(el(current)),variant}}));
+}
+document.querySelectorAll('.variant button').forEach(b=>b.onclick=()=>{variant=b.dataset.v;try{localStorage.setItem('equinox-layout',variant)}catch{}build();activate()});
+document.addEventListener('guide-ready',()=>{ready=true;activate()});
+el('previous').onclick=()=>{location.hash=chapters[chapters.findIndex(s=>s.id===current)-1].id;scrollTo({top:0})};
+el('next').onclick=()=>{location.hash=chapters[chapters.findIndex(s=>s.id===current)+1].id;scrollTo({top:0})};
+addEventListener('hashchange',activate);
+const boxes=[...document.querySelectorAll('#checks input')];
+function count(){el('check-progress').textContent=`${boxes.filter(b=>b.checked).length} / ${boxes.length} 項目確認`;try{localStorage.setItem('equinox-guide-checks',JSON.stringify(boxes.map(b=>b.checked)))}catch{}}
+try{const saved=JSON.parse(localStorage.getItem('equinox-guide-checks')||'[]');boxes.forEach((b,i)=>b.checked=!!saved[i])}catch{}
+boxes.forEach(b=>b.addEventListener('change',count));count();
+const zoom=el('zoom');
+document.querySelectorAll('figure img').forEach(img=>img.addEventListener('click',()=>{zoom.querySelector('img').src=img.src;zoom.querySelector('img').alt=img.alt;zoom.showModal()}));
+zoom.addEventListener('click',()=>zoom.close());
+build();activate();
+</script>
+<script type="module" src="assets/equinox-viewer.js"></script>
+</body>
+</html>
