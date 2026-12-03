@@ -49,11 +49,56 @@ async function loadMeshes() {
     const p = holder(item.ref), m = new T.Mesh(geo, material(color, item.kind));
     p.holder.add(m); p.meshes.push(m);
   }
-  // FFC cable from J5 on the right PCB to the trackball module (illustrative flat ribbon)
-  const pts = [[264, 2.2, 94.6], [262, 6, 100], [254, 8, 101], [247, 6, 100]].map(p => new T.Vector3(...p));
+  // FFC (6-pin, 0.5 mm pitch) from the sensor board's connector out of the module's +Y end, round the
+  // corner and into J5 on the right PCB. Path and twist are illustrative; the ribbon is flat with blue tabs.
+  const S = (x, y, z) => new T.Vector3(x, z, -y);            // STEP (Z up) -> viewer
+  // Leaves the slot tilted with the board, twists flat while draping down, then lies flat with folded
+  // (mitred) corners into J5.
+  const W2 = 2.0, H2 = .1, pos = [], lens = [0], up = S(0, 0, 1), tilted = S(-.766, 0, .643);
+  const push = (p, w, nrm, s = 1) => {
+    for (const [sw, sn] of [[-1, -1], [1, -1], [1, 1], [-1, 1]])
+      pos.push(p.clone().addScaledVector(w, sw * W2 * s).addScaledVector(nrm, sn * H2));
+  };
+  const drape = new T.CubicBezierCurve3(S(246.85, -87.6, 7.47), S(246.85, -82.5, 7.4), S(246.85, -81.0, 3.0), S(246.85, -78.5, 3.0));
+  const dl = drape.getLength();
+  for (let i = 0; i <= 40; i++) {
+    const u = i / 40, p = drape.getPointAt(u), tan = drape.getTangentAt(u).normalize();
+    const nrm0 = tilted.clone().lerp(up, T.MathUtils.smoothstep(u * dl, 1.5, 7)).normalize();
+    const w = new T.Vector3().crossVectors(nrm0, tan).normalize();
+    push(p, w, new T.Vector3().crossVectors(tan, w).normalize());
+    if (i) lens.push(lens[lens.length - 1] + dl / 40);
+  }
+  const flat = [S(246.85, -78.5, 3.0), S(246.85, -76.5, 3.0), S(258.6, -76.5, 3.0), S(258.6, -94.6, 2.62), S(262.4, -94.6, 2.62)];
+  const wOf = d => new T.Vector3().crossVectors(up, d).normalize();
+  for (let i = 0; i < flat.length - 1; i++) {                 // straight runs, sampled so the tabs can be cut
+    const d = flat[i + 1].clone().sub(flat[i]), L = d.length(); d.normalize();
+    const prev = i ? flat[i].clone().sub(flat[i - 1]).normalize() : d;
+    const next = i < flat.length - 2 ? flat[i + 2].clone().sub(flat[i + 1]).normalize() : d;
+    const n = Math.max(2, Math.ceil(L / 1.5));
+    for (let j = i ? 0 : 1; j <= n; j++) {
+      const corner = j === 0 ? prev : j === n ? next : null;
+      let w = wOf(d), s = 1;
+      if (corner && corner !== d) { const wm = wOf(d).add(wOf(corner)).normalize(); s = 1 / wm.dot(wOf(d)); w = wm; }
+      push(flat[i].clone().addScaledVector(d, L * j / n), w, up, s);
+      lens.push(lens[lens.length - 1] + (j ? L / n : 0));
+    }
+  }
+  const N = lens.length - 1, len = lens[N];
   const ffc = holder('FFC'); ffc.illustrative = true;
-  const m = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 40, .9, 4), material(new T.Color(0xe8e4d8), 'plastic'));
-  m.scale.set(1, .35, 1); m.position.y = 1.2; ffc.holder.add(m); ffc.meshes.push(m);
+  const strip = (i0, i1, color) => {
+    const v = [], idx = [];
+    for (let i = i0; i <= i1; i++) for (let c = 0; c < 4; c++) v.push(pos[i * 4 + c].x, pos[i * 4 + c].y, pos[i * 4 + c].z);
+    for (let i = 0; i < i1 - i0; i++) for (let c = 0; c < 4; c++) {
+      const a = i * 4 + c, b = i * 4 + (c + 1) % 4;
+      idx.push(a, b, b + 4, a, b + 4, a + 4);
+    }
+    idx.push(0, 2, 1, 0, 3, 2); const e = (i1 - i0) * 4; idx.push(e, e + 1, e + 2, e, e + 2, e + 3);
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setIndex(idx);
+    g.computeVertexNormals();
+    const m = new T.Mesh(g, material(new T.Color(color), 'plastic')); ffc.holder.add(m); ffc.meshes.push(m);
+  };
+  const a4 = lens.findIndex(l => l >= 4), b4 = lens.findIndex(l => l >= len - 4);   // 4 mm blue stiffeners
+  strip(0, a4, 0x2f6fd0); strip(a4, b4, 0xeceae4); strip(b4, N, 0x2f6fd0);
 }
 
 // Switches, sockets and stabilizers are placed per layout from equinox-keys.json.
@@ -94,11 +139,11 @@ const C = {
   kit: { label: '部品の位置', refs: [], board: true, view: 'whole', final: true, note: '左右の基板・ケース・センサーモジュールを、組み上がった位置で表示しています。' },
   smd: { label: '実装済みの小型部品', refs: ['SMD_', 'U2', 'J5', 'RST_'], move: 'none', view: 'top', note: 'ダイオード、LED、リセットボタン、左手のPAT9125EL（U2）、右手のFFCコネクタ（J5）は実装済み。欠けや浮きがないかを見るだけです。' },
   xiao: { label: 'XIAO nRF52840 Plus · 電源スイッチ', refs: ['XIAO_', 'PWR_'], move: 'drop', view: 'detail', note: 'USB端子は基板の外周側。電源スイッチのつまみは基板の縁から外へ向けます。' },
-  boost: { label: '昇圧基板（裏面）', refs: ['BOOST_'], move: 'rise', view: 'bottom', note: '昇圧基板は裏面のH4に付けます。電源スイッチの足を避けて少し斜めに（左右で鏡像）。図の板は位置を示す説明用です。' },
+  boost: { label: '昇圧基板（裏面）', refs: ['BOOST_'], move: 'rise', view: 'bottom', note: '昇圧基板はピンヘッダーを使わず、裏面のH4の5穴に基板の端の穴を重ねて直接はんだ付けします。基板はXIAO側へ伸ばし、電池端子にかからない向きに。図の板は位置を示す説明用です。' },
   battery: { label: '電池端子（単3形）', refs: ['BAT_'], move: 'drop', view: 'detail', note: '左右各2個。基板の切り欠きに沿って置き、極性は基板の表示に合わせます。' },
   sockets: { label: 'キースイッチソケット', refs: ['SOCKET_'], move: 'rise', view: 'bottom', note: '裏面に取り付けます。上の切り替えでUS／JISを選ぶと、使う位置が変わります。ソケットの形は説明用です。' },
   stabs: { label: 'スタビライザー', refs: ['STAB_'], move: 'drop', view: 'detail', note: '付属の2個を、左手のShiftと右手のBackspace（US）または縦長Enter（JIS）に。形は説明用です。' },
-  sensor: { label: 'トラックボールモジュール · FFC', refs: ['MODULE', 'FFC', 'J5'], move: 'drop', view: 'detail', note: 'PMW3610をはんだ付けしたセンサー基板をモジュールケースに付け、FFCで右手のJ5へ。ケーブルの経路は説明用です。' },
+  sensor: { label: 'トラックボールモジュール · FFC', refs: ['MODULE', 'FFC', 'J5'], move: 'drop', view: 'detail', note: 'PMW3610をはんだ付けしたセンサー基板を、レンズをボール側に向けてモジュールのフード下の溝へ差し込み、FFCで右手のJ5へ。ケーブルの経路は説明用です。' },
   pretest: { label: '仮通電テスト', refs: [], board: true, view: 'whole', note: 'ケースに入れる前に、基板の状態でファームウェアを書き込み、キーとセンサーを確認します。' },
   'c-plate': { label: '底板 · 銘板 · 固定部品', refs: ['PLATE_', 'SUPPORT_'], only: ['BOTTOM_', 'PLATE_', 'SUPPORT_'], move: 'explode', view: 'whole', note: '銘板を底板の窓に外側から合わせ、内側の固定部品とねじ・ナットで留めます。' },
   'c-foam': { label: 'TPUフォーム', refs: ['FOAM_'], only: BELOW, move: 'drop', view: 'whole', note: '底板の内側にフォームを重ね、切り欠きと固定部品の位置を合わせます。' },
