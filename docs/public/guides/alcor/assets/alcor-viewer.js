@@ -65,10 +65,10 @@ function placeKeys(keys) {
 const BOARD = ['PCB_', 'DIODE_', 'FPC_', 'RST_', 'SOCKET_', 'XIAO_', 'PWR_', 'BOOST_', 'OLED_', 'HDR_', 'SPACER_', 'BATPCB_', 'BATHOLD_'];
 const CASEALL = ['CASE_', 'LID_', 'INSERT_', 'SMAG_', 'RECV_', 'RECVHW_', 'KNOB_', 'KRET_', 'KHW_', 'WINF_', 'WINA_', 'WINHW_', 'PLATE_', 'BOLT_', 'SWITCH_', 'KEYCAP_', 'MKCAR_', 'MK_', 'TPSBASE_', 'TPSCOVER_', 'TPS_', 'AA_'];
 const MODULE = { tps: ['TPSBASE_', 'TPSCOVER_', 'TPS_'], mk: ['MKCAR_', 'MK_'] };
-const ORDER = ['overview', 'kit', 'print', 'bend', 'smd', 'sockets', 'xiao', 'boost', 'oled', 'batt', 'pretest',
+const ORDER = ['overview', 'kit', 'print', 'bend', 'smd', 'sockets', 'xiao', 'boost', 'oled', 'battpcb', 'batt', 'pretest',
   'c-insert', 'c-recv', 'c-board', 'c-knob', 'c-window', 'c-plate', 'c-switch', 'c-module', 'c-keycap', 'c-battery', 'done'];
 // a part only appears from this chapter on (prefix match)
-const APPEAR = { SOCKET_: 'sockets', XIAO_: 'xiao', PWR_: 'xiao', BOOST_: 'boost', OLED_: 'oled', HDR_: 'batt', SPACER_: 'batt', BATPCB_: 'batt', BATHOLD_: 'batt',
+const APPEAR = { SOCKET_: 'sockets', XIAO_: 'xiao', PWR_: 'xiao', BOOST_: 'boost', OLED_: 'oled', HDR_: 'batt', SPACER_: 'batt', BATPCB_: 'battpcb', BATHOLD_: 'battpcb',
   CASE_: 'c-insert', INSERT_: 'c-insert', SMAG_: 'c-insert', RECV_: 'c-recv', RECVHW_: 'c-recv', KNOB_: 'c-knob', KRET_: 'c-knob', KHW_: 'c-knob',
   WINF_: 'c-window', WINA_: 'c-window', WINHW_: 'c-window', PLATE_: 'c-window', BOLT_: 'c-plate', SWITCH_: 'c-switch',
   MKCAR_: 'c-module', MK_: 'c-module', TPSBASE_: 'c-module', TPSCOVER_: 'c-module', TPS_: 'c-module', KEYCAP_: 'c-keycap', AA_: 'c-battery', LID_: 'c-battery' };
@@ -84,7 +84,8 @@ const C = {
   xiao: { label: 'XIAO · 電源スイッチ', refs: ['XIAO_', 'PWR_'], move: 'drop', view: 'detail', note: 'XIAOは基板の上面、奥の角に載せます。USB端子は奥向きです。電源のスライドスイッチは奥の縁に付けます。' },
   boost: { label: '昇圧基板（裏面）', refs: ['BOOST_'], move: 'drop', view: 'bottom', note: '昇圧基板はピンヘッダーを使わず、主基板の裏面に直接はんだ付けします。図の箱は位置を示す説明用です。' },
   oled: { label: 'OLED', refs: ['OLED_'], move: 'drop', view: 'detail', note: 'OLEDは高さ3.35 mmの下駄をピンヘッダーに通してから、主基板にはんだ付けします。' },
-  batt: { label: '電池基板', refs: ['HDR_', 'SPACER_', 'BATPCB_', 'BATHOLD_'], move: 'drop', view: 'detail', note: '4ピンのヘッダー2本に高さ1.84 mmの下駄（橙色、説明用の形）を通し、その上に電池基板を載せます。電池の金具は下向きです。' },
+  battpcb: { label: '電池基板の組み立て', refs: ['BATHOLD_'], only: ['BATPCB_', 'BATHOLD_'], force: true, below: ['BATHOLD_'], move: 'drop', view: 'detail', note: '電池基板に、電池の金具を2個はんだ付けします。金具は基板の下へ向けて付けます。' },
+  batt: { label: '電池基板を主基板へ', refs: ['HDR_', 'SPACER_', 'BATPCB_', 'BATHOLD_'], move: 'drop', view: 'detail', note: '4ピンのヘッダー2本に高さ1.84 mmの下駄（橙色、説明用の形）を通し、その上に組み立てた電池基板を載せます。' },
   pretest: { label: '仮通電テスト', refs: [], board: true, view: 'whole', note: 'ケースに入れる前に、基板の状態でファームウェアを書き込み、キーと表示を確認します。' },
   'c-insert': { label: 'M3インサート · 収納用マグネット', refs: ['INSERT_', 'SMAG_'], only: ['CASE_', 'INSERT_', 'SMAG_'], move: 'drop', view: 'whole', note: '左右の耳4か所にM3インサートを熱圧入し、底面の4か所にφ6×3 mmのマグネットを接着します。' },
   'c-recv': { label: 'モジュールの受け', refs: ['RECV_', 'RECVHW_'], only: ['CASE_', 'INSERT_', 'SMAG_', 'RECV_', 'RECVHW_'], move: 'drop', view: 'detail', note: 'ケースにM3ナットを入れ、受けをM3×8の低頭ボルト4本で留めます。' },
@@ -134,11 +135,11 @@ function apply() {
     if (c.only) shown = c.force ? match(ref, c.only) || (c.module && match(ref, MODULE[variant]) && !ref.startsWith('TPS_') && !ref.startsWith('MK_')) : shown && match(ref, c.only);
     if (ref.startsWith('PLATEFLAT_') && chapter !== 'bend') shown = false;
     if (match(ref, other)) shown = false;
-    p.holder.visible = shown;
+    p.holder.visible = !!shown;
     p.holder.position.set(0, 0, 0);
     const off = c.offset && Object.entries(c.offset).find(([pre]) => ref.startsWith(pre));
     if (off) p.holder.position.set(...off[1]);
-    else if (focus && c.move === 'drop') p.holder.position.y = (match(ref, FROM_BELOW) ? -24 : 28) * k;
+    else if (focus && c.move === 'drop') p.holder.position.y = (match(ref, c.below || FROM_BELOW) ? -24 : 28) * k;
     for (const m of p.meshes) {
       const fade = dim && c.refs.length && !focus && !c.board;
       const glow = focus && !c.board;
