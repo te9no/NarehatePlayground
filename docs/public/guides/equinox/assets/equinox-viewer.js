@@ -150,7 +150,7 @@ const C = {
   'c-knob': { label: 'ノブ', refs: ['DIAL'], only: ['TOP_L', 'DIAL'], move: 'drop', view: 'detail', note: 'ネジは締め切らず、ノブが抵抗なく回る状態で止めます。左手の上側ケースの四角い開口部に、組み立てたノブを取り付けます。下に光学ダイヤルのセンサー（U2）があります。' },
   'c-switch': { label: 'キースイッチ', refs: ['SWITCH_'], only: [...PCB, 'TOP_', 'DIAL', 'SWITCH_'], move: 'drop', view: 'detail', note: '基板に上側ケースを重ね、スイッチを1個ずつソケットへ。ケースに組み込む前に済ませます。' },
   'c-controls': { label: '電源スイッチ · リセットボタンの操作部品', refs: ['PSW_', 'RBTN_'], only: ['TOP_', 'PSW_', 'RBTN_', 'DIAL', 'SWITCH_'], move: 'rise', view: 'bottom', note: '上側ケースの内側から、丸形（電源）と長方形（リセット）の部品を差し込みます。' },
-  'c-magnet': { label: 'マグネット（3×6 mm）', refs: ['MAGNET_'], only: ['MID_', 'MAGNET_', ...BELOW], move: 'drop', view: 'whole', note: '片側6個を、ケースのくぼみに接着します。4個はバックルの位置、2個はバッテリーカバーのねじの位置です。' },
+  'c-magnet': { label: 'マグネット（3×6 mm）', refs: ['MAGNET_'], only: ['MID_', 'MAGNET_', ...BELOW], move: 'drop', view: 'whole', note: '片側6個を、ケースのくぼみに接着します。4個はバックルの位置、2個はバッテリーカバーのねじの位置で、カバーのマグネットと引き合う向きに入れます。' },
   'c-module': { label: 'モジュールと基板をケースへ', refs: PCB, hide: ['TOP_', 'SWITCH_', 'DIAL', 'PSW_', 'RBTN_'], move: 'drop', view: 'front', note: 'FFCをつないだモジュールを右手の台座に差し込み、基板をケースに収めます。最後にボールを載せます。' },
   'c-buckle': { label: 'バックル', refs: ['BUCKLE'], move: 'hinge', view: 'whole', note: '短いほうの爪をケース上面に引っ掛け、そこを軸に回して長いほうを底面側へはめます。内側のFF-0304Eの頭がケースのマグネットに付きます。左右4個ずつ、合計8個です。' },
   'c-cover': { label: 'バッテリーカバー', refs: ['COVER_'], move: 'explode', view: 'bottom', note: '電池を入れ、組み立てたカバーを合わせます。耳の皿穴付きマグネット（皿ネジで留める）が、ケース側のマグネットに付いて固定されます。' },
