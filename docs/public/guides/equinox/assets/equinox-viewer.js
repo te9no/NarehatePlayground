@@ -28,7 +28,7 @@ const sides = { L: new T.Group(), R: new T.Group() };
 sides.R.position.x = GAP; world.add(sides.L, sides.R);
 world.position.set(-(180 + GAP / 2), 0, -55);
 const parts = {};   // ref -> { holder, meshes, illustrative }
-const sideOf = ref => /_R$/.test(ref) || ['J5', 'MODULE', 'FFC', 'BUCKLE'].includes(ref) ? 'R' : 'L';
+const sideOf = ref => /_R$/.test(ref) || ['J5', 'MODULE', 'FFC'].includes(ref) ? 'R' : 'L';
 function holder(ref, side = sideOf(ref)) {
   if (!parts[ref]) { const g = new T.Group(); sides[side].add(g); parts[ref] = { holder: g, meshes: [] }; }
   return parts[ref];
@@ -126,14 +126,14 @@ function placeKeys(layout) {
 // ---------------------------------------------------------------- chapters
 const PCB = ['PCB_', 'SMD_', 'U2', 'J5', 'RST_', 'XIAO_', 'PWR_', 'BOOST_', 'BAT_', 'SOCKET_', 'STAB_', 'MODULE', 'FFC'];
 const BELOW = ['BOTTOM_', 'PLATE_', 'SUPPORT_', 'FOAM_'];
-const CASEALL = [...BELOW, 'MID_', 'TOP_', 'DIAL', 'PSW_', 'RBTN_', 'BUCKLE', 'COVER_', 'SWITCH_'];
+const CASEALL = [...BELOW, 'PSCREW_', 'PNUT_', 'MAGNET_', 'MID_', 'TOP_', 'DIAL', 'PSW_', 'RBTN_', 'BUCKLE', 'COVER_', 'SWITCH_'];
 const ORDER = ['overview', 'kit', 'smd', 'xiao', 'boost', 'battery', 'sockets', 'stabs', 'sensor', 'pretest',
   'c-plate', 'c-foam', 'c-knob', 'c-switch', 'c-controls', 'c-magnet', 'c-module', 'c-buckle', 'c-cover', 'done'];
 // a part only appears from this chapter on (prefix match)
 const APPEAR = { XIAO_: 'xiao', PWR_: 'xiao', BOOST_: 'boost', BAT_: 'battery', SOCKET_: 'sockets', STAB_: 'stabs', MODULE: 'sensor', FFC: 'sensor',
   BOTTOM_: 'c-plate', PLATE_: 'c-plate', SUPPORT_: 'c-plate', FOAM_: 'c-foam', DIAL: 'c-knob', TOP_: 'c-switch', SWITCH_: 'c-switch',
-  PSW_: 'c-controls', RBTN_: 'c-controls', MID_: 'c-magnet', BUCKLE: 'c-buckle', COVER_: 'c-cover' };
-const EXPLODE = { COVER_L: [-30, 0, 0], COVER_R: [30, 0, 0], PLATE_: [0, -22, 0], SUPPORT_: [0, 20, 0] };
+  PSW_: 'c-controls', RBTN_: 'c-controls', MID_: 'c-magnet', MAGNET_: 'c-magnet', PSCREW_: 'c-plate', PNUT_: 'c-plate', BUCKLE: 'c-buckle', COVER_: 'c-cover' };
+const EXPLODE = { COVER_L: [-30, 0, 0], COVER_R: [30, 0, 0], PLATE_: [0, -22, 0], SUPPORT_: [0, 20, 0], PSCREW_: [0, -34, 0], PNUT_: [0, 30, 0] };
 const C = {
   overview: { label: 'GeaconEquinox', refs: [], board: true, view: 'whole', final: true, note: '完成状態。左手に光学ダイヤル、右手にトラックボール。ドラッグで回転、ホイール・ピンチで拡大できます。' },
   kit: { label: '部品の位置', refs: [], board: true, view: 'whole', final: true, note: '左右の基板・ケース・センサーモジュールを、組み上がった位置で表示しています。' },
@@ -145,15 +145,15 @@ const C = {
   stabs: { label: 'スタビライザー', refs: ['STAB_'], move: 'drop', view: 'detail', note: '付属の2個を、左手のShiftと右手のBackspace（US）または縦長Enter（JIS）に。形は説明用です。' },
   sensor: { label: 'トラックボールモジュール · FFC', refs: ['MODULE', 'FFC', 'J5'], move: 'drop', view: 'detail', note: 'PMW3610をはんだ付けしたセンサー基板を、レンズをボール側に向けてモジュールのフード下の溝へ差し込み、FFCで右手のJ5へ。ケーブルの経路は説明用です。' },
   pretest: { label: '仮通電テスト', refs: [], board: true, view: 'whole', note: 'ケースに入れる前に、基板の状態でファームウェアを書き込み、キーとセンサーを確認します。' },
-  'c-plate': { label: '底板 · 銘板 · 固定部品', refs: ['PLATE_', 'SUPPORT_'], only: ['BOTTOM_', 'PLATE_', 'SUPPORT_'], move: 'explode', view: 'whole', note: '銘板を底板の窓に外側から合わせ、内側の固定部品とねじ・ナットで留めます。' },
+  'c-plate': { label: '底板 · 銘板 · 固定部品', refs: ['PLATE_', 'SUPPORT_', 'PSCREW_', 'PNUT_'], only: ['BOTTOM_', 'PLATE_', 'SUPPORT_', 'PSCREW_', 'PNUT_'], move: 'explode', view: 'whole', note: '銘板を底板の窓に外側から合わせ、外側からFLA-0305Eを通し、内側の固定部品の上でM3ナットを締めます。片側6か所です。' },
   'c-foam': { label: 'TPUフォーム', refs: ['FOAM_'], only: BELOW, move: 'drop', view: 'whole', note: '底板の内側にフォームを重ね、切り欠きと固定部品の位置を合わせます。' },
   'c-knob': { label: 'ノブ', refs: ['DIAL'], only: ['TOP_L', 'DIAL'], move: 'drop', view: 'detail', note: 'ネジは締め切らず、ノブが抵抗なく回る状態で止めます。左手の上側ケースの四角い開口部に、組み立てたノブを取り付けます。下に光学ダイヤルのセンサー（U2）があります。' },
   'c-switch': { label: 'キースイッチ', refs: ['SWITCH_'], only: [...PCB, 'TOP_', 'DIAL', 'SWITCH_'], move: 'drop', view: 'detail', note: '基板に上側ケースを重ね、スイッチを1個ずつソケットへ。ケースに組み込む前に済ませます。' },
   'c-controls': { label: '電源スイッチ · リセットボタンの操作部品', refs: ['PSW_', 'RBTN_'], only: ['TOP_', 'PSW_', 'RBTN_', 'DIAL', 'SWITCH_'], move: 'rise', view: 'bottom', note: '上側ケースの内側から、丸形（電源）と長方形（リセット）の部品を差し込みます。' },
-  'c-magnet': { label: 'マグネット（3×6 mm）', refs: ['MID_'], only: ['MID_', ...BELOW], move: 'none', view: 'whole', note: '片側6個を接着します。マグネットはこの3Dモデルには入っていません。写真で位置を確認してください。' },
+  'c-magnet': { label: 'マグネット（3×6 mm）', refs: ['MAGNET_'], only: ['MID_', 'MAGNET_', ...BELOW], move: 'drop', view: 'whole', note: '片側6個を、ケースのくぼみに接着します。4個はバックルの位置、2個はバッテリーカバーのねじの位置です。' },
   'c-module': { label: 'モジュールと基板をケースへ', refs: PCB, hide: ['TOP_', 'SWITCH_', 'DIAL', 'PSW_', 'RBTN_'], move: 'drop', view: 'front', note: 'FFCをつないだモジュールを右手の台座に差し込み、基板をケースに収めます。最後にボールを載せます。' },
-  'c-buckle': { label: 'バックル', refs: ['BUCKLE'], move: 'hinge', pivot: [207.7, 6.4, 114], angle: -45, view: 'side', note: '短いほうの爪をケース上面に引っ掛け、そこを軸に回して長いほうを底面側へはめます。図は1か所の例で、実際は8か所です。' },
-  'c-cover': { label: 'バッテリーカバー', refs: ['COVER_'], move: 'explode', view: 'bottom', note: '電池を入れ、組み立てたカバーを合わせます。カバーはマグネットで固定されます。' },
+  'c-buckle': { label: 'バックル', refs: ['BUCKLE'], move: 'hinge', view: 'whole', note: '短いほうの爪をケース上面に引っ掛け、そこを軸に回して長いほうを底面側へはめます。内側のFF-0304Eの頭がケースのマグネットに付きます。左右4個ずつ、合計8個です。' },
+  'c-cover': { label: 'バッテリーカバー', refs: ['COVER_'], move: 'explode', view: 'bottom', note: '電池を入れ、組み立てたカバーを合わせます。耳のねじとワッシャーが、ケース側のマグネットに付いて固定されます。' },
   done: { label: '完成状態', refs: [], board: true, view: 'whole', final: true, note: 'GeaconEquinoxの完成状態です。' },
 };
 
@@ -190,8 +190,14 @@ function apply() {
     const ex = Object.entries(EXPLODE).find(([pre]) => ref.startsWith(pre));
     if (focus && c.move === 'explode' && ex) p.holder.position.set(...ex[1]).multiplyScalar(k);
     else if (focus && ['drop', 'rise'].includes(c.move)) p.holder.position.y = (c.move === 'rise' ? -22 : 26) * k;
-    else if (focus && c.move === 'hinge') {                  // swing about the hooked edge into place
-      const pv = new T.Vector3(...c.pivot), q = new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), T.MathUtils.degToRad(c.angle * k));
+    else if (focus && c.move === 'hinge') {                  // swing about the claw hooked on the top face
+      if (!p.hinge) {
+        const b = new T.Box3();
+        for (const m of p.meshes) { m.geometry.computeBoundingBox(); b.union(m.geometry.boundingBox); }
+        const front = (b.min.z + b.max.z) / 2 > 53.5;          // front edge of the case is +z in the viewer
+        p.hinge = { pivot: [(b.min.x + b.max.x) / 2, b.max.y - 1, front ? b.max.z - 2.9 : b.min.z + 2.9], angle: front ? -45 : 45 };
+      }
+      const pv = new T.Vector3(...p.hinge.pivot), q = new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), T.MathUtils.degToRad(p.hinge.angle * k));
       p.holder.quaternion.copy(q); p.holder.position.copy(pv).sub(pv.clone().applyQuaternion(q));
     }
     for (const m of p.meshes) {
