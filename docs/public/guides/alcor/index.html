@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alcor / 組み立てガイド（試作版）</title>
+<meta name="description" content="左右分割49キーのAlcorの組み立てガイド（試作版）。3Dモデルで部品の位置と組み立ての順番を確認しながら、部品の印刷、基板、ケースの組み立てを案内します。">
+<meta name="robots" content="noindex">
+<style>
+:root{--ink:#19364a;--line:#d9e2e7;--accent:#a95722}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f5;color:var(--ink);font:16px/1.8 system-ui,"Yu Gothic",sans-serif}
+a{color:#126a80;text-underline-offset:3px}
+button{font:inherit;cursor:pointer;background:#193b50;color:#fff;border:0;border-radius:7px;padding:8px 14px}
+button:disabled{opacity:.45;cursor:default}
+:is(button,a,input):focus-visible{outline:3px solid #c78536;outline-offset:3px}
+header{background:#142e40;color:#fff;padding:23px max(24px,4vw)}
+header h1{font-size:clamp(23px,3vw,36px);margin:0;letter-spacing:.04em}
+header p{margin:4px 0;color:#c3d5df;font-size:14px}
+header a{color:#9ed6df}
+.shell{max-width:1500px;margin:auto;padding:20px 24px}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:20px}
+nav a{background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 11px;text-decoration:none;font-size:14px}
+nav a[aria-current=step]{background:#193b50;color:#fff;border-color:#193b50}
+nav .group{width:100%;font-size:12px;color:#627885;margin:4px 0 -2px}
+.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(350px,1fr);gap:24px;align-items:start}
+.chapter{padding:28px;background:#fff;border:1px solid var(--line);border-radius:10px}
+[hidden]{display:none!important}
+h2{font-size:25px;line-height:1.5;margin:5px 0 20px}
+h3{font-size:19px;margin:26px 0 10px}
+.step{font-size:12px;color:var(--accent);font-weight:bold;letter-spacing:.05em}
+.chapter p{margin:14px 0}
+figure{margin:20px 0}
+figure img{max-width:100%;height:auto;display:block;max-height:460px;object-fit:contain;margin:auto;border-radius:6px;cursor:zoom-in}
+figcaption,.muted{font-size:13px;color:#627885}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair figure{margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#f0f4f5}
+td.num{text-align:right;white-space:nowrap}
+.note,.info{padding:14px 17px;border-left:3px solid #be8036;background:#fff7ea;margin:18px 0}
+.info{border-color:#438c98;background:#edf6f7}
+.note p,.info p{margin:6px 0}
+code{font-size:.9em;background:#eef3f5;border-radius:4px;padding:1px 5px}
+li{margin:8px 0}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.check input{width:18px;height:18px;margin-top:5px;flex:none}
+#check-progress{font-size:13px;color:var(--accent);font-weight:bold}
+.chapter-actions{display:flex;justify-content:space-between;align-items:center;margin:18px 0}
+.chapter-actions span{font-size:13px}
+.variant{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.variant span{font-size:13px;color:#627885}
+.variant button{background:#fff;color:var(--ink);border:1px solid var(--line);padding:6px 14px}
+.variant button[aria-pressed=true]{background:#a95722;border-color:#a95722;color:#fff}
+body[data-variant=tps] [data-only=mk],body[data-variant=mk] [data-only=tps]{display:none!important}
+tr.mine td{background:#fff7ea;font-weight:bold}
+.reading a{overflow-wrap:anywhere}
+footer{font-size:12px;color:#6a7c86;margin:25px 0}
+dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh}
+dialog img{max-width:96vw;max-height:90vh;display:block;border-radius:6px}
+dialog::backdrop{background:#000c}
+/* viewer */
+.viewer-panel{position:sticky;top:18px;background:#172c3d;color:#e6f0f5;border-radius:10px;overflow:hidden}
+.viewer-heading{padding:14px 20px;border-bottom:1px solid #385163}
+.viewer-heading h2{font-size:18px;margin:0}
+.viewer-heading p{font-size:13px;margin:0;color:#b5cedc}
+#viewport{height:min(58vh,520px);position:relative;background:radial-gradient(ellipse at center,#3a5163,#142839)}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.overlay{position:absolute;top:12px;left:15px;right:15px;pointer-events:none;z-index:1;text-shadow:0 1px 5px #102333}
+#badgeRef{font-weight:bold;font-size:17px}
+#modelType{font-size:11px;color:#b5cedc}
+#status{position:absolute;inset:auto 12px 12px;font-size:13px;padding:10px 12px;background:#203a50;border-radius:6px}
+#status:empty{display:none}
+.tools{display:flex;gap:5px;flex-wrap:wrap;padding:10px 15px}
+.tools button{font-size:12px;padding:5px 10px;background:#2e5066}
+.viewer-body{padding:4px 18px 16px}
+.viewer-body p{font-size:14px;margin:8px 0}
+.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.row button{font-size:13px;background:#2e5066}
+.row button.primary{background:#ad652e}
+input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
+#progress{font-size:12px;color:#edba7f;min-width:3em}
+.viewer-body label{font-size:13px}
+.viewer-panel details{font-size:12px;color:#aac2cf;margin-top:8px}
+.viewer-panel summary{cursor:pointer}
+.viewer-panel a{color:#b7e5eb}
+@media(max-width:850px){
+  .shell{padding:14px}.layout{grid-template-columns:1fr}
+  .viewer-panel{position:relative;top:auto;grid-row:1}
+  #viewport{height:34vh}.viewer-heading{display:none}.viewer-body p{font-size:13px;margin:4px 0}
+  .viewer-panel details{display:none}
+  .chapter{padding:20px}h2{font-size:22px}nav a{font-size:12px}header{padding:18px}
+  .pair{grid-template-columns:1fr}
+}
+@media print{
+  header{background:#fff;color:var(--ink)}.viewer-panel,nav,.chapter-actions,.variant{display:none!important}
+  .layout{display:block}.chapter,.chapter[hidden]{display:block!important;border:0;padding:15px 0}
+  body{background:#fff;font-size:11pt}figure,table{break-inside:avoid}
+}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-82D5WB33GW"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-82D5WB33GW");</script>
+</head>
+<body>
+<header>
+  <p><a href="../../">← ビルドガイド一覧へ</a></p>
+  <h1>ALCOR / 組み立てガイド（試作版）</h1>
+  <p>左右分割 49キー ｜ 17 mmピッチ ｜ Kailh Choc V2 ｜ 交換式モジュール（TPS43／MeKaBu） ｜ OLED ×2 ｜ XIAO nRF52840 Plus ×2 ｜ 単3形電池 ×2</p>
+  <p><a href="#firmware">ファームウェア</a> · <a href="#trouble">動かないとき</a></p>
+</header>
+<main class="shell">
+<div class="note"><p>⚠️ <strong>このガイドは試作段階の設計データから書いています。実物の印刷・組み立て・通電は、まだ確認していません。</strong>寸法や手順が実物と合わないところがありえます。「未確認」と書いた箇所は、特に試しながら進めてください。</p></div>
+<div class="variant" role="group" aria-label="モジュール"><span>載せるモジュール：</span><button type="button" data-v="tps">TPS43トラックパッド</button><button type="button" data-v="mk">MeKaBuモジュール</button></div>
+<nav aria-label="組み立て工程" id="steps-nav"></nav>
+<div class="layout">
+<div class="reading">
+
+<section class="chapter" id="overview" data-nav="概要" hidden>
+  <span class="step"></span>
+  <h2>Alcorとは</h2>
+  <p>Alcorは、キー間隔17 mm・49キーの左右分割キーボードです。左右それぞれに、上から差し替えられるモジュール（トラックパッドやダイヤル）とOLEDを備えます。電源は左右とも単3形電池1本で、底面のフタから交換します。左手（Central）がPCとつながり、右手（Peripheral）とはBLEで通信します。</p>
+  <p>このページでは、右の3Dモデルで工程ごとに取り付ける部品を強調しながら、部品の印刷、基板のはんだ付け、ケースの組み立てを説明します。ドラッグで回転、ホイールやピンチで拡大できます。</p>
+  <div class="info"><p><strong>上のボタンで、載せるモジュールを先に選んでください。</strong>TPS43とMeKaBuでは、キャリアー、ねじ、発注する基板の版が変わります。3Dモデルのモジュールも切り替わります。左右で別のモジュールを載せることもできます。</p></div>
+  <h3>このガイドで扱う構成</h3>
+  <table>
+    <tr><th>項目</th><th>内容</th></tr>
+    <tr><td>モジュール</td><td>Azoteq TPS43トラックパッド、またはMeKaBuモジュール（MeKaBu-PAT9125）</td></tr>
+    <tr><td>プレート</td><td>PETGの平板を3Dプリントし、治具で曲げて作るプレート（金属プレートを発注する場合は、曲げの工程を飛ばします）</td></tr>
+    <tr><td>ケース</td><td>R27（ボトムケースと電池フタ）</td></tr>
+    <tr><td>基板</td><td>主基板2枚と電池基板2枚（2026-11-30時点のデータ）</td></tr>
+  </table>
+  <h3>全体の流れ</h3>
+  <table>
+    <tr><th>区分</th><th>内容</th></tr>
+    <tr><td>準備</td><td>基板の発注、部品の印刷、PETGプレートの曲げ</td></tr>
+    <tr><td>基板編</td><td>実装済み部品の確認、ソケット、XIAOと電源スイッチ、昇圧基板、OLED、電池基板</td></tr>
+    <tr><td>仮通電テスト</td><td>ケースに入れる前に、ファームウェアを書き込んで動作を確認</td></tr>
+    <tr><td>ケース編</td><td>インサートとマグネット、モジュールの受け、基板、波形ノブ、窓、プレート、スイッチ、モジュール、キーキャップ、電池</td></tr>
+    <tr><td>仕上げ</td><td>最終確認、ファームウェア</td></tr>
+  </table>
+  <h3>先に知っておくこと</h3>
+  <ul>
+    <li><strong>配布中のファームウェア（p031-release）は、標準のトラックパッド（IQS9151）用です。</strong>TPS43用とMeKaBu用の設定は、まだありません。キーとOLEDの確認には使えますが、モジュールは動きません。</li>
+    <li data-only="tps"><strong>TPS43は、TPS43用に配線を変えた主基板（Alcor_Left_TPS43／Alcor_Right_TPS43）でだけ使えます。</strong>標準の主基板に挿すと、電源とGNDの位置が違うため壊れるおそれがあります。</li>
+    <li><strong>電池基板2枚は、板厚1.0 mmで発注します。</strong>設計データの設定は1.6 mmのままなので、発注フォームで1.0 mmを選びます。</li>
+  </ul>
+</section>
+
+<section class="chapter" id="kit" data-nav="用意するもの" hidden>
+  <span class="step"></span>
+  <h2>用意するもの</h2>
+  <p>Alcorはキットではなく、基板の発注、部品の印刷、部品の購入を自分で行います。数量は左右1台分です。</p>
+  <h3>基板（発注）</h3>
+  <table>
+    <tr><th>基板</th><th>数量</th><th>板厚</th><th>備考</th></tr>
+    <tr data-only="mk"><td>主基板（左／右）</td><td class="num">各1</td><td>1.6 mm</td><td>Alcor_Left_PCB／Alcor_Right_PCB</td></tr>
+    <tr data-only="tps"><td>主基板 TPS43版（左／右）</td><td class="num">各1</td><td>1.6 mm</td><td>Alcor_Left_TPS43_PCB／Alcor_Right_TPS43_PCB。製造データは <code>pcb/fabrication-tps43/</code></td></tr>
+    <tr><td>電池基板（左／右）</td><td class="num">各1</td><td><strong>1.0 mm</strong></td><td>1.6 mmで作ると、電池基板の上面が0.6 mm高くなります</td></tr>
+  </table>
+  <p class="muted">ダイオード（1N4148W）、FFCコネクター（FH12-6S-0.5SH）、リセットスイッチ（TS-1187A）には、部品表に実装サービス用の部品番号が入っています。実装を頼まない場合は、自分ではんだ付けします。</p>
+  <h3>電子部品</h3>
+  <table>
+    <tr><th>部品</th><th>数量</th><th>備考</th></tr>
+    <tr><td>Seeed Studio XIAO nRF52840 Plus</td><td class="num">2</td><td>左右各1</td></tr>
+    <tr><td>Choc V2用キースイッチソケット</td><td class="num">49</td><td>左25、右24</td></tr>
+    <tr><td>Kailh Choc V2 キースイッチ</td><td class="num">49</td><td></td></tr>
+    <tr><td>OLED 128×32（I2C、4ピン）</td><td class="num">2</td><td>左右各1</td></tr>
+    <tr><td>昇圧基板</td><td class="num">2</td><td>左右各1。5つの端子で主基板の裏面に付けます</td></tr>
+    <tr><td>スライドスイッチ（電源）</td><td class="num">2</td><td>左右各1</td></tr>
+    <tr><td>電池の金具（MYAA07、下向き）</td><td class="num">4</td><td>電池基板1枚に2個</td></tr>
+    <tr><td>ピンヘッダー 1×4</td><td class="num">4</td><td>主基板と電池基板をつなぎます。片側2本</td></tr>
+    <tr><td>単3形電池</td><td class="num">2</td><td>ファームウェアの残量表示はNi-MH充電池用です</td></tr>
+    <tr data-only="tps"><td>Azoteq TPS43-201A-S</td><td class="num">1〜2</td><td>載せる側の数。表面が黒マイラーのB品（厚さ2.23 mm）は対象外です</td></tr>
+    <tr data-only="tps"><td>FFCケーブル（0.5 mmピッチ、6ピン、Aタイプ）</td><td class="num">1〜2</td><td>両端とも同じ面に接点があるタイプ。長さは未確認です</td></tr>
+    <tr data-only="mk"><td>MeKaBuモジュール（MeKaBu-PAT9125）</td><td class="num">1〜2</td><td>載せる側の数</td></tr>
+    <tr data-only="mk"><td>FFCケーブル（0.5 mmピッチ、6ピン）</td><td class="num">1〜2</td><td>長さと接点の向きは未確認です</td></tr>
+  </table>
+  <h3>ねじ・金具など</h3>
+  <table>
+    <tr><th>部品</th><th>数量</th><th>使う場所</th></tr>
+    <tr><td>M3インサート（外径4.2 mm、長さ4 mm）</td><td class="num">8</td><td>ケースの耳。片側4個</td></tr>
+    <tr><td>M3×6 ボタンボルト</td><td class="num">8</td><td>プレートの固定。片側4本</td></tr>
+    <tr><td>M3×8 低頭ボルト、M3ナット</td><td class="num">各8</td><td>モジュールの受け。片側4組。頭は直径6 mm以下、高さ2 mm以下</td></tr>
+    <tr><td>M3×8 ねじ、ワッシャー、M3ナット</td><td class="num">各4</td><td>アクリル窓。片側2組</td></tr>
+    <tr><td>M2×8 ねじ</td><td class="num">2</td><td>波形ノブ。片側1本。頭は直径3.8 mm、高さ1.6 mmを想定</td></tr>
+    <tr data-only="tps"><td>M2 皿小ねじ（プラスチック用タッピング）長さ5 mm</td><td class="num">4〜8</td><td>TPS43のカバー。1個につき4本</td></tr>
+    <tr data-only="mk"><td>M2 ねじ</td><td class="num">4〜8</td><td>MeKaBuをキャリアーに固定。1個につき4本。長さは底板の厚さ1.9 mmを考えて選びます</td></tr>
+    <tr><td>マグネット φ6×3 mm</td><td class="num">8</td><td>底面の収納用。片側4個</td></tr>
+    <tr><td>アクリル板（厚さ1.5 mm）</td><td class="num">2</td><td>マイコンの窓。形は <code>*_RF_window_acrylic.step</code></td></tr>
+  </table>
+  <h3>工具</h3>
+  <ul>
+    <li>はんだごて、はんだ、ピンセット、テスター</li>
+    <li>3Dプリンター（確認条件は0.4 mmノズル、PETG、積層0.20 mm）</li>
+    <li>ヒートガン、耐熱手袋（PETGプレートの曲げ）</li>
+    <li>M2のタップ（波形ノブのねじ穴）</li>
+    <li>ドライバー、六角レンチ、接着剤（マグネット用）</li>
+    <li>データ通信に対応したUSBケーブル</li>
+  </ul>
+</section>
+
+<section class="chapter" id="print" data-nav="部品を印刷する" data-num data-group="準備" hidden>
+  <span class="step"></span>
+  <h2>部品を印刷する</h2>
+  <p>印刷セット（<code>dist/print-sets/Alcor/</code>）の3MFを印刷します。単位はmm、倍率は100%です。目安は、OrcaSlicer、Bambu Lab A1、0.4 mmノズル、Generic PETG、積層0.20 mmでスライスした値です。</p>
+  <div class="note"><p>⚠️ <strong>先に <code>fit_samples.3mf</code> を印刷します。</strong>インサートの穴、マグネットのはまりを試験片で確かめてから、本体を印刷します。</p></div>
+  <table>
+    <tr><th>ファイル</th><th>中身</th><th>サポート</th><th>目安</th></tr>
+    <tr><td>01_left_bottom.3mf</td><td>左ボトム（R27）</td><td>なし</td><td>2時間24分・61 g</td></tr>
+    <tr><td>02_right_bottom.3mf</td><td>右ボトム（R27）</td><td>なし</td><td>2時間26分・62 g</td></tr>
+    <tr><td>battery_lids.3mf</td><td>電池フタ（左右各1）</td><td>なし</td><td>24分・7 g</td></tr>
+    <tr><td>03_small_parts.3mf</td><td>波形ノブ、ノブ用スペーサー、窓枠、trackpad_stop（左右各1）</td><td>自動（ベッドからのみ）</td><td>16分・2 g</td></tr>
+    <tr><td>Alcor_header_spacers.3mf</td><td>ピンヘッダー用の下駄6個（電池基板用4、OLED用2）</td><td>なし</td><td>14分・1 g</td></tr>
+    <tr><td>optional/PETG_left_flat_plate.3mf、PETG_right_flat_plate.3mf</td><td>PETGプレートの平板</td><td>なし</td><td>未確認</td></tr>
+    <tr><td>optional/jig_lower_common.3mf、jig_upper_guided.3mf、left_locating_block.3mf、right_locating_block.3mf</td><td>プレートを曲げる治具</td><td>なし</td><td>未確認</td></tr>
+    <tr data-only="tps"><td>left_trackpad_carrier_set.3mf、right_trackpad_carrier_set.3mf</td><td>モジュールの受け（キャリアーは使いません）</td><td>なし</td><td>24分・4 g</td></tr>
+    <tr data-only="tps"><td>tps43-trackpad/print/*_tps43_cover.stl、*_tps43_base.stl</td><td>TPS43のカバーとベース</td><td>なし</td><td>カバー約30分、ベース約38分</td></tr>
+    <tr data-only="mk"><td>left_trackpad_carrier_set.3mf、right_trackpad_carrier_set.3mf</td><td>モジュールの受け（キャリアーは使いません）</td><td>なし</td><td>24分・4 g</td></tr>
+    <tr data-only="mk"><td>optional/mekabu_carrier.3mf</td><td>MeKaBu用のキャリアー（左右）</td><td>なし</td><td>37分・11 g</td></tr>
+  </table>
+  <h3>印刷するときの注意</h3>
+  <ul>
+    <li><strong>ボトムは底面をベッドに付け、サポートを無効にします。</strong>マグネットの穴の天井は2段のブリッジなので、初層・通常層とも0.20 mmにします。</li>
+    <li><strong>電池フタは外側の面をベッドに付け、サポートを無効にします。</strong>窓枠の下にサポートが入ると、ケースの歯が入らなくなります。</li>
+    <li><strong>下駄は高さが寸法そのものです。</strong>電池用1.84 mm、OLED用3.35 mmを、0.2 mm刻みに丸めない積層にします。充填は100%です。例：電池用は初層0.24 mm・以降0.08 mm、OLED用は初層0.15 mm・以降0.10 mm。</li>
+    <li><strong>PETGの平板は、0.2 mm×6層（厚さ1.2 mm）の密実な断面</strong>で印刷します。</li>
+    <li data-only="tps"><strong>TPS43のカバーは充填100%</strong>にします。20%だと、触る面（厚さ0.8 mm）の中が中空になります。触る面をベッドに置いた向きで印刷します。</li>
+    <li>キャリアーと受けは、脚を下にした向きのまま、サポートなしで印刷します。</li>
+  </ul>
+  <p class="muted">キーキャップ（K04、5サイズ）は <code>dist/Alcor/keycaps/</code> にあります。必要数は1u 34個、1.25u 6個、1.5u 4個、1.75u 4個、2u 1個です。まず1uを1個印刷して、スイッチへのはまりを確かめます。</p>
+</section>
+
+<section class="chapter" id="bend" data-nav="プレートを曲げる" data-num hidden>
+  <span class="step"></span>
+  <h2>PETGプレートを曲げる</h2>
+  <p>印刷した平板（厚さ1.2 mm）をヒートガンで温め、治具で60°の曲げを2か所入れます。曲げた後は、奥側が手前より6 mm高くなります。金属プレートを使う場合は、この工程を飛ばします。</p>
+  <div class="note"><p>⚠️ <strong>熱い材料は手袋と工具で扱い、換気します。</strong>加熱条件は材料とプリンターで変わります。必ず小さい試験片で、軟化・層のはがれ・反りを先に確かめてください。この工程は実物では未確認です。</p></div>
+  <ol>
+    <li>治具の下型に、LまたはRの位置決めブロックを差し込みます。ブロックの右奥の切り欠きを下型の段差に合わせ、底まで入れます。浮いたまま使いません。</li>
+    <li>平板の曲げる帯（幅約9 mm）だけを、治具から離れた場所でヒートガンで温めます。ヒートガンは動かしながら当て、キーの穴とねじ穴は温めすぎないようにします。熱風を治具に直接当てません。</li>
+    <li>柔らかくなったら下型へ移し、平板の2つの穴をピンに入れ、両端をガイドに入れます。ピンに入れる穴は、左は最上段の2番目と6番目、右は2番目と5番目です。</li>
+    <li>上型の「FRONT」を手前に向け、奥側が滑って動ける状態で上型を下ろします。</li>
+    <li>M3ボルト4本で上下の型を軽く留め、閉じたまま冷まします。固い板をねじの力で無理に曲げません。</li>
+    <li>十分に冷めてから外します。前後の面が平行で、段差が6 mm、2つの曲げがそれぞれ60°になっていることを確かめます。割れ、白化、層のはがれも見ます。</li>
+  </ol>
+  <p class="muted">温度の参考：PETGのシートを線で曲げるときの材料温度は100〜120°Cという資料があります。ただし3Dプリントした板の条件ではなく、ヒートガンの設定温度とも別の値です。</p>
+</section>
+
+<section class="chapter" id="smd" data-nav="実装済み部品" data-num data-group="基板編" hidden>
+  <span class="step"></span>
+  <h2>実装済みの部品を確認する</h2>
+  <p>主基板の裏面には、ダイオード（左25個、右24個）とFFCコネクター（J_L1／J_R1）、上面にはリセットスイッチが付きます。実装サービスで付けた場合は、欠けや傾きがないかを見ます。自分で付ける場合は、ここではんだ付けします。</p>
+  <div class="note"><p><strong>はんだ付けやケーブルの抜き差しは、USBと電池の両方を外して行います。</strong></p></div>
+  <div data-only="tps">
+  <h3>TPS43版：はんだジャンパー</h3>
+  <p>TPS43版の主基板は、FFCコネクターの手前の裏面に、5個のパッドが一列に並んでいます。出荷時はどこもつながっていません。TPS43のピン配置の版に合わせて、2か所をはんだでつなぎます。</p>
+  <table>
+    <tr><th>TPS43のピン配置</th><th>つなぐ2か所</th></tr>
+    <tr><td>データシート v1.06（2025年8月）</td><td>「1–SD」と「5–RS」</td></tr>
+    <tr><td>データシート v1.02（2016年9月）</td><td>「1–RS」と「5–SD」</td></tr>
+  </table>
+  <p>パッドの並びは、左が「RS・1・SD・5・RS」、右が「RS・5・SD・1・RS」です（裏面のシルクに印があります）。</p>
+  <div class="note"><p>⚠️ <strong>つなぐのは、どちらか一方の2か所だけです。</strong>隣どうしの3か所以上がつながると、SDAとRESETが短絡します。どちらの版かは、手元のTPS43をテスターで調べて決めます（「モジュール」の工程を参照）。ジャンパーは、そこで調べてからつなぎます。</p></div>
+  </div>
+</section>
+
+<section class="chapter" id="sockets" data-nav="ソケット" data-num hidden>
+  <span class="step"></span>
+  <h2>キースイッチソケットを取り付ける</h2>
+  <p>Choc V2用のソケットを、主基板の裏面に取り付けます。左は25個、右は24個です。</p>
+  <ol>
+    <li>ソケットを裏面のパッドに置き、スイッチのピンが通る穴とソケットの差し込み口を合わせます。</li>
+    <li>一方の端子を仮止めします。</li>
+    <li>ソケットを基板に密着させ、もう一方をはんだ付けします。</li>
+    <li>仮止めした側も確認し、浮きやはんだ不足があれば直します。</li>
+  </ol>
+</section>
+
+<section class="chapter" id="xiao" data-nav="XIAO・電源スイッチ" data-num hidden>
+  <span class="step"></span>
+  <h2>XIAOと電源スイッチを取り付ける</h2>
+  <p>左右それぞれに<strong>Seeed Studio XIAO nRF52840 Plus</strong>を取り付けます。XIAOは基板の<strong>上面</strong>、奥の角に載せます。<strong>USB端子は奥（外側）を向きます。</strong></p>
+  <ol>
+    <li>XIAOの輪郭とUSB端子の位置を基板に合わせ、各端子がパッドに重なるように置きます。</li>
+    <li>端の端子を1か所仮止めし、位置ずれや傾きがないか確認します。</li>
+    <li>両側の端子の列と、BATのパッドを順にはんだ付けします。</li>
+    <li>電源のスライドスイッチ（SW_LP／SW_RP）を、基板の奥の縁に付けます。レバーは上を向きます。浮きがない状態で仮止めしてから、残りの端子をはんだ付けします。</li>
+  </ol>
+  <div class="info"><p>この基板は、ROW3をXIAOの19番パッド（P0.10）につないでいます。ファームウェアは p031-release 以降を使います。それより前のファームウェア（P0.31を使う版）は合いません。</p></div>
+</section>
+
+<section class="chapter" id="boost" data-nav="昇圧基板" data-num hidden>
+  <span class="step"></span>
+  <h2>昇圧基板を取り付ける</h2>
+  <div class="info"><p>昇圧基板は<strong>ピンヘッダーを使わず</strong>、主基板の裏面に重ねて直接はんだ付けします。ケースは、直接はんだ付けした高さで設計しています。</p></div>
+  <ol>
+    <li>昇圧基板の5つの端子を、主基板の裏面の5つのパッド（J_L2／J_R2）に重ねます。</li>
+    <li>端子1か所を仮止めし、位置を調整します。</li>
+    <li>残りの端子をはんだ付けします。はんだで大きく浮かせないようにします。</li>
+  </ol>
+</section>
+
+<section class="chapter" id="oled" data-nav="OLED" data-num hidden>
+  <span class="step"></span>
+  <h2>OLEDを取り付ける</h2>
+  <p>OLED（128×32）は、ピンヘッダーに<strong>高さ3.35 mmの下駄</strong>を通して、主基板の上面に取り付けます。下駄で高さを決めるので、表示面がプレートの窓に合います。</p>
+  <ol>
+    <li>OLEDのピンヘッダーの長いピン側から、OLED用の下駄を通します。</li>
+    <li>ピンを主基板の穴に通し、ヘッダーの樹脂と下駄を基板に着座させます。<strong>表示面を押し込んで位置を決めません。</strong></li>
+    <li>OLEDが水平になっていることを確かめ、1ピンを仮止めします。</li>
+    <li>残りのピンをはんだ付けします。下駄は付けたまま残します。</li>
+  </ol>
+  <div class="note"><p>下駄は樹脂です。はんだごてを直接当てず、はんだ付けの後に変形していないことを確かめます。3Dモデルには、OLED用の下駄を表示していません。</p></div>
+</section>
+
+<section class="chapter" id="batt" data-nav="電池基板" data-num hidden>
+  <span class="step"></span>
+  <h2>電池基板を取り付ける</h2>
+  <p>電池の金具は、主基板ではなく電池基板（板厚1.0 mm）に付けます。電池基板は、4ピンのヘッダー2本と<strong>高さ1.84 mmの下駄</strong>で、主基板の上に浮かせて取り付けます。金具は下を向き、主基板の切り欠きを通って、ケース底面の電池フタの位置に出ます。</p>
+  <ol>
+    <li>電池基板に、電池の金具2個をはんだ付けします。金具は下向きです。</li>
+    <li>主基板の上面の2か所（J_LBP・J_LBN／J_RBP・J_RBN）に、4ピンのヘッダーを立ててはんだ付けします。</li>
+    <li>それぞれのヘッダーの樹脂の上に、電池用の下駄を通します。</li>
+    <li>下駄の上に電池基板を載せます。2か所の下駄を同時に着座させ、基板を平行に保ちます。</li>
+    <li>1ピンを仮止めして高さと平行を確かめ、残りをはんだ付けします。下駄は付けたまま残します。</li>
+  </ol>
+  <div class="info"><p>主基板の上面から電池基板の下面までは、4.38 mmになります（ヘッダーの樹脂2.54 mm＋下駄1.84 mm）。ヘッダーの樹脂の高さは製品で違うことがあるので、手元の部品を測ってください。</p></div>
+</section>
+
+<section class="chapter" id="pretest" data-nav="仮通電テスト" data-num hidden>
+  <span class="step"></span>
+  <h2>仮通電テスト</h2>
+  <p>ケースに入れる前に、基板の状態で一度通電して確認します。</p>
+  <ol>
+    <li>はんだのブリッジや金属くずがないか、もう一度確認します。3V3とGNDの間が短絡していないことを、テスターで確かめます。</li>
+    <li>「ファームウェア」の章を参照して、左右それぞれにファームウェアを書き込みます。<strong>USBで書き込むときは、電池を外します。</strong></li>
+    <li>左右に電池を入れて電源を入れます。OLEDが表示されることを確認します。</li>
+    <li>ソケットの2つの端子をピンセットで短絡して、左右すべてのキーが反応するか確認します。</li>
+  </ol>
+  <div class="note"><p>配布中のファームウェアは標準のトラックパッド用なので、TPS43とMeKaBuはこのテストでは動きません。ファームウェアの実機での書き込みと動作は未確認です。</p></div>
+</section>
+
+<section class="chapter" id="c-insert" data-nav="インサート・マグネット" data-num data-group="ケース編" hidden>
+  <span class="step"></span>
+  <h2>M3インサートとマグネットを取り付ける</h2>
+  <ol>
+    <li>ボトムケースの左右の耳、4か所の穴に、はんだごてでM3インサート（外径4.2 mm、長さ4 mm）を熱圧入します。インサートの上端を、受け面と面一にします。</li>
+    <li>底面の4か所の穴に、φ6×3 mmのマグネットを入れます。穴の奥の段に当てて深さを決め、側面を接着します。マグネットの外面は、ケースの接地面と面一になります。</li>
+    <li>反対側のケースも同様に取り付けます。</li>
+  </ol>
+  <div class="note"><p>⚠️ <strong>底面のマグネットは、左右のケースを重ねて収納するときに引き合うためのものです。</strong>接着する前に、左右を重ねて引き合う向きを確かめてください。</p></div>
+  <p class="muted">インサートの下穴はφ3.9 mm・深さ5.2 mmの試作値です。外径4.6 mmや5.0 mmの製品はそのままでは使えません。先に試験片（M3_insert_fit_coupon）で、入れやすさと引き抜きの強さを確かめます。</p>
+</section>
+
+<section class="chapter" id="c-recv" data-nav="モジュールの受け" data-num hidden>
+  <span class="step"></span>
+  <h2>モジュールの受けを取り付ける</h2>
+  <p>受け（module_receiver）は、モジュールのキャリアーを上から差し込むための枠です。TPS43でもMeKaBuでも、同じ受けを使います。</p>
+  <ol>
+    <li>ケースの4本の支柱に、上からM3ナットを入れます。</li>
+    <li>受けを支柱に載せます。</li>
+    <li>M3×8の低頭ボルト4本で留めます。ねじの頭は、受けのボスの上面に座ります。</li>
+  </ol>
+  <div class="info"><p>受けは、斜面の付いた現行の版（正立一体版、2026-11-27）を使います。古い受け（R17）には、現行のキャリアーが入りません。</p></div>
+</section>
+
+<section class="chapter" id="c-board" data-nav="基板をケースへ" data-num hidden>
+  <span class="step"></span>
+  <h2>基板をケースに収める</h2>
+  <ol>
+    <li>モジュールのFFCケーブルを、主基板の裏面のFFCコネクター（J_L1／J_R1）に先に差します。コネクターは裏面にあるので、基板をケースに入れた後では差せません。</li>
+    <li>主基板を、電池の金具が底の開口に入るように、ケースに収めます。USB端子とスライドスイッチは奥側です。</li>
+    <li>FFCケーブルのもう一方の端を、受けの中から上へ出しておきます。</li>
+  </ol>
+  <div class="note" data-only="tps"><p>⚠️ <strong>TPS43版は、基板をケースに入れる前に、TPS43をFFCケーブルでつないで導通を調べ、はんだジャンパーをつなぎます。</strong>ジャンパーは主基板の裏面にあるので、ケースに入れた後ではつなげません。手順は「モジュール」の工程の「通電の前に必ず確かめること」にあります。</p></div>
+  <div class="note"><p>設計資料には、主基板をケースに固定する方法と、FFCケーブルを差す順番の記載がありません。上の手順は、部品の位置から考えた推定です。主基板は、ケースとプレートの間に挟まれて保持されます。</p></div>
+</section>
+
+<section class="chapter" id="c-knob" data-nav="波形ノブ" data-num hidden>
+  <span class="step"></span>
+  <h2>波形ノブを取り付ける</h2>
+  <p>波形ノブは、電源のスライドスイッチを外から動かすための部品です。中心のM2×8ねじ1本で留めます。</p>
+  <ol>
+    <li>ケースのφ1.6 mmの穴に、M2のタップでねじを立てます。有効なねじの長さが3.5 mmあることを確かめます。</li>
+    <li>ノブを、スライドスイッチのレバーに合わせて置きます。</li>
+    <li>ツバ付きスペーサーを上から通し、中心のM2×8ねじを軽く締めます。</li>
+    <li>ノブを動かして、両端でスイッチが切り替わることを確かめます。プレートを付ける前に確認します。</li>
+  </ol>
+  <div class="note"><p>⚠️ <strong>ねじは軽く締めます。</strong>スペーサーがねじの力を受け、ノブはその外周で動きます。ねじ穴はPETGに直接切るので、締めすぎると山がつぶれます。保持力と耐久は未確認です。</p></div>
+</section>
+
+<section class="chapter" id="c-window" data-nav="アクリル窓" data-num hidden>
+  <span class="step"></span>
+  <h2>アクリル窓をプレートに取り付ける</h2>
+  <p>マイコンの上の窓は、厚さ1.5 mmのアクリル板と、印刷した窓枠でできています。プレートをケースに付ける前に、プレートに留めておきます。</p>
+  <ol>
+    <li>プレートの奥の角の開口に、上からアクリル板と窓枠を重ねます。窓枠の0.5 mmのフランジが、プレートの上に載ります。</li>
+    <li>M3×8のねじ2本を、ワッシャーと一緒に上から通します。</li>
+    <li>プレートの裏面でナットを保持し、締めます。アクリルが割れないよう、締めすぎません。</li>
+  </ol>
+  <p class="muted">プレートをケースに付ける前に窓を留める、という順番は推定です。ナットがプレートの裏面に当たるので、先に留めるほうが作業しやすいと考えています。</p>
+</section>
+
+<section class="chapter" id="c-plate" data-nav="プレート" data-num hidden>
+  <span class="step"></span>
+  <h2>プレートを取り付ける</h2>
+  <ol>
+    <li>窓を付けたプレートを、ケースのボスに載せます。プレートの4か所の耳を、ケースの耳に合わせます。</li>
+    <li>OLED、リセットスイッチ、モジュールの受けが、プレートの開口に収まっていることを確かめます。</li>
+    <li>M3×6のボタンボルト4本を、耳のインサートに留めます。4本を仮止めしてから、少しずつ締めます。</li>
+  </ol>
+  <div class="note"><p>M3×6は、インサートの長さ4 mmを使い切る長さです。ねじやワッシャーを変えるときは、ねじ先が下穴の底に当たらないか確かめます。PETGのプレートは、長く使うとゆるむことがあります。</p></div>
+</section>
+
+<section class="chapter" id="c-switch" data-nav="キースイッチ" data-num hidden>
+  <span class="step"></span>
+  <h2>キースイッチを取り付ける</h2>
+  <ol>
+    <li>スイッチのピンが曲がっていないことを確かめます。</li>
+    <li>プレートの穴から、スイッチを1個ずつまっすぐ差し込み、裏のソケットにはめます。</li>
+    <li>49個すべてが奥まで入り、プレートに掛かっていることを確認します。</li>
+  </ol>
+  <div class="note"><p>PETGのプレートがChoc V2のスイッチをどのくらい保持できるかは、実物では未確認です。スイッチを差すときは、基板が下へ逃げないよう、ケースを平らな台に置きます。</p></div>
+</section>
+
+<section class="chapter" id="c-module" data-nav="モジュール" data-num hidden>
+  <span class="step"></span>
+  <h2>モジュールを取り付ける</h2>
+  <div data-only="tps">
+  <p>TPS43は、カバーとベースの2つの部品ではさみ、今のキャリアーと同じように受けに差し込みます。カバーの上面（厚さ0.8 mm）が、指で触る面になります。</p>
+  <ol>
+    <li>カバーを裏返します。TPS43の粘着テープの剥離紙をはがし、くぼみに合わせて、触る面の裏に貼ります。ZIFコネクターの向きは、ケーブルが前側（切り欠きのある側）へ出るようにします。</li>
+    <li>FFCケーブルをTPS43のコネクターに差し、ベースの中を通して、前の切り欠きから出します。</li>
+    <li>カバーをベースに載せ、M2の皿ねじ4本を上から締めます。</li>
+    <li>組んだキャリアーを、上から受けに差し込みます。</li>
+  </ol>
+  <h3>通電の前に必ず確かめること</h3>
+  <div class="note"><p>⚠️ <strong>TPS43のコネクターの型番と接点の向きは、公開されていません。</strong>基板は「TPS43側も下接点で、Aタイプのケーブルでつなぐ」という仮定で作っています。仮定が外れていると、電源とGNDが別のピンに当たります。<strong>電池を入れる前に、テスターで次を確かめてください。</strong></p></div>
+  <p>TPS43の裏には、端に SDA・SCL・3V3・GND・RST・RDY の試験用パッドが並んでいます。</p>
+  <ol>
+    <li>TPS43の「3V3」パッドと、基板の3V3（XIAOの3V3ピン）が導通する。</li>
+    <li>TPS43の「GND」パッドと、基板のGNDが導通する。</li>
+    <li>3V3とGNDの間が短絡していない。</li>
+    <li>TPS43の「SDA」パッドが、コネクターの何番から出ているかを調べる。基板の1番なら v1.06、基板の5番なら v1.02 の配置。</li>
+    <li>4の結果に合わせて、はんだジャンパーを2か所つなぐ（「実装済み部品」の工程の表）。</li>
+    <li>つないだあと、「SDA」パッドがXIAOのSDAと、「RST」パッドが基板のRESETの線と導通し、SDAとRESETの間が短絡していないことを確かめる。</li>
+  </ol>
+  <p class="muted">ジャンパーは主基板の裏面にあります。基板をケースに入れる前に、この確認とジャンパーのはんだ付けを済ませてください。組み上がりの上面の高さは5.0 mmで、標準のキャリアーの縁より0.8 mm高くなります。0.8 mmの樹脂越しの感度、FFCケーブルの長さと通り道は未確認です。</p>
+  </div>
+  <div data-only="mk">
+  <p>MeKaBuモジュール（MeKaBu-PAT9125）は、専用のキャリアーに固定してから、キャリアーごと受けに差し込みます。</p>
+  <ol>
+    <li>MeKaBuを、キャリアーの4か所のM2穴にねじで固定します。ねじの長さは、キャリアーの底板の厚さ1.9 mmを考えて選び、中の部品に突き当たらないことを確かめます。</li>
+    <li>FFCケーブルをMeKaBuのコネクターに差します。</li>
+    <li>キャリアーを上から受けに差し込みます。キャリアーの斜面が、受けの斜面に当たって座ります。</li>
+  </ol>
+  <p class="muted">FFCケーブルの長さ、接点の向き、通り道は未確認です。</p>
+  </div>
+  <div class="info"><p>モジュールは摩擦だけで保持します。外すときは、キャリアーの縁を持って真上に引き、FFCケーブルに余裕があることを確かめます。ノブやセンサーの面を引っ張らないでください。ゆるい・きついときは、キャリアーを印刷し直して調整します。</p></div>
+</section>
+
+<section class="chapter" id="c-keycap" data-nav="キーキャップ" data-num hidden>
+  <span class="step"></span>
+  <h2>キーキャップを取り付ける</h2>
+  <p>キーキャップ（K04）を、すべてのスイッチにはめます。キーキャップの手前の向きを、全部のキーでそろえます。刻印はありません。</p>
+  <p class="muted">幅の広いキーも中央の1軸だけで支えます。端を押したときの安定は、実物で確かめてください。</p>
+</section>
+
+<section class="chapter" id="c-battery" data-nav="電池" data-num hidden>
+  <span class="step"></span>
+  <h2>電池を入れる</h2>
+  <p>電池は、ケースの底面のフタから入れます。左右に単3形電池を1本ずつ使います。</p>
+  <h3>フタの開け方</h3>
+  <ol>
+    <li>ケース底面の斜めのくぼみに、爪を入れます。</li>
+    <li>フタの梁を、電池側へ約1.6 mm押します。</li>
+    <li>そのままツメ側を持ち上げ、差し込み側を斜めに抜きます。</li>
+  </ol>
+  <h3>電池を入れて閉める</h3>
+  <ol>
+    <li>下向きの金具に、極性を基板の表示に合わせて、単3形電池を入れます。</li>
+    <li>フタの差し込み側のくさびを、斜めに入れます。</li>
+    <li>ツメ側を押し込みます。梁の窓枠が、ケースの歯に掛かります。</li>
+  </ol>
+  <p class="muted">R27の電池フタは、R27のボトムと組で使います。保持力と開け閉めのしやすさは、実物では未確認です。</p>
+</section>
+
+<section class="chapter" id="check" data-nav="最終確認" data-num data-group="仕上げ" hidden>
+  <span class="step"></span>
+  <h2>最終確認</h2>
+  <p id="check-progress"></p>
+  <div id="checks">
+    <label class="check"><input type="checkbox">電池基板を板厚1.0 mmで作り、下駄（電池用1.84 mm、OLED用3.35 mm）を入れた</label>
+    <label class="check"><input type="checkbox">3V3とGNDの間が短絡していない</label>
+    <label class="check" data-only="tps"><input type="checkbox">TPS43の3V3・GNDが基板と合っていることを、テスターで確かめた</label>
+    <label class="check" data-only="tps"><input type="checkbox">はんだジャンパーを、どちらか一方の2か所だけつないだ</label>
+    <label class="check"><input type="checkbox">波形ノブで、電源が両端で切り替わる</label>
+    <label class="check"><input type="checkbox">プレートのM3ボルト4本と、窓のねじ2本が締まっている</label>
+    <label class="check"><input type="checkbox">49個のスイッチが奥まで入っている</label>
+    <label class="check"><input type="checkbox">モジュールが受けに座り、FFCケーブルが挟まれていない</label>
+    <label class="check"><input type="checkbox">単3形電池を左右各1本ずつ入れ、極性が基板の表示どおり</label>
+    <label class="check"><input type="checkbox">電池フタが閉まり、引いても外れない</label>
+  </div>
+</section>
+
+<section class="chapter" id="firmware" data-nav="ファームウェア" hidden>
+  <span class="step"></span>
+  <h2>ファームウェア</h2>
+  <p>ファームウェアは <code>dist/Alcor/firmware/p031-release/</code> にあります。</p>
+  <table>
+    <tr><th>ファイル</th><th>書き込む先</th></tr>
+    <tr><td>alcor_left.uf2</td><td>左手（Central。PCとつながる側）</td></tr>
+    <tr><td>alcor_right.uf2</td><td>右手（Peripheral）</td></tr>
+    <tr><td>alcor_settings_reset.uf2</td><td>古いペアリング情報を消すときだけ使います</td></tr>
+  </table>
+  <ol>
+    <li><strong>電池を外します。</strong>USBで書き込むときは、電池をつながない状態にします。</li>
+    <li>XIAOをUSBケーブルでPCにつなぎます。</li>
+    <li>リセットスイッチをすばやく2回押します。XIAOがUSBドライブとして見えます。</li>
+    <li>左手には alcor_left.uf2、右手には alcor_right.uf2 をコピーします。</li>
+  </ol>
+  <div class="note"><p>⚠️ <strong>この版は、標準のトラックパッド（IQS9151）用です。</strong>TPS43（IQS572）用とMeKaBu用の設定は、まだ作っていません。ROW3をP0.10につないだ基板専用で、NFCは使えません。実機での書き込みと動作は未確認です。</p></div>
+</section>
+
+<section class="chapter" id="trouble" data-nav="困ったとき" hidden>
+  <span class="step"></span>
+  <h2>動かないときの確認</h2>
+  <table>
+    <tr><th>症状</th><th>確認すること</th></tr>
+    <tr><td>電源が入らない</td><td>電池の向き、電池の金具と電池基板のはんだ付け、ヘッダーのはんだ付け、昇圧基板のはんだ付けを確認。波形ノブがスイッチのレバーを動かしているかも見ます</td></tr>
+    <tr><td>キーが反応しない</td><td>電源を外し、スイッチのピン曲がり、ソケットの浮き、ダイオードの向きを確認</td></tr>
+    <tr><td>1段分のキーが全部反応しない</td><td>XIAOのはんだ付けを確認。ROW3はXIAOの19番パッド（P0.10）です。古いファームウェアを書いていないかも確認</td></tr>
+    <tr><td>OLEDが表示されない</td><td>OLEDのピンのはんだ付けと、ピンの並び（VCC・GND・SCL・SDA）が基板と合っているかを確認</td></tr>
+    <tr><td>モジュールが反応しない</td><td>配布中のファームウェアは、TPS43とMeKaBuに対応していません。FFCケーブルの差し込みも確認</td></tr>
+    <tr><td>右手だけ反応しない</td><td>右手の電源が入っているかを確認。PCと接続するのは左手（Central）です</td></tr>
+    <tr><td>電池フタが外れる</td><td>R27のボトムとR27のフタの組になっているかを確認</td></tr>
+  </table>
+</section>
+
+<div class="chapter-actions"><button id="previous">← 前の工程</button><span id="chapter-count"></span><button id="next">次の工程 →</button></div>
+</div>
+
+<aside class="viewer-panel" aria-label="3Dモデル">
+  <div class="viewer-heading"><h2 id="viewer-title">この工程の立体図</h2><p>ドラッグで回転、ホイール・ピンチで拡大。</p></div>
+  <div id="viewport"><div class="overlay"><div id="badgeRef">Alcor</div><div id="modelType"></div></div><div id="status" role="status">3Dモデルを読み込んでいます…</div></div>
+  <div class="tools"><button id="focus">この工程</button><button id="whole">全体</button><button id="top">上から</button><button id="bottom">下から</button></div>
+  <div class="viewer-body">
+    <div class="row"><button class="primary" id="play">再生</button><button id="restart">最初から</button><input id="timeline" type="range" min="0" max="1000" value="1000" aria-label="工程の進み具合"><span id="progress"></span></div>
+    <p id="detail"></p>
+    <label><input type="checkbox" id="dim" checked> ほかの部品を薄く表示</label>
+    <details><summary>表示とモデルについて</summary><p>ケース、プレート、基板、XIAO、OLED、ソケット、電池の金具、モジュールのキャリアーは、Alcorの設計データ（R27、2026-11-28時点のプレビュー用モデル）を軽量化したものです。ダイオード、FFCコネクター、リセットスイッチ、昇圧基板は箱で示しています。キースイッチはKailh Choc V2のモデルを、キーキャップの位置に置いたものです。電池基板用の下駄とTPS43の外形は、説明用の形状です。OLED用の下駄、FFCケーブル、曲げ治具は表示していません。電池基板は板厚1.6 mmのモデルのままです（設計は1.0 mm）。左右の半分は、間を空けて表示しています。</p><p><a href="../equinox/vendor/LICENSE">Three.js / MIT</a></p></details>
+  </div>
+</aside>
+</div>
+<footer><p>Alcor 試作データ（ケースR27、基板2026-11-30、ファームウェア p031-release）にもとづくガイドです。実物の印刷、組み立て、基板の実装、ファームウェアの書き込みは未確認です。</p></footer>
+</main>
+<dialog id="zoom"><img alt=""></dialog>
+<script>
+const chapters=[...document.querySelectorAll('.chapter')],nav=document.getElementById('steps-nav'),el=id=>document.getElementById(id);
+let variant='tps',current='overview',ready=false;
+try{variant=new URLSearchParams(location.search).get('v')||localStorage.getItem('alcor-module')||'tps'}catch{}
+if(!['tps','mk'].includes(variant))variant='tps';
+// chapters without their own 3D step show the finished state
+const viewFor=s=>({check:'done',firmware:'done',trouble:'done'})[s.id]||s.id;
+function build(){
+  document.body.dataset.variant=variant;
+  document.querySelectorAll('.variant button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===variant)));
+  nav.replaceChildren();let n=0;
+  for(const s of chapters){
+    if(s.dataset.group){const g=document.createElement('span');g.className='group';g.textContent=s.dataset.group;nav.append(g)}
+    const a=document.createElement('a');a.href='#'+s.id;
+    if(s.hasAttribute('data-num')){n++;a.textContent=n+' '+s.dataset.nav;s.querySelector('.step').textContent=String(n).padStart(2,'0')+' / 工程 '+n;}
+    else{a.textContent=s.dataset.nav;s.querySelector('.step').textContent=s.dataset.nav;}
+    nav.append(a);
+  }
+}
+function activate(){
+  current=location.hash.slice(1);
+  if(!chapters.some(s=>s.id===current))current='overview';
+  chapters.forEach(s=>s.hidden=s.id!==current);
+  nav.querySelectorAll('a').forEach(a=>a.hash==='#'+current?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current'));
+  const i=chapters.findIndex(s=>s.id===current);
+  el('previous').disabled=i===0;el('next').disabled=i===chapters.length-1;el('chapter-count').textContent=`${i+1} / ${chapters.length}`;
+  el('viewer-title').textContent=el(current).querySelector('h2').textContent;
+  if(ready)document.dispatchEvent(new CustomEvent('guide-chapter',{detail:{id:viewFor(el(current)),variant}}));
+}
+document.querySelectorAll('.variant button').forEach(b=>b.onclick=()=>{variant=b.dataset.v;try{localStorage.setItem('alcor-module',variant)}catch{}build();activate()});
+document.addEventListener('guide-ready',()=>{ready=true;activate()});
+el('previous').onclick=()=>{location.hash=chapters[chapters.findIndex(s=>s.id===current)-1].id;scrollTo({top:0})};
+el('next').onclick=()=>{location.hash=chapters[chapters.findIndex(s=>s.id===current)+1].id;scrollTo({top:0})};
+addEventListener('hashchange',activate);
+const boxes=[...document.querySelectorAll('#checks input')];
+function count(){el('check-progress').textContent=`${boxes.filter(b=>b.checked).length} / ${boxes.length} 項目確認`;try{localStorage.setItem('alcor-guide-checks',JSON.stringify(boxes.map(b=>b.checked)))}catch{}}
+try{const saved=JSON.parse(localStorage.getItem('alcor-guide-checks')||'[]');boxes.forEach((b,i)=>b.checked=!!saved[i])}catch{}
+boxes.forEach(b=>b.addEventListener('change',count));count();
+const zoom=el('zoom');
+document.querySelectorAll('figure img').forEach(img=>img.addEventListener('click',()=>{zoom.querySelector('img').src=img.src;zoom.querySelector('img').alt=img.alt;zoom.showModal()}));
+zoom.addEventListener('click',()=>zoom.close());
+build();activate();
+</script>
+<script type="module" src="assets/alcor-viewer.js"></script>
+</body>
+</html>
