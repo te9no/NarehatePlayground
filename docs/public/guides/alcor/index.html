@@ -116,37 +116,6 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
 <div class="layout">
 <div class="reading">
 
-<section class="chapter" id="overview" data-nav="概要" hidden>
-  <span class="step"></span>
-  <h2>Alcorとは</h2>
-  <p>Alcorは、キー間隔17 mm・49キーの左右分割キーボードです。左右それぞれに、上から差し替えられるモジュール（トラックパッドやダイヤル）とOLEDを備えます。電源は左右とも単3形電池1本で、底面のフタから交換します。左手（Central）がPCとつながり、右手（Peripheral）とはBLEで通信します。</p>
-  <p>このページでは、右の3Dモデルで工程ごとに取り付ける部品を強調しながら、部品の印刷、基板のはんだ付け、ケースの組み立てを説明します。ドラッグで回転、ホイールやピンチで拡大できます。</p>
-  <div class="info"><p><strong>上のボタンで、載せるモジュールを先に選んでください。</strong>TPS43とMeKaBuでは、キャリアー、ねじ、発注する基板の版が変わります。3Dモデルのモジュールも切り替わります。左右で別のモジュールを載せることもできます。</p></div>
-  <h3>このガイドで扱う構成</h3>
-  <table>
-    <tr><th>項目</th><th>内容</th></tr>
-    <tr><td>モジュール</td><td>Azoteq TPS43トラックパッド、またはMeKaBuモジュール（MeKaBu-PAT9125）</td></tr>
-    <tr><td>プレート</td><td>PETGの平板を3Dプリントし、治具で曲げて作るプレート（金属プレートを発注する場合は、曲げの工程を飛ばします）</td></tr>
-    <tr><td>ケース</td><td>R27（ボトムケースと電池フタ）</td></tr>
-    <tr><td>基板</td><td>主基板2枚と電池基板2枚（2026-11-30時点のデータ）</td></tr>
-  </table>
-  <h3>全体の流れ</h3>
-  <table>
-    <tr><th>区分</th><th>内容</th></tr>
-    <tr><td>準備</td><td>基板の発注、部品の印刷、PETGプレートの曲げ</td></tr>
-    <tr><td>基板編</td><td>実装済み部品の確認、ソケット、XIAOと電源スイッチ、昇圧基板、OLED、電池基板の組み立て、電池基板の取り付け</td></tr>
-    <tr><td>仮通電テスト</td><td>ケースに入れる前に、ファームウェアを書き込んで動作を確認</td></tr>
-    <tr><td>ケース編</td><td>インサートとマグネット、モジュールの受け、基板、波形ノブ、窓、プレート、スイッチ、モジュール、キーキャップ、電池</td></tr>
-    <tr><td>仕上げ</td><td>最終確認、ファームウェア</td></tr>
-  </table>
-  <h3>先に知っておくこと</h3>
-  <ul>
-    <li><strong>配布中のファームウェア（p031-release）は、標準のトラックパッド（IQS9151）用です。</strong>TPS43用とMeKaBu用の設定は、まだありません。キーとOLEDの確認には使えますが、モジュールは動きません。</li>
-    <li data-only="tps"><strong>TPS43は、TPS43用に配線を変えた主基板（Alcor_Left_TPS43／Alcor_Right_TPS43）でだけ使えます。</strong>標準の主基板に挿すと、電源とGNDの位置が違うため壊れるおそれがあります。</li>
-    <li><strong>電池基板2枚は、板厚1.0 mmで発注します。</strong>設計データの設定は1.6 mmのままなので、発注フォームで1.0 mmを選びます。</li>
-  </ul>
-</section>
-
 <section class="chapter" id="kit" data-nav="用意するもの" hidden>
   <span class="step"></span>
   <h2>用意するもの</h2>
@@ -197,6 +166,37 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
     <li>M2のタップ（波形ノブのねじ穴）</li>
     <li>ドライバー、六角レンチ、接着剤（マグネット用）</li>
     <li>データ通信に対応したUSBケーブル</li>
+  </ul>
+</section>
+
+<section class="chapter" id="overview" data-nav="概要" hidden>
+  <span class="step"></span>
+  <h2>Alcorとは</h2>
+  <p>Alcorは、キー間隔17 mm・49キーの左右分割キーボードです。左右それぞれに、上から差し替えられるモジュール（トラックパッドやダイヤル）とOLEDを備えます。電源は左右とも単3形電池1本で、底面のフタから交換します。左手（Central）がPCとつながり、右手（Peripheral）とはBLEで通信します。</p>
+  <p>このページでは、右の3Dモデルで工程ごとに取り付ける部品を強調しながら、部品の印刷、基板のはんだ付け、ケースの組み立てを説明します。ドラッグで回転、ホイールやピンチで拡大できます。</p>
+  <div class="info"><p><strong>上のボタンで、載せるモジュールを先に選んでください。</strong>TPS43とMeKaBuでは、キャリアー、ねじ、発注する基板の版が変わります。3Dモデルのモジュールも切り替わります。左右で別のモジュールを載せることもできます。</p></div>
+  <h3>このガイドで扱う構成</h3>
+  <table>
+    <tr><th>項目</th><th>内容</th></tr>
+    <tr><td>モジュール</td><td>Azoteq TPS43トラックパッド、またはMeKaBuモジュール（MeKaBu-PAT9125）</td></tr>
+    <tr><td>プレート</td><td>PETGの平板を3Dプリントし、治具で曲げて作るプレート（金属プレートを発注する場合は、曲げの工程を飛ばします）</td></tr>
+    <tr><td>ケース</td><td>R27（ボトムケースと電池フタ）</td></tr>
+    <tr><td>基板</td><td>主基板2枚と電池基板2枚（2026-11-30時点のデータ）</td></tr>
+  </table>
+  <h3>全体の流れ</h3>
+  <table>
+    <tr><th>区分</th><th>内容</th></tr>
+    <tr><td>準備</td><td>基板の発注、部品の印刷、PETGプレートの曲げ</td></tr>
+    <tr><td>基板編</td><td>実装済み部品の確認、ソケット、XIAOと電源スイッチ、昇圧基板、OLED、電池基板の組み立て、電池基板の取り付け</td></tr>
+    <tr><td>仮通電テスト</td><td>ケースに入れる前に、ファームウェアを書き込んで動作を確認</td></tr>
+    <tr><td>ケース編</td><td>インサートとマグネット、モジュールの受け、基板、波形ノブ、窓、プレート、スイッチ、モジュール、キーキャップ、電池</td></tr>
+    <tr><td>仕上げ</td><td>最終確認、ファームウェア</td></tr>
+  </table>
+  <h3>先に知っておくこと</h3>
+  <ul>
+    <li><strong>配布中のファームウェア（p031-release）は、標準のトラックパッド（IQS9151）用です。</strong>TPS43用とMeKaBu用の設定は、まだありません。キーとOLEDの確認には使えますが、モジュールは動きません。</li>
+    <li data-only="tps"><strong>TPS43は、TPS43用に配線を変えた主基板（Alcor_Left_TPS43／Alcor_Right_TPS43）でだけ使えます。</strong>標準の主基板に挿すと、電源とGNDの位置が違うため壊れるおそれがあります。</li>
+    <li><strong>電池基板2枚は、板厚1.0 mmで発注します。</strong>設計データの設定は1.6 mmのままなので、発注フォームで1.0 mmを選びます。</li>
   </ul>
 </section>
 
@@ -573,7 +573,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
 <dialog id="zoom"><img alt=""></dialog>
 <script>
 const chapters=[...document.querySelectorAll('.chapter')],nav=document.getElementById('steps-nav'),el=id=>document.getElementById(id);
-let variant='tps',current='overview',ready=false;
+let variant='tps',current='kit',ready=false;
 try{variant=new URLSearchParams(location.search).get('v')||localStorage.getItem('alcor-module')||'tps'}catch{}
 if(!['tps','mk'].includes(variant))variant='tps';
 // chapters without their own 3D step show the finished state
@@ -592,7 +592,7 @@ function build(){
 }
 function activate(){
   current=location.hash.slice(1);
-  if(!chapters.some(s=>s.id===current))current='overview';
+  if(!chapters.some(s=>s.id===current))current='kit';
   chapters.forEach(s=>s.hidden=s.id!==current);
   nav.querySelectorAll('a').forEach(a=>a.hash==='#'+current?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current'));
   const i=chapters.findIndex(s=>s.id===current);
@@ -614,6 +614,6 @@ document.querySelectorAll('figure img').forEach(img=>img.addEventListener('click
 zoom.addEventListener('click',()=>zoom.close());
 build();activate();
 </script>
-<script type="module" src="assets/alcor-viewer.js?v=20261204b"></script>
+<script type="module" src="assets/alcor-viewer.js?v=20261205"></script>
 </body>
 </html>

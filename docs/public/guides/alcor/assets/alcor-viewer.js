@@ -65,7 +65,7 @@ function placeKeys(keys) {
 const BOARD = ['PCB_', 'DIODE_', 'FPC_', 'RST_', 'SOCKET_', 'XIAO_', 'PWR_', 'BOOST_', 'OLED_', 'HDR_', 'SPACER_', 'BATPCB_', 'BATHOLD_'];
 const CASEALL = ['CASE_', 'LID_', 'INSERT_', 'SMAG_', 'RECV_', 'RECVHW_', 'KNOB_', 'KRET_', 'KHW_', 'WINF_', 'WINA_', 'WINHW_', 'PLATE_', 'BOLT_', 'SWITCH_', 'KEYCAP_', 'MKCAR_', 'MK_', 'TPSBASE_', 'TPSCOVER_', 'TPS_', 'AA_'];
 const MODULE = { tps: ['TPSBASE_', 'TPSCOVER_', 'TPS_'], mk: ['MKCAR_', 'MK_'] };
-const ORDER = ['overview', 'kit', 'print', 'bend', 'smd', 'sockets', 'xiao', 'boost', 'oled', 'battpcb', 'batt', 'pretest',
+const ORDER = ['kit', 'overview', 'print', 'bend', 'smd', 'sockets', 'xiao', 'boost', 'oled', 'battpcb', 'batt', 'pretest',
   'c-insert', 'c-recv', 'c-board', 'c-knob', 'c-window', 'c-plate', 'c-switch', 'c-module', 'c-keycap', 'c-battery', 'done'];
 // a part only appears from this chapter on (prefix match)
 const APPEAR = { SOCKET_: 'sockets', XIAO_: 'xiao', PWR_: 'xiao', BOOST_: 'boost', OLED_: 'oled', HDR_: 'batt', SPACER_: 'batt', BATPCB_: 'battpcb', BATHOLD_: 'battpcb',

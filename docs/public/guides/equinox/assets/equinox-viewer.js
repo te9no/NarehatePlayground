@@ -127,7 +127,7 @@ function placeKeys(layout) {
 const PCB = ['PCB_', 'SMD_', 'U2', 'J5', 'RST_', 'XIAO_', 'PWR_', 'BOOST_', 'BAT_', 'SOCKET_', 'STAB_', 'MODULE', 'FFC'];
 const BELOW = ['BOTTOM_', 'PLATE_', 'SUPPORT_', 'FOAM_'];
 const CASEALL = [...BELOW, 'PSCREW_', 'PNUT_', 'MAGNET_', 'MID_', 'TOP_', 'DIAL', 'PSW_', 'RBTN_', 'BUCKLE', 'COVER_', 'SWITCH_'];
-const ORDER = ['overview', 'kit', 'smd', 'xiao', 'boost', 'battery', 'sockets', 'stabs', 'sensor', 'pretest',
+const ORDER = ['kit', 'overview', 'smd', 'xiao', 'boost', 'battery', 'sockets', 'stabs', 'sensor', 'pretest',
   'c-plate', 'c-foam', 'c-knob', 'c-switch', 'c-controls', 'c-magnet', 'c-module', 'c-buckle', 'c-cover', 'done'];
 // a part only appears from this chapter on (prefix match)
 const APPEAR = { XIAO_: 'xiao', PWR_: 'xiao', BOOST_: 'boost', BAT_: 'battery', SOCKET_: 'sockets', STAB_: 'stabs', MODULE: 'sensor', FFC: 'sensor',
