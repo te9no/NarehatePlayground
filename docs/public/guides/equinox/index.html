@@ -26,7 +26,7 @@ nav .group{width:100%;font-size:12px;color:#627885;margin:4px 0 -2px}
 .chapter{padding:28px;background:#fff;border:1px solid var(--line);border-radius:10px}
 [hidden]{display:none!important}
 h2{font-size:25px;line-height:1.5;margin:5px 0 20px}
-h3{font-size:19px;margin:26px 0 10px}
+h3{font-size:19px;margin:26px 0 10px}h4{font-size:16px;margin:22px 0 6px}
 .step{font-size:12px;color:var(--accent);font-weight:bold;letter-spacing:.05em}
 .chapter p{margin:14px 0}
 figure{margin:20px 0}
@@ -126,7 +126,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
     <tr><td>電源スイッチ</td><td class="num">2個</td><td>左右各1</td></tr>
     <tr><td>電池端子</td><td class="num">4</td><td>左右各2。単3形電池を左右各1本使用</td></tr>
     <tr><td>キースイッチソケット</td><td class="num">65</td><td>取り付ける位置は配列で異なります（US 63位置／JIS 64位置）</td></tr>
-    <tr><td>19mmトラックボールモジュール（PMW3610）</td><td class="num">1</td><td>センサー基板（FFCコネクタ実装済み）、PMW3610、モジュールケース。<strong>センサーは実装されていないため、はんだ付けが必要</strong>。ボールは付属しません</td></tr>
+    <tr><td>19mmトラックボールモジュール（PMW3610）</td><td class="num">1</td><td>センサー基板（FFCコネクタ実装済み）、レンズ、PMW3610、モジュールケース、ベアリング3個、軸4本、圧入用の治具2個。<strong>センサーは実装されていないため、はんだ付けが必要</strong>。ボールは付属しません</td></tr>
     <tr><td>FFCケーブル</td><td class="num">1</td><td>右手のセンサーモジュール接続用</td></tr>
     <tr><td>スタビライザー（ねじ固定式）</td><td class="num">2</td><td>使う位置は配列で異なります</td></tr>
     <tr><td>ケース部品一式</td><td class="num">1式</td><td>底板、上側ケース、銘板、固定部品、TPUフォーム、ノブと取り付け部品、電源スイッチ／リセットボタン用操作部品、バックル、バッテリーカバー</td></tr>
@@ -135,6 +135,54 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
     <tr><td>バックル</td><td class="num">8</td><td></td></tr>
     <tr><td>ねじ・ナット類</td><td class="num">1式</td><td>FLA-0305E（薄型ネジ、プレートとノブ用）13本、FF-0304E（皿ネジ、バックル用）12本、M2ネジ（バッテリーカバー用）4本、M3ナット、インサートナット（ノブ用）など</td></tr>
   </table>
+  <h3>部品の見分け方</h3>
+  <p>ケース部品とねじ類は種類が多いので、作業を始める前に写真で見分けておきます。使う工程の順に並べています。</p>
+  <h4>トラックボールモジュール（センサーモジュール）</h4>
+  <figure><img loading="lazy" src="photos/45-parts-trackball-module.jpg" alt="トラックボールモジュールの部品"><figcaption>左上からセンサー基板、レンズ、PMW3610。中央が黒いモジュールケース、右がベアリング、灰色の軸、白いブロック。</figcaption></figure>
+  <ul>
+    <li><strong>センサー基板</strong>：FFCコネクタは実装済みです。PMW3610はここにはんだ付けします。</li>
+    <li><strong>レンズ</strong>（透明）と<strong>センサーPMW3610</strong>（黒、両側に足）：センサー基板に取り付けます。</li>
+    <li><strong>モジュールケース</strong>（黒）：センサー基板を側面に取り付け、19mmのボールを載せます。</li>
+    <li><strong>ベアリング</strong>（3個）と<strong>軸</strong>（灰色、4本）：ボールを支える部品です。</li>
+    <li><strong>白いブロック</strong>（2個）：軸をベアリングに圧入するための治具です。キーボードには組み込みません。</li>
+  </ul>
+  <h4>底板と銘板</h4>
+  <div class="pair">
+    <figure><img loading="lazy" src="photos/43-parts-plate-retainers.jpg" alt="三つ又の形をした固定部品4個"><figcaption>固定部品（三つ又の形、4個）。</figcaption></figure>
+    <figure><img loading="lazy" src="photos/47-parts-nuts-fla0305e.jpg" alt="M3ナットとFLA-0305E"><figcaption>M3ナットと、頭の薄いFLA-0305E。</figcaption></figure>
+  </div>
+  <ul>
+    <li><strong>固定部品</strong>（三つ又の形、4個）：底板の内側で銘板の両端を押さえます。左右それぞれ2個使います。</li>
+    <li><strong>M3ナット</strong>：固定部品の3か所の穴でねじを受けます。</li>
+    <li><strong>FLA-0305E</strong>：頭が平たく薄いねじです。銘板とノブに使います。バックル用のFF-0304E（皿ネジ）と取り違えないようにします。</li>
+  </ul>
+  <h4>ノブと操作部品</h4>
+  <div class="pair">
+    <figure><img loading="lazy" src="photos/46-parts-knob.jpg" alt="ノブ本体と四角い取り付け部品"><figcaption>ノブ本体（左）と四角い取り付け部品（右）。</figcaption></figure>
+    <figure><img loading="lazy" src="photos/40-parts-switch-reset-controls.jpg" alt="リセットボタン用部品と電源スイッチ用部品"><figcaption>上がT字形のリセットボタン用、下が丸形の電源スイッチ用。</figcaption></figure>
+  </div>
+  <ul>
+    <li><strong>ノブ本体</strong>：裏面の穴にインサートナットを熱圧入します。<strong>取り付け部品</strong>（四角い枠）は中央の穴でノブを留め、上側ケースの四角い開口部にはめます。</li>
+    <li><strong>電源スイッチ用部品</strong>（丸形で中央に穴と切り欠き）と<strong>リセットボタン用部品</strong>（T字形）：どちらも左右に1個ずつ使います。</li>
+  </ul>
+  <h4>マグネットとバックル</h4>
+  <div class="pair">
+    <figure><img loading="lazy" src="photos/44-parts-magnets.jpg" alt="3×6mmのマグネット12個"><figcaption>マグネット 3×6mm（12個）。</figcaption></figure>
+    <figure><img loading="lazy" src="photos/48-parts-buckles-ff0304e.jpg" alt="バックル8個とFF-0304E"><figcaption>バックル（8個）とFF-0304E。</figcaption></figure>
+  </div>
+  <ul>
+    <li><strong>マグネット 3×6mm</strong>（12個）：ケースの周囲に片側6個接着します。まとめてくっついているので、1個ずつ外して使います。</li>
+    <li><strong>バックル</strong>（コの字形、8個）：上側ケースと底板を挟んで留めます。<strong>FF-0304E</strong>は頭が円すい形の皿ネジで、バックルの中央の穴に入れます。</li>
+  </ul>
+  <h4>バッテリーカバー</h4>
+  <div class="pair">
+    <figure><img loading="lazy" src="photos/41-parts-battery-cover.jpg" alt="バッテリーカバー2個と溝付きの細長い部品2個"><figcaption>カバー（スリット付き）と溝付きの細長い部品。</figcaption></figure>
+    <figure><img loading="lazy" src="photos/42-parts-cover-magnets-m2.jpg" alt="皿穴付きマグネット4個とM2ネジ4本"><figcaption>皿穴付きマグネット（4個）とM2ネジ（4本）。</figcaption></figure>
+  </div>
+  <ul>
+    <li><strong>バッテリーカバー</strong>（2個）と<strong>細長い部品</strong>（溝付き、2個）：細長い部品をカバーの裏側に合わせ、M2ネジで留めます。</li>
+    <li><strong>皿穴付きマグネット</strong>（4個）：カバーの耳に付け、ケース側のマグネットに引っ付けてカバーを固定します。</li>
+  </ul>
   <h3>自分で用意するもの</h3>
   <ul>
     <li>キースイッチ（Kailh Choc V2互換）×64（取り付けはUS 63個／JIS 64個）</li>
@@ -403,7 +451,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
   <h2>電源スイッチとリセットボタンの操作部品を取り付ける</h2>
   <p>上側ケースを裏返し、電源スイッチとリセットボタン用の操作部品を取り付けます。</p>
   <ol>
-    <li>丸形の電源スイッチ用部品と、長方形のリセットボタン用部品を、それぞれの取り付け位置に置きます。</li>
+    <li>丸形の電源スイッチ用部品と、T字形のリセットボタン用部品を、それぞれの取り付け位置に置きます。</li>
     <li>電源スイッチ用部品は、中央の穴を合わせて差し込みます。</li>
     <li>基板を仮に合わせ、操作部品の位置と動きを確認します。リセットボタンが押されっぱなしにならないようにします。</li>
   </ol>
@@ -453,11 +501,11 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
 <section class="chapter" id="c-cover" data-nav="バッテリーカバー" data-num hidden>
   <span class="step"></span>
   <h2>バッテリーカバーを組み立てる</h2>
-  <p>スリットのあるカバー、黒い細長い部品、M2ネジ、皿穴付きマグネットを用意します。</p>
+  <p>スリットのあるカバー、溝の付いた細長い部品、M2ネジ、皿穴付きマグネットを用意します。</p>
   <figure><img loading="lazy" src="photos/17-case-battery-cover-parts.jpg" alt="バッテリーカバーの部品"><figcaption>白いカバー、黒い細長い部品、M2ネジ、皿穴付きマグネット。</figcaption></figure>
   <ol>
     <li>皿穴付きマグネットの皿穴側からM2ネジを通し、カバーの耳の穴に表側から入れます。ネジの頭はマグネットの皿穴に収めます。</li>
-    <li>裏側に黒い細長い部品を合わせ、M2ネジで留めます。反対側の耳も同様に留めます。</li>
+    <li>裏側に細長い部品を合わせ、M2ネジで留めます。反対側の耳も同様に留めます。</li>
   </ol>
   <figure><img loading="lazy" src="photos/17b-case-battery-cover-installed.jpg" alt="組み立てたバッテリーカバーの端"><figcaption>皿穴付きマグネットとM2ネジで、裏側の黒い部品を留めた状態。</figcaption></figure>
   <p>電池は最後に入れます。左右に単3形電池を1本ずつ入れ（極性は基板の表示どおり）、組み立てたカバーをケースに合わせてください。カバーは、耳のマグネットがケース側のマグネットに付いて固定されます。最後に、キーキャップをすべてのスイッチにはめます。</p>
