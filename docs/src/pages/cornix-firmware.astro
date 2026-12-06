@@ -33,9 +33,9 @@ const sourceRepo = 'https://github.com/te9no/zmk-keyboard-cornix';
     <section class="topology" aria-labelledby="topology-title">
       <p class="eyebrow">HOW IT CONNECTS</p><h2 id="topology-title">PCがつなぐ相手は、中央機器。</h2>
       <div class="diagram" role="img" aria-label="Cornix左とCornix右が中央機器へ接続し、中央機器がパソコンへ接続する構成">
-        <div><b>Cornix 左</b><small>Peripheral</small></div><i aria-hidden="true">↔</i><div class="central"><b>中央機器</b><small id="diagram-central">{initial.central.name}</small></div><i aria-hidden="true">↔</i><div><b>Cornix 右</b><small>Peripheral</small></div><i class="to-pc" aria-hidden="true">→</i><div class="pc"><b>PC</b><small>中央機器をBluetooth登録</small></div>
+        <div><b>Cornix 左</b><small>Peripheral</small></div><i aria-hidden="true">↔</i><div class="central"><b>中央機器</b><small id="diagram-central">{initial.central.name}</small></div><i aria-hidden="true">↔</i><div><b>Cornix 右</b><small>Peripheral</small></div><i class="to-pc" aria-hidden="true">→</i><div class="pc"><b>PC</b><small>中央機器を無線で登録</small></div>
       </div>
-      <p>PCは左右へ直接つなぐのではなく、使用する<strong>CornixTPまたはMadulaの中央機器</strong>をBluetooth登録します。</p>
+      <p>PCは左右へ直接つなぐのではなく、使用する<strong>CornixTPまたはMadulaの中央機器</strong>を無線で登録します。</p>
     </section>
 
     <section id="choose">
@@ -58,9 +58,9 @@ const sourceRepo = 'https://github.com/te9no/zmk-keyboard-cornix';
         <li><b>対象の1台をUSBでPCへ接続。</b><span>通信できるUSBケーブルを使います。取り違えを防ぐため、ほかの機器は電源を切っておきます。</span></li>
         <li><b>リセットボタンを素早く2回押す。</b><span>UF2を書き込めるUSBドライブがPCに表示されます。表示されない場合はコピーを進めず、ケーブルとブートローダーの手順を確認してください。</span></li>
         <li><b>その機器に対応するUF2をコピー。</b><span>コピー後は自動的に再起動します。同じ手順を中央・左・右の3台で繰り返します。</span></li>
-        <li><b>3台の電源を入れ直して接続。</b><span>左右と中央機器の起動後、PCのBluetooth設定から中央機器を登録し、左右のキーとポインターを実際に試します。</span></li>
+        <li><b>3台の電源を入れ直して接続。</b><span>左右と中央機器の起動後、PCの無線接続の設定から中央機器を登録し、左右のキーとポインターを実際に試します。</span></li>
       </ol>
-      <div class="callout"><b>通常の更新で接続設定は原則消えません。</b><p>ファームを書き直しても接続できない場合、すぐ全消去せず、まず電源・距離・PCのBluetooth登録を確認してください。</p></div>
+      <div class="callout"><b>通常の更新で接続設定は原則消えません。</b><p>ファームを書き直しても接続できない場合、すぐ全消去せず、まず電源・距離・PCの無線の登録を確認してください。</p></div>
     </section>
 
     <section id="recovery" class="recovery">
@@ -70,9 +70,9 @@ const sourceRepo = 'https://github.com/te9no/zmk-keyboard-cornix';
       <ol class="steps reset-steps">
         <li><b>3台分の「設定を消す」と「元に戻す」を用意。</b><span>中央機器の種類と、左右を照合します。機種が分からない場合は、ここで止めて製作者へ確認してください。</span></li>
         <li><b>3台へ、対応するSettings Resetを1台ずつ書く。</b><span>各機器をリセットボタン2回でUF2モードにし、設定を消すファイルをコピーします。起動して消去が終わるまで待ちます。</span></li>
-        <li><b>3台すべての消去が終わるまで、通常ファームへ戻さない。</b><span>途中で戻すと、接続情報が揃わない可能性があります。Settings ResetのままではBluetooth接続や入力はできません。</span></li>
+        <li><b>3台すべての消去が終わるまで、通常ファームへ戻さない。</b><span>途中で戻すと、接続情報が揃わない可能性があります。Settings Resetのままでは無線接続や入力はできません。</span></li>
         <li><b>3台へ、対応する通常ファームを書き戻す。</b><span>再びUF2モードにし、表の「元に戻す」ファイルを中央・左・右へコピーします。</span></li>
-        <li><b>古い登録を削除し、中央機器をPCへ再登録。</b><span>3台の電源をほぼ同時に入れ直して待ち、PCに残る古いBluetooth登録を削除してからペアリングします。</span></li>
+        <li><b>古い登録を削除し、中央機器をPCへ再登録。</b><span>3台の電源をほぼ同時に入れ直して待ち、PCに残る古い無線の登録を削除してからペアリングします。</span></li>
         <li><b>左右のキーとポインターを確認。</b><span>改善しなければ消去を繰り返さず、症状と試した手順を記録して相談してください。</span></li>
       </ol>
       <details><summary>中央用Resetの選び方</summary><p>CornixTPには <code>cornix_tps43_settings_reset.uf2</code>、Madulaには <code>madula_factory_settings_reset.uf2</code> を使用します。異なる中央機器用のResetを代用しないでください。設定消去後は、選択した構成の通常ファームウェアを必ず書き戻します。</p></details>
@@ -96,7 +96,7 @@ const sourceRepo = 'https://github.com/te9no/zmk-keyboard-cornix';
     document.querySelector('#diagram-central').textContent = central.name;
     const normal = [{ role: '中央機器', device: central.device, normal: central.normal }, ...peripherals];
     document.querySelector('#normal-files').innerHTML = normal.map((row) => `<tr><th scope="row">${row.role}</th><td>${row.device}</td><td>${link(row.normal)}</td></tr>`).join('');
-    const recovery = [{ role: '中央機器', device: `${central.device}（XIAO BLE）`, reset: central.reset, normal: central.normal }, ...peripherals];
+    const recovery = [{ role: '中央機器', device: `${central.device}（XIAO nRF52840）`, reset: central.reset, normal: central.normal }, ...peripherals];
     document.querySelector('#recovery-files').innerHTML = recovery.map((row) => `<tr><th scope="row">${row.role}<small>${row.device}</small></th><td>${link(row.reset)}</td><td>${link(row.normal)}</td></tr>`).join('');
   });
 </script>

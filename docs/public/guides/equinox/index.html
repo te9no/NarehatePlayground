@@ -211,7 +211,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
 <section class="chapter" id="overview" data-nav="概要" hidden>
   <span class="step"></span>
   <h2>GeaconEquinoxとは</h2>
-  <p>GeaconEquinoxは、左手に光学ダイヤル、右手にトラックボールを備えた左右分割キーボードです。左手（Central）がPCとつながり、右手（Peripheral）とはBLEで通信します。</p>
+  <p>GeaconEquinoxは、左手に光学ダイヤル、右手にトラックボールを備えた左右分割キーボードです。左手（Central）がPCとつながり、右手（Peripheral）とは無線で通信します。</p>
   <p>このページでは、右の3Dモデルで工程ごとに取り付ける部品を強調しながら、基板のはんだ付けからケースの組み立て、ファームウェアの書き込みまでを説明します。ドラッグで回転、ホイールやピンチで拡大できます。写真はクリックで拡大します。</p>
   <div class="info"><p><strong>上のボタンで、組み立てる配列（US／JIS）を先に選んでください。</strong>ソケットとスタビライザーの位置、キーキャップ、書き込むファームウェアが配列によって変わります。3Dモデルのキー配置も切り替わります。</p></div>
   <h3>全体の流れ</h3>
@@ -536,7 +536,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
     <tr id="fw-jis"><td>JIS</td><td><code>geacon_equinox_left_jis.uf2</code></td><td><code>geacon_equinox_right_jis.uf2</code></td></tr>
   </table>
   <p>書き込みの基本的な流れ（UF2のコピー方法、書き込み用ドライブの出し方、設定リセットが必要な場合）は<a href="../90firmwareguide/">ファームウェアガイド</a>を参照してください。通常の書き込みで、設定消去用の <code>settings_reset</code> を先に書き込む必要はありません。技術資料はリポジトリの<a href="https://github.com/te9no/zmk-keyboard-GeaconEquinox/blob/main/docs/firmware.md">ファームウェアガイド</a>にあります。</p>
-  <p>組み立て後は、左右すべてのキーとセンサーの入力を確認します。無線で使う場合は、PCのBluetooth設定から左手（Central）を選んでペアリングしてください。</p>
+  <p>組み立て後は、左右すべてのキーとセンサーの入力を確認します。無線で使う場合は、PCの無線接続の設定から左手（Central）を選んでペアリングしてください。</p>
   <div class="info">
     <p><strong>🎉 完成おめでとうございます！</strong></p>
     <p>ぜひSNSで「<a href="https://x.com/hashtag/GeaconEquinox">#GeaconEquinox</a>」を付けて、写真をポストしてください！</p>

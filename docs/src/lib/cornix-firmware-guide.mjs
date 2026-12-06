@@ -26,7 +26,7 @@ export function getFirmwareSet(centralId = 'tps43') {
     ...peripheralFirmware.map(({ role, device, normal: filename }) => ({ role, device, filename })),
   ];
   const recovery = [
-    { role: '中央機器', device: `${central.device}（XIAO BLE）`, reset: central.reset, normal: central.normal },
+    { role: '中央機器', device: `${central.device}（XIAO nRF52840）`, reset: central.reset, normal: central.normal },
     ...peripheralFirmware.map(({ role, device, reset, normal }) => ({ role, device, reset, normal })),
   ];
   return { central, normal, recovery };

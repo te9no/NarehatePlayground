@@ -116,7 +116,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
   <h2>Madulaとは</h2>
   <p>Madulaは、左右のCornixと組み合わせて使う中央ユニットです。中央の3キーに加え、トラックボール、トラックポイント、IQSトラックパッドのいずれかを搭載できます。PCとはMadulaを接続し、左右のCornixはMadulaの子機として動作します。</p>
 <pre>Cornix 左（子機） ──無線──┐
-                        ├─ Madula（親機） ──USBまたはBluetooth── PC
+                        ├─ Madula（親機） ──USBまたは無線── PC
 Cornix 右（子機） ──無線──┘</pre>
   <p>上のボタンで基板の版を選ぶと、手順と3Dモデルが切り替わります。最新はChoc V2版です。</p>
   <p data-only="choc">Choc V2版は、パネルの一番端にあるChoc V2用PCBを切り離して使います。メインPCBを裏返して下に置き、その上にChoc V2スイッチを付けたPCBを重ねて、3Dプリントのケースに収めます。</p>
@@ -397,7 +397,7 @@ Cornix 右（子機） ──無線──┘</pre>
     <li>左右Cornixのすべてのキーが入力できることを確認します。</li>
     <li>Madula中央の3キーを確認します。</li>
     <li>ポインター移動、クリック、スクロールなど、選んだモジュールの操作を確認します。</li>
-    <li>USBで問題がなければ、PCのBluetooth設定からMadulaをペアリングします。左右CornixをPCへ個別にペアリングする必要はありません。</li>
+    <li>USBで問題がなければ、PCの無線接続の設定からMadulaをペアリングします。左右CornixをPCへ個別にペアリングする必要はありません。</li>
   </ol>
   <p>DYA Studioで設定する場合も、MadulaをUSB接続してStudio用のシリアルポートを選びます。</p>
 </section>
@@ -411,7 +411,7 @@ Cornix 右（子機） ──無線──┘</pre>
     <tr><td>左右の片側だけ入力できない</td><td>該当側の電源と、左右に書いた <code>production</code> ファイルを確認する</td></tr>
     <tr><td>左右は動くが中央3キーが動かない</td><td>キースイッチの浮き・はんだ付け（Choc V2版はJ5の接続も）と、Madula用ファームウェアを確認する</td></tr>
     <tr><td>キーは動くがポインターが動かない</td><td>搭載モジュールとMadula用UF2の対応を確認。FFCを確認するときはUSBと電池を外す</td></tr>
-    <tr><td>USBでは動くがBluetoothでは動かない</td><td>PC側の古い登録、選択中のBluetoothプロファイル、Madulaの給電を確認する</td></tr>
+    <tr><td>USBでは動くが無線では動かない</td><td>PC側の古い登録、選択中の無線の接続プロファイル、Madulaの給電を確認する</td></tr>
     <tr><td>Madulaと左右が接続しない</td><td>3台が同じ配布版の通常ファームウェアか確認し、すべての電源を入れ直す</td></tr>
   </table>
   <h3>接続情報のリセット</h3>
