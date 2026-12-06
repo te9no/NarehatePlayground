@@ -1,4 +1,4 @@
-﻿---
+---
 import GoogleAnalytics from '../../components/GoogleAnalytics.astro';
 import SocialMeta from '../../components/SocialMeta.astro';
 export async function getStaticPaths() {
@@ -14,6 +14,7 @@ export async function getStaticPaths() {
 const { module, filename, headings } = Astro.props;
 const Content = module.Content;
 const title = module.frontmatter?.title || filename.replace(/\.(md|mdx)$/, '');
+const description = module.frontmatter?.description || `${title}。必要な部品、組み立て、ファームウェアの手順を確認できます。`;
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
 ---
 <!doctype html>
@@ -23,12 +24,13 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} | Narehate Playground</title>
     <link rel="icon" href={`${base}favicon.png`} type="image/png" />
-    <SocialMeta title={`${title} | Narehate Playground`} description={`${title}のビルドガイド。必要な部品、組み立て、ファームウェアの手順を確認できます。`} />
+    <SocialMeta title={`${title} | Narehate Playground`} description={description} />
+    <meta name="description" content={description} />
     <GoogleAnalytics />
     <style>
-      :root { color-scheme: dark; --bg:#05070d; --ink:#f6f8ff; --muted:rgba(246,248,255,.68); --line:rgba(77,232,255,.24); --cyan:#4de8ff; --hot:#ff3d71; }
+      :root { color-scheme: dark; --bg:#05070d; --card:rgba(3, 8, 18, .72); --ink:#f6f8ff; --muted:rgba(246,248,255,.72); --line:rgba(77,232,255,.24); --cyan:#4de8ff; --hot:#ff3d71; --dark:#02060d; --lime:#d7ff3f; }
       * { box-sizing: border-box; }
-      body { margin: 0; color: var(--ink); font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", sans-serif; background: radial-gradient(circle at 20% 0%, rgba(77,232,255,.18), transparent 28rem), var(--bg); }
+      body { margin: 0; color: var(--ink); font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", sans-serif; background: radial-gradient(circle at 20% 0%, rgba(77,232,255,.18), transparent 28rem), radial-gradient(circle at 95% 10%, rgba(255,61,113,.12), transparent 26rem), var(--bg); background-attachment: fixed; }
       .guide-layout {
         width: min(1360px, calc(100% - 32px));
         margin: 0 auto;
@@ -40,16 +42,16 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
       }
       main { min-width: 0; }
       a { color: var(--cyan); }
-      .back { display: inline-flex; margin-bottom: 2rem; border:1px solid var(--line); border-radius:999px; padding:.6rem .9rem; text-decoration:none; color:var(--ink); }
+      .back { display: inline-flex; margin-bottom: 2rem; border:1px solid var(--line); border-radius:10px; padding:.55rem .9rem; background: var(--card); text-decoration:none; color:var(--ink); font-size: .88rem; font-weight: 700; }
       .toc {
         position: sticky;
         top: 1rem;
         max-height: calc(100vh - 2rem);
         overflow: auto;
         border: 1px solid var(--line);
-        border-radius: 22px;
+        border-radius: 14px;
         padding: 1rem;
-        background: rgba(3, 8, 18, .72);
+        background: var(--card);
         backdrop-filter: blur(18px);
         box-shadow: 0 24px 80px rgba(0,0,0,.28);
       }
@@ -57,7 +59,7 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
         margin: 0;
         color: var(--cyan);
         font-family: "Cascadia Code", Consolas, monospace;
-        font-size: .75rem;
+        font-size: .72rem;
         font-weight: 800;
         letter-spacing: .16em;
         text-transform: uppercase;
@@ -72,10 +74,10 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
       .toc-toggle {
         display: none;
         border: 1px solid var(--line);
-        border-radius: 999px;
+        border-radius: 8px;
         padding: .35rem .65rem;
         color: var(--ink);
-        background: rgba(77, 232, 255, .1);
+        background: rgba(77, 232, 255, .09);
         font: inherit;
         font-size: .72rem;
         font-weight: 800;
@@ -106,20 +108,47 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
         margin-left: .75rem;
         font-size: .8rem;
       }
-      h1 { font-size: clamp(1.8rem, 4vw, 3rem); line-height:1.35; letter-spacing:-.025em; overflow-wrap: anywhere; }
-      :global(h2), :global(h3) { scroll-margin-top: 1.5rem; }
+      h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); line-height:1.35; letter-spacing:-.035em; overflow-wrap: anywhere; }
+      :global(h2), :global(h3) { scroll-margin-top: 1.5rem; line-height: 1.45; overflow-wrap: anywhere; }
+      main :global(h2) { margin: 3.5rem 0 1rem; padding-top: 1.75rem; border-top: 1px solid var(--line); font-size: clamp(1.3rem, 2.6vw, 1.7rem); }
+      main :global(h3) { margin: 2.25rem 0 .75rem; font-size: 1.1rem; color: var(--cyan); }
+      main :global(h4) { margin: 1.75rem 0 .5rem; font-size: 1rem; }
+      main :global(li > img), main :global(li > p > img) { margin: 1rem 0; }
+      main :global(pre) { overflow-x: auto; border-radius: 12px; padding: 1rem; background: var(--dark); color: #e6ede7; }
+      main :global(pre code) { color: inherit; }
+      .guide-footer { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 4rem; padding-top: 1.75rem; border-top: 1px solid var(--line); }
+      .guide-footer a { border: 1px solid var(--line); border-radius: 10px; padding: .55rem .9rem; background: var(--card); text-decoration: none; color: var(--ink); font-size: .88rem; font-weight: 700; }
+      .back:hover, .guide-footer a:hover { border-color: var(--cyan); background: rgba(77, 232, 255, .08); }
       :global(img) {
         display: block;
         width: 100%;
         max-width: 100%;
         height: auto;
-        border-radius: 22px;
+        border-radius: 14px;
         border: 1px solid var(--line);
         box-shadow: 0 20px 70px rgba(0,0,0,.32);
         cursor: zoom-in;
         object-fit: contain;
       }
       :global(p), :global(li) { color: var(--muted); line-height: 1.85; }
+      main :global(strong) { color: var(--ink); }
+      main :global(li + li) { margin-top: .3rem; }
+      main :global(p > img) { margin: 1.5rem 0; }
+      main :global(img:focus-visible) { outline: 2px solid var(--cyan); outline-offset: 3px; }
+      main :global(blockquote) {
+        margin: 1.5rem 0;
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--cyan);
+        border-radius: 10px;
+        padding: .2rem 1.1rem;
+        background: rgba(77, 232, 255, .09);
+      }
+      main :global(blockquote p) { margin: .7rem 0; color: var(--ink); }
+      main :global(.contains-task-list) { padding-left: .25rem; list-style: none; }
+      main :global(.task-list-item) { display: flex; align-items: flex-start; gap: .65rem; }
+      main :global(.task-list-item input) {
+        flex: none; width: 1.15rem; height: 1.15rem; margin: .4rem 0 0; accent-color: var(--cyan); cursor: pointer;
+      }
       /* Keep supplied portrait photographs intact; rotate their display without cropping. */
       :global(.landscape-photo) { position: relative; aspect-ratio: 4 / 3; margin: 1.5rem 0; }
       :global(.rotate-half-turn img), .image-dialog.is-half-turn img { transform: rotate(180deg); }
@@ -133,18 +162,23 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
         position: absolute; width: 75%; height: 133.333333%; max-width: none; max-height: none;
         left: 12.5%; top: -16.666667%; transform: rotate(-90deg); border-radius: 0;
       }
-      :global(code) { color: var(--cyan); }
+      :global(code) { border-radius: 5px; padding: .1em .35em; background: rgba(77, 232, 255, .1); color: var(--cyan); font-size: .9em; }
+      main :global(pre code) { padding: 0; background: none; }
       :global(table) { display: block; overflow-x: auto; border-collapse: collapse; }
       :global(th), :global(td) { border: 1px solid var(--line); padding: .5rem .75rem; }
+      :global(th) { background: rgba(77, 232, 255, .09); text-align: left; white-space: nowrap; }
+      :global(td) { background: var(--card); }
+      :global(td) { color: var(--muted); }
+      :global(table) { margin: 1.25rem 0; max-width: 100%; }
       :global(th:first-child), :global(td:first-child) { min-width: 7em; }
       :global(td) { line-height: 1.7; vertical-align: top; }
       .image-dialog {
         width: min(100vw - 24px, 1280px);
         max-height: calc(100dvh - 24px);
-        border: 1px solid var(--line);
-        border-radius: 24px;
+        border: 0;
+        border-radius: 18px;
         padding: 0;
-        background: rgba(2, 6, 13, .96);
+        background: #0b1211;
         box-shadow: 0 40px 140px rgba(0,0,0,.72);
       }
       .image-dialog::backdrop {
@@ -165,8 +199,8 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
         border: 0;
         border-top: 1px solid var(--line);
         padding: .9rem 1rem;
-        color: var(--ink);
-        background: rgba(77, 232, 255, .1);
+        color: #fff;
+        background: rgba(77, 232, 255, .12);
         font: inherit;
         font-weight: 800;
         letter-spacing: .08em;
@@ -216,7 +250,7 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
       }
     </style>
   </head>
-  <body>
+  <body id="top">
     <div class="guide-layout">
       {headings.length > 0 && (
         <aside class="toc" aria-label="目次">
@@ -232,9 +266,14 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
         </aside>
       )}
       <main>
-        <a class="back" href="../../">Back to Playground</a>
+        <a class="back" href="../../">← Back to Playground</a>
         <h1>{title}</h1>
         <Content />
+        <nav class="guide-footer" aria-label="ページ移動">
+          <a href="#top">↑ ページの先頭へ</a>
+          <a href="../../">トップページへ</a>
+          <a href="../90firmwareguide/">ファームウェアの書き込み方</a>
+        </nav>
       </main>
     </div>
     <dialog class="image-dialog" aria-label="Expanded image">
@@ -246,8 +285,13 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
       const dialogImage = dialog?.querySelector('img');
       const closeButton = dialog?.querySelector('button');
 
+      // The build checklists are meant to be ticked off while working.
+      document.querySelectorAll('main .task-list-item input[type="checkbox"]').forEach((box) => {
+        box.disabled = false;
+      });
+
       document.querySelectorAll('main img').forEach((image) => {
-        image.addEventListener('click', () => {
+        const open = () => {
           if (!dialog || !dialogImage) return;
           dialogImage.src = image.currentSrc || image.src;
           dialogImage.alt = image.alt || '';
@@ -256,6 +300,14 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
           if (typeof dialog.showModal === 'function') {
             dialog.showModal();
           }
+        };
+        image.tabIndex = 0;
+        image.setAttribute('role', 'button');
+        image.addEventListener('click', open);
+        image.addEventListener('keydown', (event) => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          open();
         });
       });
 

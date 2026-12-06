@@ -16,7 +16,7 @@ import thumbGeacon from '../../content/docs/guides/Geacon/5.jpg';
 import thumbSolstice from '../../content/docs/guides/GeaconSolstice/img11.png';
 
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
-const guideModules = import.meta.glob('../../content/docs/guides-test/*.{md,mdx}', { eager: true });
+const guideModules = import.meta.glob('../../content/docs/guides/*.{md,mdx}', { eager: true });
 
 // Polaris, Solstice, Equinox: the products are named after the sky, so the
 // page is an observatory. The mascot is the sun, the products orbit it, and
@@ -50,7 +50,7 @@ const guides = Object.entries(guideModules)
     const filename = file.split('/').pop() ?? '';
     const slug = filename.replace(/\.(md|mdx)$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
     const title = module.frontmatter?.title || filename.replace(/\.(md|mdx)$/, '');
-    return { href: `${base}test/guides/${slug}/`, name: displayName(title), slug, no: slug.slice(0, 2), ...guideInfo[slug] };
+    return { href: `${base}guides/${slug}/`, name: displayName(title), slug, no: slug.slice(0, 2), ...guideInfo[slug] };
   })
   .filter((guide) => guide.group)
   .sort((a, b) => a.slug.localeCompare(b.slug));
@@ -308,7 +308,7 @@ const pageDescription = '自作キーボードのビルドガイド、製品の�
   </head>
   <body>
     <KonamiTheme />
-    <p class="test-banner">TEST / 試作公開　トップページの更新版です。ガイドのリンクは<a href={`${base}test/guides/`}>更新版ガイド</a>を開きます。<a href={base}>現在のトップページはこちら</a></p>
+    <p class="test-banner">TEST / 試作公開　トップページの更新版です。<a href={base}>現在のトップページはこちら</a></p>
 
     <header class="nav">
       <a class="brand" href={`${base}test/top/`}><span class="brand-mark" aria-hidden="true"></span><span>NAREHATE PLAYGROUND</span></a>
@@ -426,7 +426,7 @@ const pageDescription = '自作キーボードのビルドガイド、製品の�
     <footer class="site-footer">
       <span>© Narehate Playground / Custom keyboard build guides</span>
       <nav aria-label="関連リンク">
-        <a href={`${base}test/guides/91repositories/`}>リポジトリ一覧</a>
+        <a href={`${base}guides/91repositories/`}>リポジトリ一覧</a>
         <a href="https://te9no.booth.pm/">BOOTH</a>
         <a href="https://note.com/teporz">note</a>
         <a href="https://zenn.dev/te9no">Zenn</a>
