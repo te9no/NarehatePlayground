@@ -9,7 +9,6 @@ import thumbBerkut from '../../content/docs/guides/Berkut51/ffc03.jpg';
 import thumbAnanta from '../../content/docs/guides/SparAkashaAnanta/PXL_20260504_002013917.jpg';
 import thumbCornixTP from '../../content/docs/guides/CornixTP/012.jpg';
 import thumbMadula from '../../content/docs/guides/Madula/11-board-parts-overview.jpg';
-import thumbEquinox from '../../content/docs/guides/GeaconEquinox/16-case-buckle-installed.jpg';
 import thumbTrackball19 from '../../content/docs/guides/LowProfileTrackball19/03-sensor-lens-alignment.jpg';
 import thumbSolkatstice from '../../content/docs/guides/Solkatstice/img05.jpg';
 import thumbGeacon from '../../content/docs/guides/Geacon/5.jpg';
@@ -26,7 +25,7 @@ const guideInfo = {
   '20geaconpolaris': { group: 'keyboard', thumb: thumbPolaris, line: '左右にモジュールを載せられる46キーの分割キーボード', specs: ['46キー', 'Choc V2', '単4 Ni-MH ×2'] },
   '21berkut51': { group: 'keyboard', thumb: thumbBerkut, line: '中央にトラックボールを据えた、左右のキー部が動く一体型', specs: ['48キー', 'MX互換', '単4 Ni-MH ×1'] },
   '22sparakashaananta': { group: 'keyboard', thumb: thumbAnanta, line: 'MX・Choc V2・ALPSから選べる46キーの分割キーボード', specs: ['46キー', '左右にモジュール', '単3 Ni-MH ×2'] },
-  '25geaconequinox': { group: 'keyboard', thumb: thumbEquinox, line: '左手に光学ダイヤル、右手にトラックボールを備えた分割キーボード', specs: ['US 63／JIS 64キー', 'Choc V2', '単3 ×2'], href: `${base}guides/equinox/` },
+  '25geaconequinox': { group: 'keyboard', thumbSrc: `${base}guides/equinox/photos/16-case-buckle-installed.jpg`, href: `${base}guides/equinox/`, line: '左手に光学ダイヤル、右手にトラックボールを備えた分割キーボード', specs: ['US 63／JIS 64キー', 'Choc V2', '単3 ×2'], href: `${base}guides/equinox/` },
   '11marimo': { group: 'module', thumb: thumbMaRiMo, line: '6つのキーと3つのモジュールスロットを持つ入力デバイス' },
   '23cornixtp': { group: 'module', thumb: thumbCornixTP, line: 'Cornixにトラックパッドを足す中央ユニット' },
   '24madula': { group: 'module', thumb: thumbMadula, line: '左右のCornixをつなぐ、3キーとポインティングデバイスの中央ユニット。3Dモデル付きガイド', href: `${base}guides/madula/` },
@@ -52,6 +51,7 @@ const guides = Object.entries(guideModules)
     const title = module.frontmatter?.title || filename.replace(/\.(md|mdx)$/, '');
     return { href: `${base}guides/${slug}/`, name: displayName(title), slug, no: slug.slice(0, 2), ...guideInfo[slug] };
   })
+  .concat([{ name: 'GeaconEquinox', slug: '25geaconequinox', no: '25', ...guideInfo['25geaconequinox'] }])
   .filter((guide) => guide.group)
   .sort((a, b) => a.slug.localeCompare(b.slug));
 
