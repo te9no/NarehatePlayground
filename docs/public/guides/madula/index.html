@@ -55,6 +55,8 @@ li{margin:8px 0}
 body[data-variant=ulp] [data-only=choc],body[data-variant=choc] [data-only=ulp]{display:none!important}
 .view-link{font-size:12px;padding:5px 10px;margin:0 0 6px;background:#ebf3f4;color:#18586b;border:1px solid #bad1d8}
 .reading a{overflow-wrap:anywhere}
+.sponsor{background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:12px 18px;margin:0 0 18px;font-size:14px}
+.sponsor p{margin:4px 0}
 footer{font-size:12px;color:#6a7c86;margin:25px 0}
 /* viewer */
 .viewer-panel{position:sticky;top:18px;background:#172c3d;color:#e6f0f5;border-radius:10px;overflow:hidden}
@@ -106,6 +108,10 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
   <p><a href="../../cornix-firmware/">CornixTP・Madula ファームウェアガイド</a> · <a href="#firmware">書き込み</a> · <a href="#trouble">動かないとき</a></p>
 </header>
 <main class="shell">
+<aside class="sponsor" aria-label="協賛">
+  <p>Madulaの販売版では、PCBWayの協賛を受け、基板の製造と部品実装をお願いしました。届いた基板は、細かい部品まできれいに実装されていて、仕上がりに満足しています。製造前のレビューでは、確認が必要な箇所を写真付きで知らせてもらえたので、どこを直せばいいかが分かりやすく、ミスなく製造に進めました。ご協力いただいたPCBWayに感謝します。</p>
+  <p>PCBWay：<a href="https://www.pcbway.com/" target="_blank" rel="noopener">https://www.pcbway.com/</a></p>
+</aside>
 <div class="variant" role="group" aria-label="基板の版"><span>基板の版：</span><button type="button" data-v="choc">Choc V2版（最新）</button><button type="button" data-v="ulp">ULP版</button></div>
 <nav aria-label="組み立て工程" id="steps-nav"></nav>
 <div class="layout">
