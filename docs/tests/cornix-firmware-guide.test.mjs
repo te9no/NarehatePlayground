@@ -21,7 +21,7 @@ test('full recovery uses settings reset first and the selected normal firmware s
   const set = getFirmwareSet('trackball');
   assert.deepEqual(set.recovery[0], {
     role: '中央機器',
-    device: 'Madula Central（XIAO BLE）',
+    device: 'Madula Central（XIAO nRF52840）',
     reset: 'madula_factory_settings_reset.uf2',
     normal: 'madula_trackball.uf2',
   });

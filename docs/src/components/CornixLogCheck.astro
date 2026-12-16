@@ -1,0 +1,100 @@
+---
+const roles = [
+  { id: 'central', name: '中央機器', role: 'Central' },
+  { id: 'left', name: 'Cornix 左', role: 'Peripheral' },
+  { id: 'right', name: 'Cornix 右', role: 'Peripheral' },
+];
+---
+<p id="log-check-fallback">ログの自動診断にはJavaScriptが必要です。</p>
+<div id="log-check" hidden>
+  <p>片側が打てないときは、まず中央機器、次に反応しない側を調べます。1台だけでも診断できます。判定するのはログを採った時点の無線接続です。キーの入力やUSB出力は<a href="#diagnosis">入力テスト</a>で確認してください。</p>
+  <details>
+    <summary>ログの採り方・ポートの選び方</summary>
+    <ol>
+      <li>3台とも通常ファームで電源を入れたまま、調べる1台だけを通信対応のUSBケーブルでPCにつなぎます。リセットを2回押す必要はありません。</li>
+      <li>下でその機器を選び、対応するPC版ブラウザーで「USBログを読む」を押します。表示された一覧では、DYA Studio用ではなく<b>ZMKログ用のシリアルポート</b>を選んでください。どの機器か不明な場合はキャンセルしてください。</li>
+      <li>別のシリアル端末を使う場合は <b>115200 bps</b> で開き、10〜15秒ほど待って <code>LINK status</code> を含むログを貼り付けるか、テキストファイルで読み込みます。<b>1200 bpsはブートローダー起動用なので使わないでください。</b></li>
+      <li>何も出ない場合は使用ポート、USBケーブル、通常版ファームかどうかを確認。他のシリアル端末やStudioが同じポートを使っていれば、閉じてから再試行してください。ログがないだけでは故障と判断できません。</li>
+    </ol>
+    <p>現行の通常版は <code>LINK status</code> を約5秒ごとに出力します。左右のログはどちらも <code>peripheral</code> で、左右の特定には接続した実機の確認が必要です。
+      <a href="https://github.com/te9no/zmk-keyboard-cornix/blob/main/src/ble_link_monitor.c">判定に使うログの仕様</a></p>
+  </details>
+  <div class="console">
+    <fieldset id="log-role">
+      <legend>いま調べる機器</legend>
+      <div class="roles">
+        {roles.map(({id,name,role}) => <label>
+          <input type="radio" name="log-role" value={id} checked={id === 'central'} autocomplete="off"/>
+          <span>{name}<small>{role}</small></span>
+        </label>)}
+      </div>
+    </fieldset>
+    <div class="actions">
+      <button id="read-log" type="button" hidden>USBログを読む（12秒）</button>
+      <button id="stop-log" type="button" class="plain" hidden>読み取りを中止</button>
+      <small id="serial-info">USBからの直接読み取りにはWeb Serial対応のPC版ブラウザーが必要です。下の欄でも診断できます。</small>
+    </div>
+    <label for="log-text" id="log-label">中央機器のログを貼り付け</label>
+    <textarea id="log-text" autocomplete="off" autocapitalize="off" spellcheck="false" autocorrect="off" rows="4" maxlength="262145" placeholder="例：LINK status role=central connections=…"></textarea>
+    <div class="actions">
+      <button type="button" id="parse-log">貼り付けたログを診断</button>
+      <button type="button" id="file-log" class="plain">ファイルから診断</button>
+      <input type="file" id="log-file" accept=".log,.txt,text/plain" hidden/>
+      <small>UTF-8／1台ずつ、256 KiBまで</small>
+    </div>
+    <p role="status" id="log-status"></p>
+    <small>この診断はブラウザー内で完結します。機器へのコマンド送信や書き込みはしません。ログの原文は判定後に入力欄から消え、保存・送信されません。接続先のアドレスを含むため、原文は公開しないでください。</small>
+  </div>
+  <div id="log-findings" hidden>
+    <h3>ログの判定結果</h3>
+    <p>各機器の最後の診断を表示します。取得時刻が違うため、接続数だけで左右や故障箇所は断定できません。</p>
+    {roles.map(({id,name,role}) =>
+      <div data-log-role={id} data-name={name} class="finding" hidden>
+        <h4>{name} <small>{role}</small></h4>
+        <ul></ul>
+      </div>)}
+    <div class="actions">
+      <button id="copy-log" type="button" class="plain">判定結果だけコピー</button>
+      <small id="log-copy-status" role="status"></small>
+    </div>
+    <textarea id="log-copy-text" readonly hidden rows="4" aria-label="共有用の判定結果" autocomplete="off"></textarea>
+  </div>
+  <button type="button" id="clear-logs" class="plain">ログと結果をクリア</button>
+</div>
+<script>
+  import { setupLogCheck } from '../lib/cornix-log-input.mjs';
+  setupLogCheck();
+</script>
+<style>
+  #log-check *{box-sizing:border-box}
+  #log-check{font-size:14px;line-height:1.8;overflow-wrap:anywhere}
+  #log-check [hidden]{display:none}
+  p{margin:8px 0 16px}
+  details,.console,.finding{background:white;border:1px solid var(--line);border-radius:12px;margin-bottom:16px;padding:clamp(16px,2vw,24px)}
+  summary,label,legend{font-weight:bold}
+  a,summary{color:var(--green);text-underline-offset:3px}
+  ol{padding-left:1.4em}
+  fieldset{padding:0;margin:0;border:0;min-width:0}
+  .roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 18px}
+  .roles label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:10px 14px}
+  .roles label:has(input:checked){background:#edf4e4;border-color:#638251;box-shadow:inset 0 0 0 1px #638251}
+  .roles small{display:block;font:12px/1.6 Consolas,monospace}
+  input{accent-color:var(--green);margin:0}
+  small{font-size:13px;color:var(--muted)}
+  .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  #log-label{display:block;margin-top:18px}
+  textarea{display:block;font:13px/1.6 Consolas,monospace;background:#fcfcf9;border:1px solid #9baa9c;border-radius:8px;width:100%;margin:6px 0 12px;padding:10px;resize:vertical}
+  button{font:inherit;font-weight:bold;border:1px solid var(--green);color:white;background:var(--green);border-radius:8px;padding:8px 12px;min-height:44px}
+  button.plain{color:var(--green);background:white}
+  button,summary,.roles label{cursor:pointer}
+  button:disabled{opacity:.5;cursor:default}
+  :focus-visible{outline:3px solid #a76b20;outline-offset:3px}
+  #log-status{font-weight:bold;margin:12px 0}
+  #log-findings{margin:20px 0}
+  h3,h4{margin:0;font-size:18px}
+  .finding{border-left:4px solid #6f8d5b}
+  ul{padding:0;margin:0;list-style:none}
+  ul :global(li){padding-top:10px;margin-top:10px;border-top:1px solid var(--line)}
+  ul :global(strong){display:block}
+  @media(max-width:560px){.roles{grid-template-columns:1fr;gap:6px}.roles span{display:flex;justify-content:space-between;align-items:center;flex:1}}
+</style>

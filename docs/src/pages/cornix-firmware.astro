@@ -1,5 +1,7 @@
 ---
 import { publishedCentralOptions, firmwareUrl, getFirmwareSet } from '../lib/cornix-firmware-guide.mjs';
+import CornixLogCheck from '../components/CornixLogCheck.astro';
+import CornixDiagnostics from '../components/CornixDiagnostics.astro';
 import GoogleAnalytics from '../components/GoogleAnalytics.astro';
 import SocialMeta from '../components/SocialMeta.astro';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
@@ -12,10 +14,10 @@ const sourceRepo = 'https://github.com/te9no/zmk-keyboard-cornix';
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="CornixTP・Madulaと左右Cornixへ書き込むファームウェア、接続復旧の順序を確認するガイド。" />
+  <meta name="description" content="CornixTP・Madulaと左右Cornixへ書き込むファームウェア、中央・左右のログ自動診断と入力テスト、接続復旧のガイド。" />
   <title>CornixTP・Madula ファームウェアガイド</title>
   <link rel="icon" href={`${base}favicon.png`} />
-  <SocialMeta title="CornixTP・Madula ファームウェアガイド" description="CornixTP・Madulaと左右Cornixへ書き込むファームウェア、接続復旧の順序を確認するガイド。" />
+  <SocialMeta title="CornixTP・Madula ファームウェアガイド" description="CornixTP・Madulaと左右Cornixへ書き込むファームウェア、中央・左右のログ自動診断と入力テスト、接続復旧のガイド。" />
   <GoogleAnalytics />
 </head>
 <body>
@@ -26,16 +28,16 @@ const sourceRepo = 'https://github.com/te9no/zmk-keyboard-cornix';
       <p class="eyebrow">CORNIX FIRMWARE GUIDE</p>
       <h1>3台の役割を合わせて、<br />迷わず書き込む。</h1>
       <p class="lead">CornixTPまたはMadulaは、左右のCornixと中央機器の3台で動きます。使用する中央機器を選ぶと、必要なUF2ファイルと書き込み先を、通常の更新と接続復旧に分けて確認できます。</p>
-      <nav aria-label="ページ内目次"><a href="#choose">ファイルを確認</a><a href="#write">通常の書き込み</a><a href="#recovery">接続をやり直す</a></nav>
-      <p class="notice">このページはファイルの選択と手順を案内します。ブラウザーから機器への書き込みや設定消去は行いません。</p>
+      <nav aria-label="ページ内目次"><a href="#choose">ファイルを確認</a><a class="test-link" href="#logs">ログを自動診断</a><a href="#diagnosis">キー・方向テスト</a><a href="#write">通常の書き込み</a><a href="#recovery">全設定の消去</a></nav>
+      <p class="notice">片側が打てない、ポインターの向きが違うときは、まず自動診断を。ブラウザーから機器への書き込みや設定消去は行いません。</p>
     </section>
 
     <section class="topology" aria-labelledby="topology-title">
       <p class="eyebrow">HOW IT CONNECTS</p><h2 id="topology-title">PCがつなぐ相手は、中央機器。</h2>
       <div class="diagram" role="img" aria-label="Cornix左とCornix右が中央機器へ接続し、中央機器がパソコンへ接続する構成">
-        <div><b>Cornix 左</b><small>Peripheral</small></div><i aria-hidden="true">↔</i><div class="central"><b>中央機器</b><small id="diagram-central">{initial.central.name}</small></div><i aria-hidden="true">↔</i><div><b>Cornix 右</b><small>Peripheral</small></div><i class="to-pc" aria-hidden="true">→</i><div class="pc"><b>PC</b><small>中央機器を無線で登録</small></div>
+        <div><b>Cornix 左</b><small>Peripheral</small></div><i aria-hidden="true">↔</i><div class="central"><b>中央機器</b><small id="diagram-central">{initial.central.name}</small></div><i aria-hidden="true">↔</i><div><b>Cornix 右</b><small>Peripheral</small></div><i class="to-pc" aria-hidden="true">→</i><div class="pc"><b>PC</b><small>中央機器をUSBまたは無線で接続</small></div>
       </div>
-      <p>PCは左右へ直接つなぐのではなく、使用する<strong>CornixTPまたはMadulaの中央機器</strong>を無線で登録します。</p>
+      <p>PCは左右へ直接つなぐのではなく、使用する<strong>CornixTPまたはMadulaの中央機器</strong>にUSBまたは無線で接続します。</p>
     </section>
 
     <section id="choose">
@@ -51,6 +53,16 @@ const sourceRepo = 'https://github.com/te9no/zmk-keyboard-cornix';
       </div>
     </section>
 
+    <section id="logs" aria-labelledby="logs-title">
+      <p class="eyebrow">CONNECTION LOG</p><h2 id="logs-title">中央と左右の接続ログを自動診断。</h2>
+      <CornixLogCheck />
+    </section>
+
+    <section id="diagnosis" aria-labelledby="diagnosis-title">
+      <p class="eyebrow">INPUT CHECK</p><h2 id="diagnosis-title">左右のキーとポインターを自動診断。</h2>
+      <CornixDiagnostics />
+    </section>
+
     <section id="write">
       <p class="eyebrow">02 / WRITE</p><h2>通常の書き込みは、1台ずつ。</h2>
       <ol class="steps">
@@ -64,7 +76,8 @@ const sourceRepo = 'https://github.com/te9no/zmk-keyboard-cornix';
     </section>
 
     <section id="recovery" class="recovery">
-      <p class="eyebrow">03 / RECOVERY</p><h2>設定を消して、最初からつなぎ直す。</h2>
+      <p class="eyebrow">03 / RECOVERY</p><h2>最終手段：3台の設定をすべて消す。</h2>
+      <p>片側が打てないときは、先に<a href="#diagnosis">入力を自動診断</a>。MadulaにはPCとの登録を残して左右との接続をやり直す方法もあります。ポインターの方向を直すために全消去する必要はありません。</p>
       <p class="warning"><b>この手順では、3台の接続登録、PCプロファイル、保存したキー設定などが消えます。</b><br />通常の書き込みとは別の復旧手順です。必要な設定を控え、下の6ファイルをすべて用意してから始めてください。</p>
       <div class="table-wrap" tabindex="0" role="region" aria-label="設定消去と復帰に使うファームウェア一覧"><table><thead><tr><th scope="col">書き込み先</th><th scope="col">① 設定を消す</th><th scope="col">② 元に戻す</th></tr></thead><tbody id="recovery-files">{initial.recovery.map((row) => <tr><th scope="row">{row.role}<small>{row.device}</small></th><td><a href={firmwareUrl(row.reset)} download>{row.reset}</a></td><td><a href={firmwareUrl(row.normal)} download>{row.normal}</a></td></tr>)}</tbody></table></div>
       <ol class="steps reset-steps">
@@ -102,5 +115,6 @@ const sourceRepo = 'https://github.com/te9no/zmk-keyboard-cornix';
 </script>
 <style>
   :root{font-family:"Yu Gothic","Hiragino Kaku Gothic ProN",sans-serif;color:#203c36;background:#f5f5ee;font-synthesis:none;--green:#285a46;--line:#d6ded2;--muted:#5d6d64;--orange:#9c4b20}*{box-sizing:border-box}body{margin:0}a{color:var(--green);text-underline-offset:4px}:focus-visible{outline:3px solid #a76b20;outline-offset:4px}header,main{max-width:1120px;margin:auto}header{padding:22px 26px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);gap:16px}header a{font-weight:bold;text-decoration:none;font-size:13px}header span{font:10px Consolas,monospace;border:1px solid #ceb283;border-radius:5px;padding:6px 9px;color:#79521e}main{padding:0 26px}.skip{position:absolute;top:-100px;left:10px;background:#fff;padding:14px;z-index:10}.skip:focus{top:10px}section{padding:54px 0;border-bottom:1px solid var(--line);scroll-margin-top:18px}.hero{padding-top:65px}.eyebrow{font:11px Consolas,monospace;letter-spacing:.16em;color:#5b765e;margin:0 0 16px}h1{font-size:clamp(34px,5vw,58px);line-height:1.35;letter-spacing:-.035em;margin:0 0 23px}h2{font-size:clamp(25px,3.2vw,35px);line-height:1.5;margin:0 0 18px}h3{font-size:20px;line-height:1.6;margin:0}p,li{font-size:14px;line-height:2}.lead{font-size:17px;color:#4f6258;max-width:760px}nav{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0}nav a{background:#fff;border:1px solid #c6d2c2;border-radius:7px;padding:11px 16px;text-decoration:none;font-weight:bold;font-size:13px}.notice,.fine{font-size:12px;color:var(--muted)}.topology{padding-top:40px}.diagram{display:grid;grid-template-columns:1fr auto 1.2fr auto 1fr;gap:12px;align-items:center;margin:25px 0}.diagram div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px;text-align:center}.diagram .central{background:#eaf2df;border-color:#9db38b}.diagram .pc{grid-column:3;position:relative;margin-top:20px}.diagram .to-pc{grid-column:3;transform:rotate(90deg);height:10px}.diagram b,.diagram small{display:block}.diagram small{font-size:10px;color:var(--muted);margin-top:7px;line-height:1.6}fieldset{border:0;padding:0;margin:26px 0}legend{font-weight:bold;font-size:13px;margin-bottom:12px}.current-central{display:grid;grid-template-columns:160px 1fr;gap:6px 20px;background:#edf4e4;border:1px solid #9eb68e;border-radius:9px;padding:18px;margin:26px 0}.current-central span{grid-row:1/3;font-size:11px;color:var(--muted);align-self:center}.current-central strong{font-size:15px}.current-central small{font-size:11px;color:var(--muted)}.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.choices label{position:relative;background:#fff;border:1px solid var(--line);border-radius:9px;padding:17px 40px 17px 17px;cursor:pointer}.choices label:has(input:checked){background:#edf4e4;border-color:#638251;box-shadow:inset 0 0 0 1px #638251}.choices input{position:absolute;right:14px;top:18px;accent-color:var(--green)}.choices strong,.choices small{display:block}.choices strong{font-size:14px}.choices small{font-size:11px;color:var(--muted);margin-top:7px}.file-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px}.card-heading{display:flex;justify-content:space-between;gap:20px;align-items:start;margin-bottom:18px}.card-heading>a{font-size:12px;white-space:nowrap}.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:#fff}table{border-collapse:collapse;width:100%;min-width:670px;text-align:left;font-size:12px}th,td{padding:15px;border-bottom:1px solid #e2e7df;line-height:1.7}thead{background:#edf2e8;color:#526158}tbody th{width:145px}td:last-child{font-family:Consolas,monospace}.steps{list-style:none;padding:0;margin:28px 0;counter-reset:step}.steps li{counter-increment:step;display:grid;grid-template-columns:42px 230px 1fr;gap:15px;padding:20px 0;border-bottom:1px solid var(--line);align-items:start}.steps li::before{content:counter(step,decimal-leading-zero);font:13px Consolas,monospace;color:var(--green);background:#e9f0e2;border-radius:50%;width:36px;height:36px;display:grid;place-items:center}.steps b,.steps span{display:block}.steps span{font-size:13px;color:var(--muted);line-height:1.9}.callout{background:#e9f0e3;border-left:4px solid #6f8d5b;padding:18px 23px;border-radius:5px}.callout p{margin:5px 0 0;font-size:13px}.recovery{border-top:5px solid #d8b178}.warning{background:#fff1df;border:1px solid #e3b47d;border-radius:8px;padding:18px 20px;color:#5b3723}.reset-steps li::before{background:#fff0de;color:var(--orange)}details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:0 20px;margin-top:25px}summary{cursor:pointer;font-weight:bold;padding:18px 0;font-size:13px}details p{font-size:12px;color:var(--muted)}code{overflow-wrap:anywhere}.trouble{padding-top:42px}footer{display:flex;justify-content:space-between;gap:25px;align-items:center;padding:30px 0}footer p,footer a{font-size:11px}footer p{color:var(--muted)}footer a{white-space:nowrap}
+  .test-link{background:var(--green);color:white;border-color:var(--green)}
   @media(max-width:720px){header,main{padding-left:16px;padding-right:16px}.hero{padding-top:42px}.lead{font-size:15px}.choices{grid-template-columns:1fr}.diagram{grid-template-columns:1fr auto 1fr;gap:7px}.diagram div{padding:14px 8px}.diagram .central{grid-column:3}.diagram>i:nth-of-type(2){display:none}.diagram>div:nth-of-type(3){grid-column:1;grid-row:2}.diagram .to-pc{display:block;grid-column:2;grid-row:2;transform:none;height:auto}.diagram .pc{grid-column:3;grid-row:2;margin:0}.steps li{grid-template-columns:38px 1fr;gap:10px}.steps li span{grid-column:2}.file-card{padding:17px}.card-heading{display:block}.card-heading>a{display:inline-block;margin-top:12px}footer{display:block}}
 </style>

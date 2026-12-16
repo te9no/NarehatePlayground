@@ -1,0 +1,137 @@
+---
+import { publishedCentralOptions, firmwareUrl, peripheralFirmware } from '../lib/cornix-firmware-guide.mjs';
+import { testKeys, directions } from '../lib/cornix-diagnostics.mjs';
+const source = 'https://github.com/te9no/zmk-keyboard-cornix';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
+---
+<p id="input-check-fallback">自動診断にはJavaScriptが必要です。まず中央機器だけをPCにUSBでつなぎ、左右の電源と入力を確認してください。</p>
+<div id="input-check" hidden>
+  <div class="device">
+    <label for="check-device">中央機器</label>
+    <select id="check-device" autocomplete="off">
+      {publishedCentralOptions.map(option => <option value={option.id}>{option.name}</option>)}
+    </select>
+    <small>上のファイル選択と連動します。機種を変えると結果はクリアされます。</small>
+  </div>
+  <p>3台の電源を入れ、中央機器をつないだPCで試してください。ブラウザーは入力元を区別できません。他のキーボードやマウスは使わず、調べたい項目だけ試せます。スマホで見ている場合は、それぞれの「手動で入力」からPCでの結果を選べます。</p>
+  <div class="checks">
+    <div class="panel">
+      <h3>片側だけ打てない</h3>
+      <p>「キーを調べる」を押し、左右のキーを順に1回ずつ押してください。反応しないキーがあっても、4つ試したら「判定する」を押します。</p>
+      <div class="halves" aria-live="polite">
+        {Object.entries(testKeys).map(([side, keys]) =>
+          <div>{side === 'left' ? '左' : '右'}{keys.map(key => <kbd data-code={'Key' + key}>{key}</kbd>)}</div>)}
+      </div>
+      <div class="actions">
+        <button id="check-keys" type="button" aria-describedby="key-state">キーを調べる</button>
+        <button id="finish-keys" type="button" class="plain" disabled>判定する</button>
+      </div>
+      <small id="key-state" role="status">標準配列の基本レイヤー用。キーの割り当てを変えた方は手動で入力してください。</small>
+      <details>
+        <summary>手動で入力：左右のキー</summary>
+        <p>PCのテキストエディターで左右の文字キーを複数試した結果を選びます。</p>
+        <select id="manual-keys" aria-label="左右の入力結果" autocomplete="off">
+          <option value="">結果を選ぶ</option><option value="left">左だけ入力できない</option>
+          <option value="right">右だけ入力できない</option><option value="both">左右とも入力できる</option>
+          <option value="neither">左右とも入力できない</option><option value="partial">一部のキーだけ反応しない</option>
+        </select>
+      </details>
+      <div class="result" id="key-result" role="status" hidden>
+        <strong></strong><p></p>
+        <p id="tps-help" hidden>解決しないときは<a href={base + 'guides/23cornixtp/'}>CornixTPガイドの「8. 動かないときの確認」</a>へ。PCとの接続だけを消去する手順は左右の復旧用ではありません。</p>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>ポインターの向きが違う</h3>
+      <p>中央のボタンをクリックして、<b id="pointer-name">ポインティング機器</b>だけで矢印の方向に動かします。次の方向は中央に戻ってもう一度クリック。画面のスワイプは判定しません。</p>
+      <div id="pad">
+        <button id="measure" type="button" aria-describedby="pointer-state">→ 右へ</button>
+      </div>
+      <small id="pointer-state" role="status">右へ動かしたときと、上へ動かしたときの2回で判定します。</small>
+      <details>
+        <summary>手動で入力：動かない・方向を選ぶ</summary>
+        <p>指で操作した方向に対し、画面上でポインターが実際に動いた方向を選びます。</p>
+        <div class="actions">
+          {['右', '上'].map((axis, i) =>
+            <label>{axis}へ操作 → <select id={'manual-axis-' + i} autocomplete="off"><option value="">選択</option>
+              {Object.entries(directions).map(([id, name]) => <option value={id}>{name}</option>)}
+            </select></label>)}
+        </div>
+      </details>
+      <div class="result" id="pointer-result" role="status" hidden>
+        <strong></strong><p></p>
+        <p id="tb-help" hidden>標準版は取り付け方向を補正した後でStudioの調整を適用します。
+          <a href="https://studio.dya.cormoran.works/">DYA Studio</a>で既存の方向設定を控え、追加の反転・軸入れ替えがあれば元に戻して再テストしてください。
+          改善しなければ <code>madula_trackball.uf2</code> を使用したかと、モジュールの取り付け向きを確認。抜き差しの前にUSBと電池を外し、無理に逆挿ししないでください。
+          <a href={source + '/blob/main/snippets/madula-dya-trackball/madula-dya-trackball.overlay'}>補正の仕様</a>
+        </p>
+      </div>
+    </div>
+  </div>
+  <details id="split-help" hidden>
+    <summary>Madulaで片側がまだ反応しない：PCの登録を残して左右をつなぎ直す</summary>
+    <p><strong>電源・距離・割り当て・3台の通常ファームを確認しても直らない場合だけ。</strong> MadulaのPCとの登録は残りますが、左右両方との接続情報と、左右のCornixに保存された設定は消えます。片側だけではなく左右を1組として扱います。</p>
+    <p>必要な設定を控え、同じ配布版の下記6ファイルをすべて用意してください。対象機器が不明なら書き込まずに相談してください。</p>
+    <ol>
+      <li>左右の電源を切る。以降は1台ずつ、<a href="#write">通常の書き込み</a>のUSB接続・リセット2回・コピーの手順を使います。</li>
+      <li>Madulaに <a download href={firmwareUrl('madula_split_bond_reset.uf2')}>madula_split_bond_reset.uf2</a> を書き込み、再起動後<b>6秒以上</b>待ちます。</li>
+      <li>Madulaに選択中の通常版 <a id="central-restore" download></a> を書き戻します。</li>
+      <li>左に <a download href={firmwareUrl('cornix_left_bond_reset.uf2')}>cornix_left_bond_reset.uf2</a>、右に <a download href={firmwareUrl('cornix_right_bond_reset.uf2')}>cornix_right_bond_reset.uf2</a> を各1回書き、設定消去が終わるまで待ちます。</li>
+      <li>左に <a download href={firmwareUrl(peripheralFirmware[0].normal)}>{peripheralFirmware[0].normal}</a>、右に <a download href={firmwareUrl(peripheralFirmware[1].normal)}>{peripheralFirmware[1].normal}</a> を書き戻し、3台を同時に起動して再テストします。</li>
+    </ol>
+    <p>復旧用のまま使わず、必ず通常版に戻してください。改善しない場合は消去を繰り返さず、結果を添えてご相談ください。<a href={source + '#ペアリング復旧'}>配布元の復旧手順</a></p>
+  </details>
+  <div id="diagnosis-report" hidden>
+    <label for="observations">問い合わせ用メモ</label>
+    <textarea id="observations" rows="3" readonly autocomplete="off"></textarea>
+    <div class="actions">
+      <button id="copy-result" class="plain" type="button">結果をコピー</button>
+      <button id="clear-result" class="plain" type="button">やり直す</button>
+      <small id="copy-state" role="status"></small>
+    </div>
+  </div>
+  <p class="privacy">この診断は、指定したキーの反応とポインターの移動方向だけをブラウザー内で判定します。入力内容の保存・送信、機器の読み書きはしません。LEDの色・点滅回数や消灯だけで故障とは判断できません。</p>
+</div>
+
+<script>
+  import { setupInputCheck } from '../lib/cornix-input-test.mjs';
+  setupInputCheck();
+</script>
+
+<style>
+  #input-check *{box-sizing:border-box}
+  #input-check{font-size:14px;line-height:1.8;overflow-wrap:anywhere}
+  #input-check [hidden]{display:none}
+  .device,.actions,.halves{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .device label,#diagnosis-report label{font-weight:bold}
+  .checks{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .panel,#diagnosis-report,details#split-help{background:white;padding:clamp(16px,2vw,24px);border-radius:12px;border:1px solid var(--line);min-width:0}
+  h3{font-size:19px;margin:0}
+  select,button,textarea{font:inherit;color:inherit;border:1px solid #9baa9c;border-radius:8px;padding:8px 12px;background:white;min-height:44px;max-width:100%}
+  button,summary,select{cursor:pointer}
+  button{background:var(--green);color:white;border-color:var(--green);font-weight:bold}
+  button.plain{color:var(--green);background:white}
+  button:disabled{cursor:default;opacity:.5}
+  :focus-visible,#check-keys.active{outline:3px solid #a76b20;outline-offset:3px}
+  #check-keys{min-width:118px}
+  #measure{min-width:135px}
+  .halves{background:#f5f5ee;border-radius:9px;min-height:104px;justify-content:center;gap:10px 28px;padding:12px 4px;margin-bottom:16px}
+  kbd{display:inline-block;font:bold 18px/36px monospace;border:1px solid #bdc7b9;border-bottom-width:3px;border-radius:7px;background:#fff;padding:0 10px;margin-left:5px}
+  kbd.hit{background:#284f3c;color:white;border-color:#153628}
+  kbd.hit::before{content:'✓';font-size:11px;position:absolute;margin:-10px 0 0 -8px}
+  #pad{height:156px;display:grid;place-items:center;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat,linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat,#f5f5ee;border-radius:9px}
+  #pad.active{box-shadow:inset 0 0 0 2px #a76b20}
+  small,.privacy{display:block;font-size:13px;color:var(--muted)}
+  .panel small{margin-top:12px}
+  details,.result,#diagnosis-report{margin-top:16px}
+  summary{font-weight:bold;color:var(--green);padding:8px 0}
+  .result{border-left:3px solid #6f8d5b;background:#edf4e4;padding:12px 14px}
+  .result p{margin:5px 0 0}
+  a{color:var(--green);text-underline-offset:3px}
+  #split-help{border-color:#d8b178}
+  #split-help summary{color:#883b18}
+  ol{padding-inline-start:1.5em}
+  li{margin:8px 0}
+  textarea{width:100%;display:block;margin:6px 0 14px;resize:vertical;line-height:1.5}
+  @media(max-width:760px){.checks{grid-template-columns:minmax(0,1fr)}.device select{width:100%}.halves{min-height:78px}}
+</style>
