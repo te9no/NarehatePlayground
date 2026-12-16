@@ -1,4 +1,5 @@
 ---
+import CornixVerdict from "./CornixVerdict.astro";
 const roles = [
   { id: 'central', name: '中央機器', role: 'Central' },
   { id: 'left', name: 'Cornix 左', role: 'Peripheral' },
@@ -56,11 +57,24 @@ const roles = [
   </div>
   <div id="log-findings" hidden>
     <h3>ログの判定結果</h3>
-    <p>各機器の最後の診断を表示します。取得時刻が違うため、接続数だけで左右や故障箇所は断定できません。</p>
+    <p>判定は分割無線のみ。中央は子機2台、左右は中央1台が目安です。ホスト（PC）やキー入力、センサーの状態は別です。</p>
+    <div class="finding">
+      <h4>3台の照合</h4>
+      <CornixVerdict id="split-verdict" />
+      <label class="compare" id="compare-label" hidden>
+        <input type="checkbox" id="compare-confirm" autocomplete="off"/>
+        <span>3台をつないだまま、接続を切り替えず、おおむね2分以内に続けて採ったログです。</span>
+      </label>
+      <p><a href="#diagnosis">左右のキーとポインターも調べる</a></p>
+    </div>
     {roles.map(({id,name,role}) =>
       <div data-log-role={id} data-name={name} class="finding" hidden>
         <h4>{name} <small>{role}</small></h4>
-        <ul></ul>
+        <CornixVerdict id={'log-verdict-' + id} />
+        <details data-evidence-details hidden>
+          <summary>ログから読み取った情報</summary>
+          <ul></ul>
+        </details>
       </div>)}
     <div class="actions">
       <button id="copy-log" type="button" class="plain">判定結果だけコピー</button>
@@ -81,10 +95,10 @@ const roles = [
   p{margin:8px 0 16px}
   details,.console,.finding{background:white;border:1px solid var(--line);border-radius:12px;margin-bottom:16px;padding:clamp(16px,2vw,24px)}
   .port-tip,.memo{background:#edf4e4;border-radius:8px;padding:10px 14px}
+  details li+li{margin-top:8px}
   summary,label,legend{font-weight:bold}
   a,summary{color:var(--green);text-underline-offset:3px}
   ol{padding-left:1.4em}
-  details li+li{margin-top:8px}
   fieldset{padding:0;margin:0;border:0;min-width:0}
   .roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 18px}
   .roles label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:10px 14px}
@@ -101,6 +115,10 @@ const roles = [
   button:disabled{opacity:.5;cursor:default}
   :focus-visible{outline:3px solid #a76b20;outline-offset:3px}
   #log-status{font-weight:bold;margin:12px 0}
+  .compare{display:flex;align-items:flex-start;gap:8px;font-weight:normal}
+  .compare input{margin-top:6px}
+  [data-evidence-details]{padding:8px 12px;margin:0}
+  .finding p:last-child{margin-bottom:0}
   #log-findings{margin:20px 0}
   h3,h4{margin:0;font-size:18px}
   .finding{border-left:4px solid #6f8d5b}

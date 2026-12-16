@@ -1,4 +1,5 @@
 ---
+import CornixVerdict from "./CornixVerdict.astro";
 import { publishedCentralOptions, firmwareUrl, peripheralFirmware } from '../lib/cornix-firmware-guide.mjs';
 import { testKeys, directions } from '../lib/cornix-diagnostics.mjs';
 const source = 'https://github.com/te9no/zmk-keyboard-cornix';
@@ -36,8 +37,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
           <option value="neither">左右とも入力できない</option><option value="partial">一部のキーだけ反応しない</option>
         </select>
       </details>
-      <div class="result" id="key-result" role="status" hidden>
-        <strong></strong><p></p>
+      <CornixVerdict id="key-result" />
+      <div id="key-extra" hidden>
         <p id="tps-help" hidden>解決しないときは<a href={base + 'guides/23cornixtp/'}>CornixTPガイドの「8. 動かないときの確認」</a>へ。PCとの接続だけを消去する手順は左右の復旧用ではありません。</p>
       </div>
     </div>
@@ -58,19 +59,16 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
             </select></label>)}
         </div>
       </details>
-      <div class="result" id="pointer-result" role="status" hidden>
-        <strong></strong><p></p>
-        <p id="tb-help" hidden>標準版は取り付け方向を補正した後でStudioの調整を適用します。
-          <a href="https://studio.dya.cormoran.works/">DYA Studio</a>で既存の方向設定を控え、追加の反転・軸入れ替えがあれば元に戻して再テストしてください。
-          改善しなければ <code>madula_trackball.uf2</code> を使用したかと、モジュールの取り付け向きを確認。抜き差しの前にUSBと電池を外し、無理に逆挿ししないでください。
-          <a href={source + '/blob/main/snippets/madula-dya-trackball/madula-dya-trackball.overlay'}>補正の仕様</a>
-        </p>
-      </div>
+      <CornixVerdict id="pointer-result" />
+      <p id="tb-help" hidden><a href="https://studio.dya.cormoran.works/">DYA Studioを開く</a> ／
+        <a href={source + '/blob/main/snippets/madula-dya-trackball/madula-dya-trackball.overlay'}>補正の仕様</a>。
+        モジュールを抜き差しする前にUSBと電池を外し、無理に逆挿ししないでください。
+      </p>
     </div>
   </div>
   <details id="split-help" hidden>
     <summary>Madulaで片側がまだ反応しない：PCの登録を残して左右をつなぎ直す</summary>
-    <p><strong>電源・距離・割り当て・3台の通常ファームを確認しても直らない場合だけ。</strong> MadulaのPCとの登録は残りますが、左右両方との接続情報と、左右のCornixに保存された設定は消えます。片側だけではなく左右を1組として扱います。</p>
+    <p><strong>ログで分割接続の不足が続き、電源・距離・割り当て・3台の通常ファームを確認しても直らない場合だけ。</strong> 分割接続が揃っている場合は、消去せずキーの配列やスイッチを確認します。 MadulaのPCとの登録は残りますが、左右両方との接続情報と、左右のCornixに保存された設定は消えます。片側だけではなく左右を1組として扱います。</p>
     <p>必要な設定を控え、同じ配布版の下記6ファイルをすべて用意してください。対象機器が不明なら書き込まずに相談してください。</p>
     <ol>
       <li>左右の電源を切る。以降は1台ずつ、<a href="#write">通常の書き込み</a>のUSB接続・リセット2回・コピーの手順を使います。</li>
@@ -123,10 +121,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
   #pad.active{box-shadow:inset 0 0 0 2px #a76b20}
   small,.privacy{display:block;font-size:13px;color:var(--muted)}
   .panel small{margin-top:12px}
-  details,.result,#diagnosis-report{margin-top:16px}
+  details,#diagnosis-report{margin-top:16px}
   summary{font-weight:bold;color:var(--green);padding:8px 0}
-  .result{border-left:3px solid #6f8d5b;background:#edf4e4;padding:12px 14px}
-  .result p{margin:5px 0 0}
   a{color:var(--green);text-underline-offset:3px}
   #split-help{border-color:#d8b178}
   #split-help summary{color:#883b18}

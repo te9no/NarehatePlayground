@@ -1,17 +1,7 @@
 import { getFirmwareSet, firmwareUrl } from './cornix-firmware-guide.mjs';
 import { testKeys, directions, keyFinding, direction, pointerFinding, offerSplitRecovery } from './cornix-diagnostics.mjs';
 
-const keyTitles = {
-  left: '左からの入力を確認できません', right: '右からの入力を確認できません',
-  both: '左右の入力を確認しました', neither: '両側とも入力を確認できません',
-  partial: '反応しなかったキーがあります',
-};
-const pointerTitles = {
-  ok: '右・上とも操作どおりです', both: '左右・上下とも逆です',
-  horizontal: '左右が逆です', vertical: '上下が逆です',
-  swapped: '縦と横の軸が入れ替わっています', missing: '動かない方向があります',
-  retry: '同じ軸に動きました。再測定してください',
-};
+import { keyHint, pointerHint, publishKeys, renderResult, resultText } from './cornix-results.mjs';
 
 export function setupInputCheck() {
   const byId = id => document.getElementById(id);
@@ -41,12 +31,6 @@ export function setupInputCheck() {
     report.value = lines.length ? [getFirmwareSet(device.value).central.name, ...lines].join('\n') : '';
     byId('copy-state').textContent = '';
   }
-  function result(id, title, detail) {
-    const box = byId(id);
-    box.querySelector('strong').textContent = title;
-    box.querySelector('p').textContent = detail;
-    box.hidden = false;
-  }
   function stopKeys() {
     if (!listening) return;
     listening = false;
@@ -63,28 +47,23 @@ export function setupInputCheck() {
     keys.textContent = 'キーを調べる';
     keyStatus.textContent = keyIntro;
     byId('key-result').hidden = true;
+    byId('key-extra').hidden = true;
+    publishKeys('');
     split.open = false;
     split.hidden = true;
     findings.keys = '';
     updateReport();
   }
   function showKeys(finding, counts) {
-    const half = finding === 'left' ? '左' : '右';
-    const details = {
-      left: '', right: '',
-      neither: '中央機器をデータ通信対応のUSBケーブルでPCに直接つなぎ、出力先をUSBにして再確認します。ポインターが動くなら、左右の電源と通常版ファームを確認。左右を直接PCに登録する必要はありません。',
-      partial: 'キーの割り当てとレイヤーを確認。別の文字キーでも試し、同じ1キーだけならスイッチやキーマップから調べます。接続設定は消さないでください。',
-      both: '試したキーの入力が届いています。ポインターだけの問題なら、左右の接続を消さずに方向を調べてください。',
-    };
-    const oneSide = finding === 'left' || finding === 'right';
-    const advice = oneSide
-      ? half + 'の電源・充電とキー割り当てを確認。中央機器は1台だけにし、左右を近づけて3台とも電源を入れ直します。次に上の3ファイルと左右の書き込み先を照合。別の文字キーでも試し、PCとの接続登録は残してください。'
-      : details[finding];
-    result('key-result', keyTitles[finding], advice);
-    byId('tps-help').hidden = !oneSide || device.value !== 'tps43';
+    const result = keyHint(finding, counts);
+    renderResult(byId('key-result'), result);
+    const tps = (finding === 'left' || finding === 'right') && device.value === 'tps43';
+    byId('key-extra').hidden = !tps;
+    byId('tps-help').hidden = !tps;
     split.open = false;
     split.hidden = !offerSplitRecovery(device.value, finding);
-    findings.keys = (counts ? '自動：' + counts : '手動：') + keyTitles[finding];
+    findings.keys = resultText('キー入力（' + (counts ? '自動' : '手動') + '）', result);
+    publishKeys(finding === 'neither' && counts ? '' : finding);
     updateReport();
   }
   function finishKeys() {
@@ -139,6 +118,7 @@ export function setupInputCheck() {
     measure.textContent = '→ 右へ';
     pointerStatus.textContent = pointerIntro;
     byId('pointer-result').hidden = true;
+    byId('tb-help').hidden = true;
     findings.pointer = '';
     updateReport();
   }
@@ -148,19 +128,13 @@ export function setupInputCheck() {
     const observed = '右へ → ' + (directions[x] || '未測定') + ' ／ 上へ → ' + (directions[y] || '未測定');
     pointerStatus.textContent = observed;
     byId('pointer-result').hidden = true;
+    byId('tb-help').hidden = true;
     findings.pointer = '';
-    if (finding === 'pending') return updateReport();
-    const hints = {
-      ok: '今回の操作で方向のずれは見られません。',
-      retry: '他のポインティング機器から手を離し、2回とも指定された方向だけに動かしてください。',
-      missing: 'キー入力が届くか、使用中のモジュールと中央機器用のファームが一致するかを確認します。配線を確認するときはUSBと電池を外してください。',
-    };
-    const tb = device.value === 'trackball' && !hints[finding];
-    byId('tb-help').hidden = !tb;
-    result('pointer-result', pointerTitles[finding], hints[finding] ||
-      (tb ? '左右のキー接続を消去せず、ポインターの設定から調べます。' :
-        '再測定して同じなら、中央機器の種類と通常版のファイル名、ポインターの方向設定を確認します。左右の登録は消さないでください。'));
-    findings.pointer = mode + '：' + observed + '　' + pointerTitles[finding];
+    const tb = device.value === 'trackball';
+    byId('tb-help').hidden = !tb || !['both', 'horizontal', 'vertical', 'swapped'].includes(finding);
+    const result = pointerHint(finding, observed, tb);
+    renderResult(byId('pointer-result'), result);
+    if (finding !== 'pending') findings.pointer = resultText('ポインター（' + mode + '）', result);
     updateReport();
   }
   measure.addEventListener('click', event => {

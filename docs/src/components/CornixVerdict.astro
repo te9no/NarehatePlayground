@@ -1,0 +1,30 @@
+---
+const { id } = Astro.props;
+---
+<div id={id} class="verdict" role="status" hidden>
+  <span class="pill" data-badge></span>
+  <strong data-symptom></strong>
+  <dl>
+    <dt>確認できたこと</dt><dd data-evidence></dd>
+    <dt>見立て・原因候補</dt><dd data-cause></dd>
+    <dt>対策</dt><dd><ol data-steps></ol></dd>
+  </dl>
+</div>
+<style>
+  .verdict{background:#f2f5f1;border:1px solid #cbd7cf;border-inline-start:4px solid #5d7468;border-radius:8px;padding:12px 15px;margin:12px 0}
+  .verdict[hidden]{display:none}
+  .verdict[data-state="normal"]{background:#edf4e4;border-inline-start-color:#558044}
+  .verdict[data-state="abnormal"]{background:#fff1e5;border-inline-start-color:#9c4b20}
+  .verdict[data-state="pending"]{background:#f2f5f1;border-inline-start-color:#5d7468}
+  .pill{display:inline-block;border-radius:999px;background:#526b60;color:white;padding:2px 9px;font-size:12px;font-weight:bold;margin-right:4px}
+  [data-state="normal"] .pill{background:#305830}
+  [data-state="abnormal"] .pill{background:#93421a}
+  strong{font-size:15px}
+  dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:12px 0 0}
+  dt{font-size:12px;font-weight:bold;color:#41564a}
+  dd{margin:0}
+  ol{padding-left:1.25em;margin:0}
+  ol :global(li){margin:0 0 3px}
+  @media(max-width:560px){dl{display:block}dt:not(:first-child){margin-top:8px}}
+  @media print{.verdict{border:1px solid #555;break-inside:avoid}.pill{color:#111;background:white!important;border:1px solid #555}}
+</style>

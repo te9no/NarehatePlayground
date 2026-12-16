@@ -23,8 +23,13 @@ function snapshot(isCentral, total, central, peripheral) {
     'ログの役割だけでは左右を区別できません。'];
 }
 
-export function diagnoseLog(text, role) {
-  if (typeof text !== 'string' || !['central', 'left', 'right'].includes(role)) return [];
+export function analyzeLog(text, role) {
+  if (typeof text !== 'string' || !['central', 'left', 'right'].includes(role)) {
+    return { rows: [], observation: null };
+  }
+  let observation = text.trim() ? null : { issue: 'empty' };
+  let previousCount;
+  let mixed = false;
   const results = new Map();
   let recordedRole;
   let line = 0;
@@ -40,22 +45,35 @@ export function diagnoseLog(text, role) {
     if (/^\*{3} Booting (?:Zephyr|ZMK)\b/.test(row)) {
       results.clear();
       recordedRole = undefined;
+      observation = null;
+      previousCount = undefined;
+      mixed = false;
       continue;
     }
     const status = row.match(/\bLINK status role=(central|peripheral) connections=(\d{1,2}) local_central=(\d{1,2}) local_peripheral=(\d{1,2})$/);
     if (status) {
       const [, observed, total, central, peripheral] = status;
       if (+total > 16 || +central + +peripheral > +total) continue;
-      if (recordedRole && recordedRole !== observed) results.clear();
+      if (recordedRole && recordedRole !== observed) {
+        mixed = true;
+        results.clear();
+      }
       recordedRole = observed;
       results.delete('event');
       results.delete('profile'); // active profile is logged after each status
       const isCentral = observed === 'central';
+      const count = isCentral ? +central : +peripheral;
+      if (previousCount != null && previousCount !== count) mixed = true;
+      previousCount = count;
       if (isCentral !== (role === 'central')) {
+        observation = { issue: 'role' };
         put('role', 'ログの役割と入力欄が一致しません',
           isCentral ? '中央機器（Central）のログです。中央の欄で確認してください。'
             : 'ペリフェラルのログです。接続した実機に合わせて左か右の欄で確認してください。');
       } else {
+        observation = mixed ? { issue: 'mixed' } :
+          +total !== +central + +peripheral || count > (isCentral ? 2 : 1) || (!isCentral && +central)
+            ? { issue: 'unclear' } : { count };
         put('status', ...snapshot(isCentral, +total, +central, +peripheral));
       }
       continue;
@@ -69,6 +87,7 @@ export function diagnoseLog(text, role) {
       put('event', disconnect ? '無線の切断を記録（reason=' + code + '）'
         : code === '0x00' ? '無線の接続成功を記録' : '無線の接続失敗を記録（err=' + code + '）',
       '1件の接続イベントです。現在の接続数や原因は分かりません。次の LINK status まで記録してください。');
+      if (observation) observation = { issue: 'mixed' };
       results.delete('status');
       results.delete('profile');
       continue;
@@ -119,5 +138,9 @@ export function diagnoseLog(text, role) {
     const ok = row.match(/\bPMW_DIAG (surface|reg=(?:product_id|revision_id|observation|performance)) (?:squal=\d+ shutter=\d+ pixel=\d+\/\d+\/\d+|address=0x[\da-fA-F]{2} value=0x[\da-fA-F]{2})$/);
     if (ok) results.delete(ok[1]);
   }
-  return [...results.values()].sort((a, b) => a.line - b.line);
+  return { rows: [...results.values()].sort((a, b) => a.line - b.line), observation };
+}
+
+export function diagnoseLog(text, role) {
+  return analyzeLog(text, role).rows;
 }

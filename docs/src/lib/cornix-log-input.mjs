@@ -1,4 +1,5 @@
-import { diagnoseLog } from './cornix-log-diagnostics.mjs';
+import { analyzeLog } from './cornix-log-diagnostics.mjs';
+import { compareLinks, inputState, renderResult, resultText, splitHint } from './cornix-results.mjs';
 import { maxLogBytes, readSerialLog } from './cornix-serial.mjs';
 
 export function setupLogCheck() {
@@ -14,7 +15,27 @@ export function setupLogCheck() {
   const copied = el('log-copy-status');
   const fallback = el('log-copy-text');
   const records = new Map();
+  const logs = new Map();
+  const confirm = el('compare-confirm');
   let active = null;
+  let keys = '';
+  function showComparison() {
+    const allAvailable = ['central', 'left', 'right'].every(r => logs.get(r)?.count != null);
+    el('compare-label').hidden = !allAvailable;
+    const result = compareLinks(logs, confirm.checked, keys);
+    renderResult(el('split-verdict'), result);
+    el('log-findings').hidden = records.size === 0;
+    return result;
+  }
+  confirm.addEventListener('change', () => {
+    clearCopy();
+    showComparison();
+  });
+  inputState.addEventListener('keys', event => {
+    keys = event.detail;
+    clearCopy();
+    showComparison();
+  });
 
   function clearCopy() {
     copied.textContent = '';
@@ -27,7 +48,9 @@ export function setupLogCheck() {
     box.querySelector('ul').replaceChildren();
     box.hidden = true;
     records.delete(selected);
-    el('log-findings').hidden = records.size === 0;
+    logs.delete(selected);
+    confirm.checked = false;
+    showComparison();
   }
   function clearAll() {
     active?.abort();
@@ -46,18 +69,15 @@ export function setupLogCheck() {
   function diagnose(raw, selected) {
     clearReading(selected);
     if (new TextEncoder().encode(raw).length > maxLogBytes) throw new RangeError('Size limit');
-    if (!raw.trim()) {
-      status.textContent = 'ログが空です。通常版のZMKログ用ポート・通信対応のUSBケーブルを確認してください。';
-      return;
-    }
-    // Only source-backed, fixed parser messages can enter the DOM or clipboard.
-    const rows = diagnoseLog(raw, selected);
-    if (!rows.length) {
-      status.textContent = '判定できる行がありません。ZMKログ用ポートを選び、LINK status を含む10〜15秒分を試してください。';
-      return;
-    }
+    // Keep only fixed parser messages and normalized counts, never the log itself.
+    const { rows, observation } = analyzeLog(raw, selected);
     const box = boxFor(selected);
-    const summary = [box.dataset.name];
+    const result = splitHint(selected, observation);
+    renderResult(el('log-verdict-' + selected), result);
+    const summary = [resultText(box.dataset.name + 'の分割接続', result)];
+    box.querySelector('[data-evidence-details]').hidden = rows.length === 0;
+    box.querySelector('[data-evidence-details]').open =
+      Boolean(observation?.issue && rows.length) || rows.some(row => /エラー|失敗/.test(row.title));
     for (const row of rows) {
       const line = document.createElement('li');
       const title = document.createElement('strong');
@@ -66,9 +86,10 @@ export function setupLogCheck() {
       box.querySelector('ul').append(line);
       summary.push(title.textContent);
     }
+    logs.set(selected, observation);
     records.set(selected, summary.join('\n'));
     box.hidden = false;
-    el('log-findings').hidden = false;
+    showComparison();
     status.textContent = box.dataset.name + 'の結果を下に表示しました。';
   }
   function lock(busy) {
@@ -133,7 +154,7 @@ export function setupLogCheck() {
     });
   }
   el('copy-log').addEventListener('click', async () => {
-    const summary = [...records.values()].join('\n\n');
+    const summary = [resultText('3台の照合', showComparison()), ...records.values()].join('\n\n');
     try {
       await navigator.clipboard.writeText(summary);
       copied.textContent = '判定結果だけをコピーしました。';
