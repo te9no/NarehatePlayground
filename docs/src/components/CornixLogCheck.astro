@@ -8,15 +8,24 @@ const roles = [
 <p id="log-check-fallback">ログの自動診断にはJavaScriptが必要です。</p>
 <div id="log-check" hidden>
   <p>片側が打てないときは、まず中央機器、次に反応しない側を調べます。1台だけでも診断できます。判定するのはログを採った時点の無線接続です。キーの入力やUSB出力は<a href="#diagnosis">入力テスト</a>で確認してください。</p>
+  <p class="port-tip"><b>Windowsでは、まず1台ずつCOM番号を確認。</b> 中央 → 左 → 右の順でメモしてから、3台ともUSBにつなぎ、左右の無線接続を確認します。</p>
   <details>
-    <summary>ログの採り方・ポートの選び方</summary>
+    <summary>COM番号の見分け方と、3台をつないで確認する手順</summary>
+    <h3>1. 1台ずつつないで、ログ用のCOM番号を控える</h3>
     <ol>
-      <li>3台とも通常ファームで電源を入れたまま、調べる1台だけを通信対応のUSBケーブルでPCにつなぎます。リセットを2回押す必要はありません。</li>
-      <li>下でその機器を選び、対応するPC版ブラウザーで「USBログを読む」を押します。表示された一覧では、DYA Studio用ではなく<b>ZMKログ用のシリアルポート</b>を選んでください。どの機器か不明な場合はキャンセルしてください。</li>
-      <li>別のシリアル端末を使う場合は <b>115200 bps</b> で開き、10〜15秒ほど待って <code>LINK status</code> を含むログを貼り付けるか、テキストファイルで読み込みます。<b>1200 bpsはブートローダー起動用なので使わないでください。</b></li>
-      <li>何も出ない場合は使用ポート、USBケーブル、通常版ファームかどうかを確認。他のシリアル端末やStudioが同じポートを使っていれば、閉じてから再試行してください。ログがないだけでは故障と判断できません。</li>
+      <li>3台ともUSBを抜き、Windowsの<strong>デバイス マネージャー → ポート（COM と LPT）</strong>を開きます。USB機器がないと、つなぐまで項目自体が表示されないことがあります。</li>
+      <li>通信対応のケーブルで、まず中央機器だけを、あとで3台をつなぐときにも使うUSB端子へ接続します。追加された <code>COM番号</code> を確認します。リセットボタンを2回押す必要はありません。</li>
+      <li>下で「中央機器」を選び、「USBログを読む」でそのCOM番号を選びます。複数出る場合は、<strong>DYA Studio用ではなく、<code>LINK status</code> が出るZMKログ用ポート</strong>を控えます。シリアル端末で確認する場合は <b>115200 bps</b> で開いて10〜15秒待ちます。<b>1200 bpsはブートローダー起動用なので使わないでください。</b></li>
+      <li>読み取りが終わったらポートを閉じ、中央機器のUSBを抜きます。同じ手順を<strong>左だけ → 右だけ</strong>の順に、あとで使う別々のUSB端子で繰り返します。左右ともログは <code>role=peripheral</code> なので、どちらをつないだかとCOM番号をセットで控えてください。</li>
     </ol>
-    <p>現行の通常版は <code>LINK status</code> を約5秒ごとに出力します。左右のログはどちらも <code>peripheral</code> で、左右の特定には接続した実機の確認が必要です。
+    <p class="memo"><b>メモの例：</b>中央（USB端子A）＝COM5 ／ 左（B）＝COM7 ／ 右（C）＝COM9。番号は環境によって異なります。</p>
+    <h3>2. 3台ともつないで、無線接続を確認する</h3>
+    <ol>
+      <li>中央・左・右をそれぞれ<strong>先ほどと同じUSB端子</strong>へつなぎ、3台の電源を入れます。端子を変えたときや表示とメモが合わないときは、COM番号が変わることがあるので1台ずつ確認し直します。</li>
+      <li>下で各機器と対応するCOM番号を選び、順にログを診断します。中央で <code>local_central=2</code>、左右それぞれで <code>local_peripheral=1</code> が目安です。その後、<a href="#diagnosis">入力テスト</a>で左右のキーを確かめます。この確認だけならペアリングや設定を消す必要はありません。</li>
+    </ol>
+    <p>ここで確認するのは中央機器と左右の無線接続です。PCと中央機器の無線接続は別で、中央機器をUSBでつないでいる間はUSB出力が優先される場合があります。</p>
+    <p>ブラウザーで直接読めない場合は、シリアル端末で取得した <code>LINK status</code> を含むログを貼り付けるか、ファイルから診断できます。ログが出なければCOM番号・通信対応ケーブル・通常版ファームを確認し、同じポートを開いているStudioや端末を閉じて再試行してください。現行の通常版では約5秒ごとに出力されます。
       <a href="https://github.com/te9no/zmk-keyboard-cornix/blob/main/src/ble_link_monitor.c">判定に使うログの仕様</a></p>
   </details>
   <div class="console">
@@ -71,9 +80,11 @@ const roles = [
   #log-check [hidden]{display:none}
   p{margin:8px 0 16px}
   details,.console,.finding{background:white;border:1px solid var(--line);border-radius:12px;margin-bottom:16px;padding:clamp(16px,2vw,24px)}
+  .port-tip,.memo{background:#edf4e4;border-radius:8px;padding:10px 14px}
   summary,label,legend{font-weight:bold}
   a,summary{color:var(--green);text-underline-offset:3px}
   ol{padding-left:1.4em}
+  details li+li{margin-top:8px}
   fieldset{padding:0;margin:0;border:0;min-width:0}
   .roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 18px}
   .roles label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:10px 14px}
