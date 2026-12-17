@@ -372,7 +372,65 @@ Cornix 右（子機） ──無線──┘</pre>
 <section class="chapter" id="firmware" data-nav="書き込み" data-num hidden>
   <span class="step"></span>
   <h2>ファームウェアを書き込む</h2>
-  <p>Madulaに搭載したポインティングモジュールと同じファイルを選びます。異なるモジュール用のファイルでは、キーが動いてもポインターが動作しません。</p>
+  <p>出荷時の標準はRMK版です。Madulaには、どのポインティングモジュールでも使える1つのファイルを書き込み、装着したモジュールは書き込み後に設定画面で選びます。ZMK版を使う場合は<a href="#zmk">ZMK版の章</a>を参照してください。</p>
+  <table>
+    <tr><th>書き込み先</th><th>ファイル</th></tr>
+    <tr><td>Madula</td><td><a href="https://github.com/te9no/rmk-keyboard-madula/releases/latest/download/madula-modules-rynk.uf2"><code>madula-modules-rynk.uf2</code></a></td></tr>
+    <tr><td>左Cornix</td><td><a href="https://github.com/te9no/rmk-keyboard-madula/releases/latest/download/cornix-left.uf2"><code>cornix-left.uf2</code></a></td></tr>
+    <tr><td>右Cornix</td><td><a href="https://github.com/te9no/rmk-keyboard-madula/releases/latest/download/cornix-right.uf2"><code>cornix-right.uf2</code></a></td></tr>
+  </table>
+  <p>3台とも<a href="https://github.com/te9no/rmk-keyboard-madula/releases/latest">rmk-keyboard-madulaの最新リリース</a>から、同じ版をそろえて用意してください。ZMK版の左右ファームウェアとは接続できません。UF2の基本操作は、<a href="../90firmwareguide/">ファームウェア取り扱いガイド</a>も参照してください。</p>
+  <ol>
+    <li>書き込む機器を1台だけPCへUSB接続します。</li>
+    <li>XIAOのRESETボタンを素早く2回押し、書き込み用ドライブを表示します。</li>
+    <li>対応するUF2を1ファイルだけコピーし、自動再起動を待ちます。</li>
+    <li>Madula、左Cornix、右Cornixの順に、3台へそれぞれ対応するファイルを書き込みます。</li>
+  </ol>
+  <h3>モジュールを選ぶ</h3>
+  <p>書き込んだ直後のMadulaはモジュールが未選択で、ポインターは動きません。最初に一度、次の手順で選びます。</p>
+  <ol>
+    <li>Chrome または Edge で<a href="https://te9no.github.io/zmk-feature-zeroshift/">ZeroShift 設定画面</a>を開きます。</li>
+    <li>MadulaをUSB接続し、「USB 接続（RMK）」を押してMadulaを選びます。無線でつなぐ場合は「無線接続」を使います。</li>
+    <li>装着したモジュールを選び、「設定を保存」を押します。Madulaが自動で再起動します。</li>
+    <li>もう一度接続し、選んだモジュールに「起動中」と表示されることを確認します。</li>
+  </ol>
+  <div class="note"><p>モジュールを付け替えたときも、同じ手順で選び直します。選択はキー配列とは別に保存されるので、キー配列は消えません。</p></div>
+  <p>右Cornixを親機にする右セントラル構成は、<a href="https://github.com/te9no/rmk-keyboard-madula/releases/tag/right-central-20261217">右セントラル版のリリース</a>を使います。この構成では右Cornixに設定画面をつなぎ、保存後はMadulaだけが再起動します。通常構成のファイルと混ぜないでください。</p>
+</section>
+
+<section class="chapter" id="test" data-nav="動作確認" data-num hidden>
+  <span class="step"></span>
+  <h2>初回接続と動作確認</h2>
+  <ol>
+    <li>3台の電源を入れ直し、MadulaをPCへUSB接続します。</li>
+    <li>左右Cornixのすべてのキーが入力できることを確認します。</li>
+    <li>Madula中央の3キーを確認します。</li>
+    <li>ポインター移動、クリック、スクロールなど、選んだモジュールの操作を確認します。</li>
+    <li>USBで問題がなければ、PCの無線接続の設定からMadulaをペアリングします。左右CornixをPCへ個別にペアリングする必要はありません。</li>
+  </ol>
+  <p>キー配列は<a href="https://gui.rmk.rs">RMK GUI</a>で変更できます。MadulaをUSB接続してから開いてください。ZMK版の設定方法は<a href="#zmk">ZMK版の章</a>にあります。</p>
+</section>
+
+<section class="chapter" id="trouble" data-nav="困ったとき" hidden>
+  <span class="step"></span>
+  <h2>動かないときの確認</h2>
+  <table>
+    <tr><th>症状</th><th>確認・対処</th></tr>
+    <tr><td>RESETを2回押してもドライブが出ない</td><td>データ通信対応のUSBケーブルか確認し、PC本体のUSBポートへ直接接続してやり直す</td></tr>
+    <tr><td>左右の片側だけ入力できない</td><td>該当側の電源と、左右に書いたファイル（<code>cornix-left.uf2</code>・<code>cornix-right.uf2</code>）を確認する</td></tr>
+    <tr><td>左右は動くが中央3キーが動かない</td><td>キースイッチの浮き・はんだ付け（Choc V2版はJ5の接続も）と、Madula用ファームウェアを確認する</td></tr>
+    <tr><td>キーは動くがポインターが動かない</td><td>設定画面で、装着したモジュールが「起動中」になっているか確認し、違えば選び直す。FFCを確認するときはUSBと電池を外す</td></tr>
+    <tr><td>USBでは動くが無線では動かない</td><td>PC側の古い登録、選択中の無線の接続プロファイル、Madulaの給電を確認する</td></tr>
+    <tr><td>Madulaと左右が接続しない</td><td>3台が同じリリースのファイルか確認し、すべての電源を入れ直す。RMK版とZMK版は混ぜられない</td></tr>
+  </table>
+</section>
+
+<section class="chapter" id="zmk" data-nav="ZMK版" hidden>
+  <span class="step"></span>
+  <h2>ZMK版を使う場合</h2>
+  <p>出荷時の標準はRMK版です。ZMK版に切り替えるときは、3台ともZMK版にそろえます。RMK版と混ぜて使うことはできません。RMK版からZMK版へ戻す場合は、<a href="https://github.com/te9no/rmk-keyboard-madula#2-移行の準備">RMK版の移行時の注意</a>も確認してください。</p>
+
+  <p>ZMK版では、Madulaに搭載したポインティングモジュールと同じファイルを選びます。異なるモジュール用のファイルでは、キーが動いてもポインターが動作しません。</p>
   <table>
     <tr><th>Madulaの構成</th><th>Madulaへ書くファイル</th></tr>
     <tr><td>PMW3610トラックボール</td><td><a href="https://github.com/te9no/zmk-keyboard-cornix/raw/refs/heads/main/firmware/zmk-keyboard-cornix/main/madula_trackball.uf2"><code>madula_trackball.uf2</code></a></td></tr>
@@ -393,33 +451,7 @@ Cornix 右（子機） ──無線──┘</pre>
     <li>Madula、左Cornix、右Cornixの順に、3台へそれぞれ対応するファイルを書き込みます。</li>
   </ol>
   <p>通常の書き込みで、名前に <code>reset</code> が含まれる復旧用ファイルを先に使う必要はありません。</p>
-</section>
-
-<section class="chapter" id="test" data-nav="動作確認" data-num hidden>
-  <span class="step"></span>
-  <h2>初回接続と動作確認</h2>
-  <ol>
-    <li>3台の電源を入れ直し、MadulaをPCへUSB接続します。</li>
-    <li>左右Cornixのすべてのキーが入力できることを確認します。</li>
-    <li>Madula中央の3キーを確認します。</li>
-    <li>ポインター移動、クリック、スクロールなど、選んだモジュールの操作を確認します。</li>
-    <li>USBで問題がなければ、PCの無線接続の設定からMadulaをペアリングします。左右CornixをPCへ個別にペアリングする必要はありません。</li>
-  </ol>
   <p>DYA Studioで設定する場合も、MadulaをUSB接続してStudio用のシリアルポートを選びます。</p>
-</section>
-
-<section class="chapter" id="trouble" data-nav="困ったとき" hidden>
-  <span class="step"></span>
-  <h2>動かないときの確認</h2>
-  <table>
-    <tr><th>症状</th><th>確認・対処</th></tr>
-    <tr><td>RESETを2回押してもドライブが出ない</td><td>データ通信対応のUSBケーブルか確認し、PC本体のUSBポートへ直接接続してやり直す</td></tr>
-    <tr><td>左右の片側だけ入力できない</td><td>該当側の電源と、左右に書いた <code>production</code> ファイルを確認する</td></tr>
-    <tr><td>左右は動くが中央3キーが動かない</td><td>キースイッチの浮き・はんだ付け（Choc V2版はJ5の接続も）と、Madula用ファームウェアを確認する</td></tr>
-    <tr><td>キーは動くがポインターが動かない</td><td>搭載モジュールとMadula用UF2の対応を確認。FFCを確認するときはUSBと電池を外す</td></tr>
-    <tr><td>USBでは動くが無線では動かない</td><td>PC側の古い登録、選択中の無線の接続プロファイル、Madulaの給電を確認する</td></tr>
-    <tr><td>Madulaと左右が接続しない</td><td>3台が同じ配布版の通常ファームウェアか確認し、すべての電源を入れ直す</td></tr>
-  </table>
   <h3>接続情報のリセット</h3>
   <p>通常の確認で直らない場合に限り、Madulaへ <a href="https://github.com/te9no/zmk-keyboard-cornix/raw/refs/heads/main/firmware/zmk-keyboard-cornix/main/madula_split_bond_reset.uf2"><code>madula_split_bond_reset.uf2</code></a> を書き込むと、PCとの接続情報を残したまま左右Cornixとの接続情報を消去できます。処理後は必ず、搭載モジュールに合う通常版 <code>madula_*.uf2</code> を書き戻してください。</p>
   <div class="note"><p><a href="https://github.com/te9no/zmk-keyboard-cornix/raw/refs/heads/main/firmware/zmk-keyboard-cornix/main/madula_factory_settings_reset.uf2"><code>madula_factory_settings_reset.uf2</code></a> は、PCとの接続を含む保存設定を消す深い復旧用です。設定が失われるため、通常の更新や最初の切り分けには使いません。使用後は通常版を書き戻し、PC側の古い登録を削除して再ペアリングします。</p></div>
@@ -448,7 +480,7 @@ let variant='choc',current='overview',ready=false;
 try{variant=new URLSearchParams(location.search).get('v')||localStorage.getItem('madula-variant')||'choc'}catch{}
 if(!['choc','ulp'].includes(variant))variant='choc';
 // chapters without their own 3D step show the finished state
-const viewFor=s=>s.dataset.view||({prepare:'overview',check:'done',firmware:'done',test:'done',trouble:'done'})[s.id]||s.id;
+const viewFor=s=>s.dataset.view||({prepare:'overview',check:'done',firmware:'done',test:'done',trouble:'done',zmk:'done'})[s.id]||s.id;
 const visible=()=>chapters.filter(s=>!s.dataset.variant||s.dataset.variant===variant);
 function build(){
   document.body.dataset.variant=variant;
