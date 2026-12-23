@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>GeaconEquinox 新ケース / 組み立てガイド（試作）</title>
+<meta name="description" content="GeaconEquinoxの新しいケースの組み立てガイド（試作）。3Dモデルで、床のふたの接着から金属プレートの差し込み、キャップとスイッチの取り付けまでを順に確認できます。">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<style>
+:root{--ink:#19364a;--line:#d9e2e7;--accent:#a95722}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f5;color:var(--ink);font:16px/1.8 system-ui,"Yu Gothic",sans-serif}
+a{color:#126a80;text-underline-offset:3px}
+button{font:inherit;cursor:pointer;background:#193b50;color:#fff;border:0;border-radius:7px;padding:8px 14px}
+button:disabled{opacity:.45;cursor:default}
+:is(button,a,input):focus-visible{outline:3px solid #c78536;outline-offset:3px}
+header{background:#142e40;color:#fff;padding:23px max(24px,4vw)}
+header h1{font-size:clamp(23px,3vw,36px);margin:0;letter-spacing:.04em}
+header p{margin:4px 0;color:#c3d5df;font-size:14px}
+header a{color:#9ed6df}
+.shell{max-width:1500px;margin:auto;padding:20px 24px}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:20px}
+nav a{background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 11px;text-decoration:none;font-size:14px}
+nav a[aria-current=step]{background:#193b50;color:#fff;border-color:#193b50}
+nav .group{width:100%;font-size:12px;color:#627885;margin:4px 0 -2px}
+.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(350px,1fr);gap:24px;align-items:start}
+.chapter{padding:28px;background:#fff;border:1px solid var(--line);border-radius:10px}
+[hidden]{display:none!important}
+h2{font-size:25px;line-height:1.5;margin:5px 0 20px}
+h3{font-size:19px;margin:26px 0 10px}h4{font-size:16px;margin:22px 0 6px}
+.step{font-size:12px;color:var(--accent);font-weight:bold;letter-spacing:.05em}
+.chapter p{margin:14px 0}
+figure{margin:20px 0}
+figure img{max-width:100%;height:auto;display:block;max-height:460px;object-fit:contain;margin:auto;border-radius:6px;cursor:zoom-in}
+figcaption,.muted{font-size:13px;color:#627885}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair figure{margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#f0f4f5}
+td.num{text-align:right;white-space:nowrap}
+.note,.info{padding:14px 17px;border-left:3px solid #be8036;background:#fff7ea;margin:18px 0}
+.info{border-color:#438c98;background:#edf6f7}
+.note p,.info p{margin:6px 0}
+code{font-size:.9em;background:#eef3f5;border-radius:4px;padding:1px 5px}
+li{margin:8px 0}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.check input{width:18px;height:18px;margin-top:5px;flex:none}
+#check-progress{font-size:13px;color:var(--accent);font-weight:bold}
+.chapter-actions{display:flex;justify-content:space-between;align-items:center;margin:18px 0}
+.chapter-actions span{font-size:13px}
+.variant{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.variant span{font-size:13px;color:#627885}
+.variant button{background:#fff;color:var(--ink);border:1px solid var(--line);padding:6px 14px}
+.variant button[aria-pressed=true]{background:#a95722;border-color:#a95722;color:#fff}
+body[data-variant=us] [data-only=jis],body[data-variant=jis] [data-only=us]{display:none!important}
+tr.mine td{background:#fff7ea;font-weight:bold}
+.reading a{overflow-wrap:anywhere}
+footer{font-size:12px;color:#6a7c86;margin:25px 0}
+dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh}
+dialog img{max-width:96vw;max-height:90vh;display:block;border-radius:6px}
+dialog::backdrop{background:#000c}
+/* viewer */
+.viewer-panel{position:sticky;top:18px;background:#172c3d;color:#e6f0f5;border-radius:10px;overflow:hidden}
+.viewer-heading{padding:14px 20px;border-bottom:1px solid #385163}
+.viewer-heading h2{font-size:18px;margin:0}
+.viewer-heading p{font-size:13px;margin:0;color:#b5cedc}
+#viewport{height:min(58vh,520px);position:relative;background:radial-gradient(ellipse at center,#3a5163,#142839)}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.overlay{position:absolute;top:12px;left:15px;right:15px;pointer-events:none;z-index:1;text-shadow:0 1px 5px #102333}
+#badgeRef{font-weight:bold;font-size:17px}
+#modelType{font-size:11px;color:#b5cedc}
+#status{position:absolute;inset:auto 12px 12px;font-size:13px;padding:10px 12px;background:#203a50;border-radius:6px}
+#status:empty{display:none}
+.tools{display:flex;gap:5px;flex-wrap:wrap;padding:10px 15px}
+.tools button{font-size:12px;padding:5px 10px;background:#2e5066}
+.viewer-body{padding:4px 18px 16px}
+.viewer-body p{font-size:14px;margin:8px 0}
+.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.row button{font-size:13px;background:#2e5066}
+.row button.primary{background:#ad652e}
+input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
+#progress{font-size:12px;color:#edba7f;min-width:3em}
+.viewer-body label{font-size:13px}
+.viewer-panel details{font-size:12px;color:#aac2cf;margin-top:8px}
+.viewer-panel summary{cursor:pointer}
+.viewer-panel a{color:#b7e5eb}
+@media(max-width:850px){
+  .shell{padding:14px}.layout{grid-template-columns:1fr}
+  .viewer-panel{position:relative;top:auto;grid-row:1}
+  #viewport{height:34vh}.viewer-heading{display:none}.viewer-body p{font-size:13px;margin:4px 0}
+  .viewer-panel details{display:none}
+  .chapter{padding:20px}h2{font-size:22px}nav a{font-size:12px}header{padding:18px}
+  .pair{grid-template-columns:1fr}
+}
+@media print{
+  header{background:#fff;color:var(--ink)}.viewer-panel,nav,.chapter-actions,.variant{display:none!important}
+  .layout{display:block}.chapter,.chapter[hidden]{display:block!important;border:0;padding:15px 0}
+  body{background:#fff;font-size:11pt}figure,table{break-inside:avoid}
+}
+.badge{display:inline-block;border:1px dashed #ffb27d;border-radius:99px;padding:1px 11px;font-size:12px;font-weight:bold;letter-spacing:.08em}
+.scroll{overflow-x:auto}figure img.wide{max-height:none;width:100%}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-82D5WB33GW"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-82D5WB33GW");</script>
+</head>
+<body>
+<header>
+  <p><a href="../">← TESTページへ</a></p>
+  <h1>GEACON EQUINOX 新ケース / 組み立てガイド</h1>
+  <p><span class="badge">TEST / 試作</span> バックルなし ｜ 1.5mm金属プレート ｜ 音の通り道を作り込んだボトム</p>
+  <p><a href="../../guides/equinox/">今のケースのガイド</a> · <a href="#trouble">分解・困ったとき</a></p>
+</header>
+<main class="shell">
+<div class="variant" role="group" aria-label="キー配列"><span>組み立てる配列：</span><button type="button" data-v="us">US配列（63キー）</button><button type="button" data-v="jis">JIS配列（64キー）</button></div>
+<nav aria-label="組み立て工程" id="steps-nav"></nav>
+<div class="layout">
+<div class="reading">
+
+<section class="chapter" id="intro" data-nav="はじめに" hidden>
+  <span class="step"></span>
+  <h2>新しいケースの組み立てガイド</h2>
+  <p>GeaconEquinoxの新しいケースを組み立てる手順です。バックルとTPUフォームを使わず、下から順に重ねて組み立てます。</p>
+  <div class="note"><p><strong>これは試作中のケースの手順です。</strong>設計データで部品どうしの当たりや入れ方を確認して書いていますが、実物での組み立てはまだ確認していません。接着する前に、必ず一度、接着剤なしで合わせてください。</p></div>
+  <h3>始める前に</h3>
+  <p>基板のはんだ付けと仮通電テストは、今のケースと同じです。先に<a href="../../guides/equinox/#smd">現行ガイドの「基板編」</a>と<a href="../../guides/equinox/#pretest">「仮通電テスト」</a>を終わらせ、<strong>USBと電池を外し、スイッチをすべて抜いて</strong>おいてください。</p>
+  <h3>今のケースとの違い</h3>
+  <div class="scroll"><table>
+    <tr><th></th><th>今のケース</th><th>新しいケース</th></tr>
+    <tr><td>上側</td><td>樹脂の上側ケース</td><td>1.5mmの金属プレートと、小さなキャップ・カバー</td></tr>
+    <tr><td>留め方</td><td>バックル8個</td><td>ボトムの押さえと、キャップのつめ</td></tr>
+    <tr><td>底</td><td>底板に銘板とTPUフォームを重ねる</td><td>音の通り道（溝）を作り込んだボトムに、薄いふたを接着</td></tr>
+    <tr><td>3×6mmマグネット</td><td>12個</td><td>4個（バッテリーカバー用）</td></tr>
+    <tr><td>スイッチを付ける時期</td><td>ケースに入れる前</td><td>プレートとカバーを付けた後</td></tr>
+  </table></div>
+  <h3>全体の流れ</h3>
+  <table>
+    <tr><th>区分</th><th>内容</th></tr>
+    <tr><td>下準備</td><td>床のふた、つめ、マグネットの接着と、ノブの組み立て。接着剤が固まるまで待ちます</td></tr>
+    <tr><td>組み立て</td><td>基板とモジュール → プレート → キャップ → カバー → スイッチ → 電池</td></tr>
+  </table>
+</section>
+
+<section class="chapter" id="kit" data-nav="部品と道具" hidden>
+  <span class="step"></span>
+  <h2>部品と道具をそろえる</h2>
+  <h3>新しく作る部品</h3>
+  <div class="scroll"><table>
+    <tr><th>部品</th><th>左</th><th>右</th><th>メモ</th></tr>
+    <tr><td>ボトム（Bottom）</td><td class="num">1</td><td class="num">1</td><td>外枠と一体。床に溝がある</td></tr>
+    <tr><td>床のふた（Lid）</td><td class="num">2</td><td class="num">1</td><td>厚さ1.0mm。MJF版だけ</td></tr>
+    <tr><td>プレート（Plate）</td><td class="num">1</td><td class="num">1</td><td>金属、厚さ1.5mm</td></tr>
+    <tr><td>キャップ（Cap）</td><td class="num">1</td><td class="num">1</td><td>マイコンと電池のまわりを覆う</td></tr>
+    <tr><td>ダイヤルカバー（DialCoverL）</td><td class="num">1</td><td class="num">–</td><td>ノブの台を押さえる角のカバー</td></tr>
+    <tr><td>FFCカバー（FfcCoverR）</td><td class="num">–</td><td class="num">1</td><td>トラックボールの右の屋根</td></tr>
+    <tr><td>大きいつめ（Clip）</td><td class="num">2</td><td class="num">2</td><td>キャップ用</td></tr>
+    <tr><td>小さいつめ（ClipSmall）</td><td class="num">2</td><td class="num">2</td><td>ダイヤルカバーとFFCカバー用</td></tr>
+    <tr><td>リセットボタン用部品（ResetButton）</td><td class="num">1</td><td class="num">1</td><td>左右共通。今のキットの部品より短く薄い</td></tr>
+  </table></div>
+  <div class="info"><p><strong>FDM版は床がボトムと一体なので、「床のふた」はありません。</strong>工程1は飛ばしてください。MJF版とFDM版の部品は、すき間の寸法が違うので混ぜて使えません。</p></div>
+  <h3>今のキットから使う部品</h3>
+  <ul>
+    <li>組み立て済みの左右の基板、トラックボールモジュール、FFCケーブル</li>
+    <li>ノブ、四角い取り付け部品、インサートナット 1個、FLA-0305E 1本</li>
+    <li>電源スイッチ用の操作部品（左右1個ずつ）</li>
+    <li>3×6mmマグネット 4個</li>
+    <li>バッテリーカバー 2個、細長い部品 2個、皿穴付きマグネット 4個、M2ネジ 4本</li>
+    <li>キースイッチ（Kailh Choc V2）、キーキャップ、19mmボール、単3形電池 2本</li>
+  </ul>
+  <p>上側ケース、底板、銘板、固定部品、TPUフォーム、バックル、FF-0304E、M3ナット、今のリセットボタン用部品は使いません。</p>
+  <h3>道具</h3>
+  <ul>
+    <li>2液エポキシ接着剤（30分型など、ゆっくり固まるもの）：つめ用。<strong>すき間を埋める必要があるので、瞬間接着剤は使いません。</strong></li>
+    <li>床のふた用の接着剤か、厚さ0.15mm以下の両面テープ</li>
+    <li>マグネット用の接着剤（白化しないタイプ）</li>
+    <li>紙やすり、細いやすり、アルコール、鉛筆、直角の定規、ノギス</li>
+    <li>はんだごて（インサートナット用）、六角レンチやドライバー</li>
+  </ul>
+  <div class="note"><p>MJFで作った部品は、溝やつめの穴に粉が残っていないか確認し、残っていれば取り除きます。金属プレートは縁で手を切らないよう、バリも確認してください。</p></div>
+</section>
+
+<section class="chapter" id="lid" data-nav="床のふた" data-num data-group=下準備 hidden>
+  <span class="step"></span>
+  <h2>床のふたを接着する</h2>
+  <p>ボトムの床にある溝は、キーを打つ音を弱めるための音の通り道です。ふたを貼って完成させます。<strong>FDM版はこの工程を飛ばします。</strong></p>
+  <ol>
+    <li>接着剤なしでふたを置き、柱の間に平らに収まることを確かめます。左は手前側がLidL1、奥側がLidL2です。右はLidR1の1枚です。</li>
+    <li>ふたを外し、溝を仕切る<strong>壁の上の面だけ</strong>に、接着剤を薄く塗るか両面テープを貼ります。溝の中へはみ出さない量にします。</li>
+    <li>ふたを戻し、全体を平らに押さえます。</li>
+    <li>LidL1は左に止めがありません。右の柱から0.3mmほど離して合わせます。</li>
+    <li>固まるまで、軽い重しを載せて待ちます。</li>
+  </ol>
+  <div class="note"><p><strong>ふたの四角い穴はふさがないでください。</strong>音の入り口です。壁の上にすき間が残ると、効果が弱くなります。</p></div>
+</section>
+
+<section class="chapter" id="clip" data-nav="つめ" data-num hidden>
+  <span class="step"></span>
+  <h2>つめをキャップとカバーに接着する</h2>
+  <p>つめは差し込んだだけでは傾いて抜けることがあるので、<strong>頭を溝に接着します</strong>。MJF版では必須、FDM版でもおすすめです。</p>
+  <div class="scroll"><table>
+    <tr><th>付ける相手</th><th>つめ</th><th>溝の入り口</th></tr>
+    <tr><td>キャップ（左・右）</td><td>Clip 2個ずつ</td><td>左右の外側の端</td></tr>
+    <tr><td>ダイヤルカバー</td><td>ClipSmall 2個</td><td>奥側の端</td></tr>
+    <tr><td>FFCカバー</td><td>ClipSmall 2個</td><td>トラックボール側の端</td></tr>
+  </table></div>
+  <figure><img loading="lazy" class=wide src="figures/clip-section.svg" alt="つめの頭をキャップの溝に入れた断面図"><figcaption>左のキャップを横から見た断面。左が手前。どのつめも、出っ張りをケースの内側へ向けます。</figcaption></figure>
+  <h3>位置を決める</h3>
+  <ol>
+    <li>接着剤なしでつめを2個入れ、キャップ（カバー）をボトムにはめて、すんなり入るか確かめます。</li>
+    <li>そっと外し、つめの左右の位置をキャップの裏に鉛筆で書きます。<strong>0.2mm以上ずれるとボトムに入りません。</strong></li>
+    <li>つめを抜き、頭の上の面と溝の天井を紙やすりで軽く荒らして、アルコールでふきます。</li>
+  </ol>
+  <h3>接着する</h3>
+  <ol>
+    <li><strong>頭の上の面だけ</strong>にエポキシを塗り、溝へ戻して印に合わせます。奥に入るつめから先に入れます。軸には付けません。</li>
+    <li>キャップを上向き（つめが下に垂れる向き）で台に渡して置き、軸を軽く下へ引いて、頭を溝の下側に当てます。</li>
+    <li>軸がキャップの裏と直角か、定規で確かめます。</li>
+    <li>完全に固まるまで動かしません。<strong>固まる前にボトムへはめないでください。</strong>つめが傾いたまま固まります。</li>
+    <li>固まったら軸を指で軽く押し、頭が動かないことを確かめます。</li>
+  </ol>
+  <div class="info"><p>まず1か所だけ接着して、固まった後の強さとはまり具合を見てから、残りに進むと安全です。きついときは、つめの左右の側面を少しずつ削ります。</p></div>
+</section>
+
+<section class="chapter" id="magnet" data-nav="マグネット" data-num hidden>
+  <span class="step"></span>
+  <h2>マグネットを横から入れる</h2>
+  <p>バッテリーカバーを留めるマグネットです。<strong>片側2個、左右合計4個</strong>を、ボトムの外側面にある丸い穴へ横から入れます。</p>
+  <div class="note"><p><strong>バッテリーカバーの皿穴付きマグネットと引き合う向きに入れてください。</strong>逆向きだと反発して、カバーが付きません。接着する前に、4か所ともカバー側のマグネットを当てて確かめます。</p></div>
+  <ol>
+    <li>カバー側のマグネットと引き合う面に、ペンで印を付けます。</li>
+    <li>穴に少量の接着剤を入れ、印の面を外側にしてマグネットを奥まで押し込みます。</li>
+    <li>マグネットが外側面から出っ張っていないことを確かめます。設計では約0.3mm引っ込みます。</li>
+    <li>接着剤の指定時間どおりに固めます。</li>
+  </ol>
+  <figure><img loading="lazy" src="../../guides/equinox/photos/44-parts-magnets.jpg" alt="3×6mmのマグネット"><figcaption>3×6mmのマグネット。12個のうち4個だけ使います。</figcaption></figure>
+</section>
+
+<section class="chapter" id="knob" data-nav="ノブ" data-num hidden>
+  <span class="step"></span>
+  <h2>ノブを組み立てる（左手）</h2>
+  <p>作り方は今のケースと同じです。組み立てたノブは、工程8で金属プレートに載せます。</p>
+  <ol>
+    <li>ノブ裏面の穴に、はんだごてでインサートナットを熱圧入します。</li>
+    <li>四角い取り付け部品の裏から、中央の穴にFLA-0305Eを通してノブを留めます。</li>
+    <li><strong>ねじは締め切らず</strong>、ノブが抵抗なく回るところで止めます。</li>
+  </ol>
+  <div class="note"><p>ねじを締めすぎるとノブが壊れます。</p></div>
+  <div class="pair"><figure><img loading="lazy" src="../../guides/equinox/photos/18-knob-parts.jpg" alt="ノブ本体、取り付け部品、ねじ"><figcaption>ノブ本体、取り付け部品、ねじ。</figcaption></figure><figure><img loading="lazy" src="../../guides/equinox/photos/19-knob-rear-screw.jpg" alt="ノブの裏側"><figcaption>裏側。中央のねじで留めます。</figcaption></figure></div>
+</section>
+
+<section class="chapter" id="board" data-nav="基板とモジュール" data-num data-group=組み立て hidden>
+  <span class="step"></span>
+  <h2>基板とトラックボールモジュールを入れる</h2>
+  <h3>入れる前の確認</h3>
+  <ol>
+    <li>USBと電池が外れていて、スイッチがすべて抜けていることを確かめます。</li>
+    <li>基板の裏に出ている部品の高さを、ノギスで測ります。<strong>基板の裏面から2.5mm以下</strong>なら、床に当たらない設計です。昇圧基板、スタビライザーのねじ、はんだの山を特に見てください。</li>
+  </ol>
+  <div class="note"><p><strong>2.5mmを超える部品があるときは、押し込まずに止めてください。</strong>床（ふたの上面）までの設計上のすき間は2.6mmです。昇圧基板は正確な高さを確認できていないので、必ず実物で測ってください。電池端子と電源スイッチの足が通る場所は、別に空けてあります。</p></div>
+  <h3>基板とモジュールを入れる</h3>
+  <ol>
+    <li>右手は、FFCケーブルでモジュールと基板をつないでおきます。つなぎ方は<a href="../../guides/equinox/#sensor">現行ガイド</a>と同じです。</li>
+    <li>左右の基板を、それぞれのボトムへ真上から下ろします。</li>
+    <li>モジュールを、右手のボトムのくぼみへ真上から入れます。</li>
+    <li>基板とモジュールが浮いていないこと、ケーブルを下に挟んでいないことを確かめます。</li>
+  </ol>
+  <figure><img loading="lazy" class=wide src="figures/module-section.svg" alt="モジュールの縁にプレートがかぶさる断面図"><figcaption>右手を手前から見た断面。モジュールの縁（赤い丸）はプレートの下に入るので、プレートの後からは入れられません。</figcaption></figure>
+  <div class="info"><p><strong>モジュールは必ずプレートより先に入れます。</strong>ボールは最後に載せます。</p></div>
+</section>
+
+<section class="chapter" id="plate" data-nav="金属プレート" data-num hidden>
+  <span class="step"></span>
+  <h2>金属プレートを差し込む</h2>
+  <p>プレートはねじを使わず、ボトムの手前と奥にある押さえの下に入れて留めます。曲げずに入る寸法です。</p>
+  <figure><img loading="lazy" class=wide src="figures/plate-insertion.svg" alt="プレートを差し込む3段階の断面図"><figcaption>左手を横から見た断面。左が手前、明るい灰色がプレート。</figcaption></figure>
+  <ol>
+    <li>奥を少しだけ（5度ほど）持ち上げ、<strong>手前の縁を先に</strong>、手前の押さえの下へ差し込みます。</li>
+    <li>手前へいっぱいに寄せたまま、奥を静かに下ろします。</li>
+    <li>全体が平らになったら、奥へ約0.5mm戻します。</li>
+    <li>手前と奥の縁を軽く持ち上げ、どちらも押さえに掛かっていることを確かめます。</li>
+  </ol>
+  <p>右手は、モジュールの上に開口部を通しながら下ろします。FFCケーブルは開口部の内側に逃がし、プレートで挟まないようにします。</p>
+  <div class="note"><p>引っかかるときは押し込まず、いったん持ち上げて手前へ寄せ直してください。スタビライザーのワイヤーや軸がプレートに当たっていないかも確認します。</p></div>
+</section>
+
+<section class="chapter" id="cap" data-nav="キャップ" data-num hidden>
+  <span class="step"></span>
+  <h2>操作部品を入れて、キャップをはめる</h2>
+  <ol>
+    <li>キャップを裏返し、丸い電源スイッチ用部品と、T字形の<strong>新しい</strong>リセットボタン用部品を内側から入れます。</li>
+    <li>リセットボタン用部品を指で押し、<strong>引っかからずに動く</strong>ことを確かめます。</li>
+    <li>操作部品を落とさないように、キャップを基板の上へ運びます。電源スイッチのつまみに、操作部品の切り欠きを合わせます。</li>
+    <li>奥の縁にある出っ張りをボトムに合わせ、キャップを平らに下ろします。</li>
+    <li>手前の、つめの真上あたりを押し、2個のつめをはめます。すき間なく下りれば完了です。</li>
+    <li>電源スイッチが動くことと、リセットボタンが押されっぱなしになっていないことを確かめます。</li>
+  </ol>
+  <figure><img loading="lazy" src="../../guides/equinox/photos/40-parts-switch-reset-controls.jpg" alt="リセットボタン用部品と電源スイッチ用部品"><figcaption>上がリセットボタン用、下が電源スイッチ用。写真のリセットボタン用は今のキットのもので、新しい部品は形が同じで少し短く薄くなっています。</figcaption></figure>
+  <div class="note"><p><strong>今のキットのリセットボタン用部品は使わないでください。</strong>MJF版のキャップでは穴の端に約0.2mm当たり、入りません。FDM版でも、設計上はボタンが押されたままになるおそれがあります。</p></div>
+</section>
+
+<section class="chapter" id="cover" data-nav="カバー" data-num hidden>
+  <span class="step"></span>
+  <h2>ダイヤルカバーとFFCカバーをはめる</h2>
+  <h3>左手：ノブとダイヤルカバー</h3>
+  <ol>
+    <li>組み立てたノブの四角い台を、プレートの四角い開口部に合わせて置きます。</li>
+    <li>ダイヤルカバーを上からかぶせます。手前にある舌を、ボトムの縁の下へ入れます。</li>
+    <li>つめの真上を押してはめます。台がプレートとカバーの間に挟まれて固定されます。</li>
+    <li>ノブを回し、引っかからないことを確かめます。</li>
+  </ol>
+  <h3>右手：FFCカバー</h3>
+  <ol>
+    <li>FFCケーブルの余った分を、モジュールの右の空いた場所へ、強く折り曲げずにまとめます。</li>
+    <li>カバーの奥の舌をプレートの下へ入れてから、手前を下ろします。</li>
+    <li>手前のつめの真上を押してはめます。<strong>ケーブルを挟んでいないか、押し込む前に必ず見てください。</strong></li>
+  </ol>
+  <div class="info"><p>FFCケーブルの通り道は、実物で確認できたら図を追加します。</p></div>
+</section>
+
+<section class="chapter" id="switch" data-nav="スイッチ" data-num hidden>
+  <span class="step"></span>
+  <h2>スイッチとキーキャップを付ける</h2>
+  <div class="note"><p><strong>全部付ける前に、1個だけ試してください。</strong>スイッチは標準の位置より0.5mm高く付き、足の差し込みが0.5mm浅くなります。つめがプレートに掛かることと、キーが反応することを1個で確かめてから進めます。</p></div>
+  <ol>
+    <li>ケースを平らな机に置きます。</li>
+    <li>スイッチの足が曲がっていないことを確かめ、向きをソケットに合わせます。<strong>右手の左端の列の5個は、ほかと上下が逆向き</strong>です。</li>
+    <li>1個付けたら、電池かUSBをつないで反応を確かめ、<strong>もう一度外してから</strong>続けます。</li>
+    <li>残りを1個ずつ、まっすぐ押し込みます（<span data-only="us">US配列は63個</span><span data-only="jis">JIS配列は64個</span>）。</li>
+    <li>浮いているスイッチがないか確かめ、キーキャップを付けます。</li>
+  </ol>
+  <p>BackspaceとEnterのまわりは、USとJISで共用の大きな開口部です。プレートがスイッチの全周には掛からないので、抜き差しはゆっくり行ってください。</p>
+  <p>右手のモジュールに、19mmのボールを載せます。</p>
+</section>
+
+<section class="chapter" id="battery" data-nav="電池とカバー" data-num hidden>
+  <span class="step"></span>
+  <h2>電池とバッテリーカバーを付ける</h2>
+  <ol>
+    <li>皿穴付きマグネットの皿穴側からM2ネジを通し、カバーの耳の穴に入れて、裏側の細長い部品に留めます。反対の耳も同じです。</li>
+    <li>左右に単3形電池を1本ずつ入れます。<strong>極性は基板の表示どおり</strong>にします。</li>
+    <li>カバーを外側から合わせると、耳のマグネットがボトムのマグネットに付きます。</li>
+  </ol>
+  <div class="pair"><figure><img loading="lazy" src="../../guides/equinox/photos/17-case-battery-cover-parts.jpg" alt="バッテリーカバーの部品"><figcaption>バッテリーカバーの部品。</figcaption></figure><figure><img loading="lazy" src="../../guides/equinox/photos/17b-case-battery-cover-installed.jpg" alt="組み立てたカバーの端"><figcaption>マグネットとM2ネジで留めた状態。</figcaption></figure></div>
+  <p>カバーが反発するときは、マグネットの向きが逆です。</p>
+</section>
+
+<section class="chapter" id="check" data-nav="最終確認" data-num data-group=仕上げ hidden>
+  <span class="step"></span>
+  <h2>最後の確認</h2>
+  <p id="check-progress"></p>
+  <div id="checks">
+    <label class="check"><input type="checkbox">床のふたとつめの接着剤が完全に固まっている</label>
+    <label class="check"><input type="checkbox">プレートの手前と奥が、どちらも押さえに掛かっている</label>
+    <label class="check"><input type="checkbox">キャップとカバーが浮いていない</label>
+    <label class="check"><input type="checkbox">FFCケーブルが挟まれていない</label>
+    <label class="check"><input type="checkbox">電源スイッチが動き、リセットボタンが押されっぱなしになっていない</label>
+    <label class="check"><input type="checkbox">ノブとボールが引っかからずに回る</label>
+    <label class="check"><input type="checkbox">電池の極性が基板の表示どおり</label>
+  </div>
+  <p>すべて確認できたら電源を入れ、左右のすべてのキー、ダイヤル、トラックボールを試します。ファームウェアは今のケースと同じです。まだ書き込んでいない場合は<a href="../../guides/equinox/#firmware">現行ガイドの「ファームウェア」</a>を見てください。</p>
+  <div class="note"><p>異常な発熱や異臭があれば、すぐにUSBと電池を外してください。</p></div>
+</section>
+
+<section class="chapter" id="trouble" data-nav="分解・困ったとき" hidden>
+  <span class="step"></span>
+  <h2>分解のしかたと、困ったとき</h2>
+  <h3>分解の順番</h3>
+  <p>先にUSBと電池を外します。つめの負担になるので、分解は必要なときだけにしてください。</p>
+  <ol>
+    <li>バッテリーカバーと電池、ボールを外します。</li>
+    <li>キーキャップを外し、<strong>スイッチをすべて抜きます</strong>。スイッチが残っているとプレートは外れません。</li>
+    <li>ダイヤルカバーとFFCカバー、キャップの順に、つめのある側を少しずつ持ち上げて外します。</li>
+    <li>プレートを手前へ寄せ、奥を持ち上げて抜きます。</li>
+    <li>モジュールと基板を、ケーブルでつないだまま持ち上げます。</li>
+  </ol>
+  <h3>困ったとき</h3>
+  <div class="scroll"><table>
+    <tr><th>症状</th><th>確認すること</th></tr>
+    <tr><td>プレートの奥が下りない</td><td>手前へいっぱいに寄せているか。基板やモジュール、ケーブルが浮いていないか</td></tr>
+    <tr><td>プレートが持ち上がる</td><td>最後に奥へ戻したか。奥の押さえに掛かっているか</td></tr>
+    <tr><td>キャップやカバーが入らない</td><td>つめの位置が印からずれていないか。つめが直角か。つめの穴に粉やバリが残っていないか</td></tr>
+    <tr><td>キャップやカバーが抜ける</td><td>つめの頭の接着がはがれていないか。出っ張りが内側を向いているか</td></tr>
+    <tr><td>キーが反応しない</td><td>電源を切って抜き、足の曲がりとソケットの浮きを見る。奥まで入っているか</td></tr>
+    <tr><td>リセットを繰り返す、起動しない</td><td>リセットボタン用部品が引っかかって、押されっぱなしになっていないか</td></tr>
+  </table></div>
+  <p>ダイヤルやトラックボールが反応しないときは、<a href="../../guides/equinox/#trouble">現行ガイドの「困ったとき」</a>も見てください。</p>
+</section>
+
+<div class="chapter-actions"><button id="previous">← 前の工程</button><span id="chapter-count"></span><button id="next">次の工程 →</button></div>
+</div>
+
+<aside class="viewer-panel" aria-label="3Dモデル">
+  <div class="viewer-heading"><h2 id="viewer-title">この工程の立体図</h2><p>ドラッグで回転、ホイール・ピンチで拡大。</p></div>
+  <div id="viewport"><div class="overlay"><div id="badgeRef">GeaconEquinox</div><div id="modelType"></div></div><div id="status" role="status">3Dモデルを読み込んでいます…</div></div>
+  <div class="tools"><button id="focus">この工程</button><button id="whole">全体</button><button id="top">上から</button><button id="bottom">下から</button></div>
+  <div class="viewer-body">
+    <div class="row"><button class="primary" id="play">再生</button><button id="restart">最初から</button><input id="timeline" type="range" min="0" max="1000" value="1000" aria-label="工程の進み具合"><span id="progress"></span></div>
+    <p id="detail"></p>
+    <label><input type="checkbox" id="dim" checked> ほかの部品を薄く表示</label>
+    <details><summary>モデルについて</summary><p>ケースはMJF版の設計データです。基板、モジュール、ノブ、操作部品、バッテリーカバーは、現行ガイドのモデルを使っています。昇圧基板、ソケット、スタビライザーは位置を示す説明用の形です。左右は見やすいように離しています。</p><p><a href="../../guides/equinox/vendor/LICENSE">Three.js / MIT</a></p></details>
+  </div>
+</aside>
+</div>
+<footer><p>写真は今のケースのガイドと同じもので、写っているケースは新しいものと異なります。</p></footer>
+</main>
+<dialog id="zoom"><img alt=""></dialog>
+<script>
+const chapters=[...document.querySelectorAll('.chapter')],nav=document.getElementById('steps-nav'),el=id=>document.getElementById(id);
+let variant='us',current='intro',ready=false;
+try{variant=new URLSearchParams(location.search).get('v')||localStorage.getItem('equinox-layout')||'us'}catch{}
+if(!['us','jis'].includes(variant))variant='us';
+// chapters without their own 3D step show the finished state
+const viewFor=s=>({check:'done',trouble:'kit'})[s.id]||s.id;
+function build(){
+  document.body.dataset.variant=variant;
+  document.querySelectorAll('.variant button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===variant)));
+  nav.replaceChildren();let n=0;
+  for(const s of chapters){
+    if(s.dataset.group){const g=document.createElement('span');g.className='group';g.textContent=s.dataset.group;nav.append(g)}
+    const a=document.createElement('a');a.href='#'+s.id;
+    if(s.hasAttribute('data-num')){n++;a.textContent=n+' '+s.dataset.nav;s.querySelector('.step').textContent=String(n).padStart(2,'0')+' / 工程 '+n;}
+    else{a.textContent=s.dataset.nav;s.querySelector('.step').textContent=s.dataset.nav;}
+    nav.append(a);
+  }
+}
+function activate(){
+  current=location.hash.slice(1);
+  if(!chapters.some(s=>s.id===current))current='intro';
+  chapters.forEach(s=>s.hidden=s.id!==current);
+  nav.querySelectorAll('a').forEach(a=>a.hash==='#'+current?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current'));
+  const i=chapters.findIndex(s=>s.id===current);
+  el('previous').disabled=i===0;el('next').disabled=i===chapters.length-1;el('chapter-count').textContent=`${i+1} / ${chapters.length}`;
+  el('viewer-title').textContent=el(current).querySelector('h2').textContent;
+  if(ready)document.dispatchEvent(new CustomEvent('guide-chapter',{detail:{id:viewFor(el(current)),variant}}));
+}
+document.querySelectorAll('.variant button').forEach(b=>b.onclick=()=>{variant=b.dataset.v;try{localStorage.setItem('equinox-layout',variant)}catch{}build();activate()});
+document.addEventListener('guide-ready',()=>{ready=true;activate()});
+el('previous').onclick=()=>{location.hash=chapters[chapters.findIndex(s=>s.id===current)-1].id;scrollTo({top:0})};
+el('next').onclick=()=>{location.hash=chapters[chapters.findIndex(s=>s.id===current)+1].id;scrollTo({top:0})};
+addEventListener('hashchange',activate);
+const boxes=[...document.querySelectorAll('#checks input')];
+function count(){el('check-progress').textContent=`${boxes.filter(b=>b.checked).length} / ${boxes.length} 項目確認`;try{localStorage.setItem('equinox-v5-guide-checks',JSON.stringify(boxes.map(b=>b.checked)))}catch{}}
+try{const saved=JSON.parse(localStorage.getItem('equinox-v5-guide-checks')||'[]');boxes.forEach((b,i)=>b.checked=!!saved[i])}catch{}
+boxes.forEach(b=>b.addEventListener('change',count));count();
+const zoom=el('zoom');
+document.querySelectorAll('figure img').forEach(img=>img.addEventListener('click',()=>{zoom.querySelector('img').src=img.src;zoom.querySelector('img').alt=img.alt;zoom.showModal()}));
+zoom.addEventListener('click',()=>zoom.close());
+build();activate();
+</script>
+<script type="module" src="assets/viewer.js?v=20261223c"></script>
+</body>
+</html>
