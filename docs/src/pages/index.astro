@@ -425,9 +425,6 @@ const guideGroups = [
         cursor: pointer;
         white-space: nowrap;
       }
-      @media (prefers-reduced-motion: reduce) {
-        .visual::before, .visual::after { animation: none; }
-      }
 
       .visual::before,
       .visual::after {
@@ -635,6 +632,11 @@ const guideGroups = [
         .site-footer nav { margin-top: 1rem; }
       }
 
+      /* Last, so that no animation declared above can win. */
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation: none !important; transition: none !important; }
+        html { scroll-behavior: auto; }
+      }
     </style>
   </head>
   <body>

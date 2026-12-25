@@ -16,4 +16,12 @@ export default defineConfig({
 	site: SITE,
 	base: BASE,
 	integrations: [mdx()],
+	// Keep the spaces between inline elements; the Astro 7 default ('jsx') removes them.
+	compressHTML: true,
+	vite: {
+		build: {
+			// Without a target the CSS minifier drops prefixes such as -webkit-backdrop-filter.
+			cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'],
+		},
+	},
 });
