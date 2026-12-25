@@ -6,8 +6,8 @@ import { estimate, buildShoppingText } from '../src/lib/price-simulator.mjs';
 test('starter quote matches its purchase quantities, assembly options and displayed budget', () => {
   const state = createStarterState();
   const result = estimate(state);
-  assert.equal(starterSubtotal, 57694);
-  assert.equal(starterBudget, 59694);
+  assert.equal(starterSubtotal, 60694);
+  assert.equal(starterBudget, 62694);
   assert.equal(result.total, starterBudget);
   assert.equal(result.missing.length, 0);
   assert.equal(result.rows.find(r => r.id === 'support').amount, 11000);

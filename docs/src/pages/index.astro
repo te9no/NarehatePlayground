@@ -838,6 +838,8 @@ PLAYGROUND`}><span>NAREHATE</span><span class="title-sub">PLAYGROUND</span></h1>
       let height = 0;
       let particles = [];
       let pointer = { x: 0, y: 0 };
+      let frame = 0;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
       function resize() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -895,10 +897,16 @@ PLAYGROUND`}><span>NAREHATE</span><span class="title-sub">PLAYGROUND</span></h1>
             }
           }
         }
-        requestAnimationFrame(draw);
+        if (!reducedMotion.matches) frame = requestAnimationFrame(draw);
       }
 
-      window.addEventListener('resize', resize);
+      function redraw() {
+        cancelAnimationFrame(frame);
+        draw();
+      }
+
+      window.addEventListener('resize', () => { resize(); redraw(); });
+      reducedMotion.addEventListener('change', redraw);
       window.addEventListener('pointermove', (event) => {
         pointer.x = event.clientX;
         pointer.y = event.clientY;

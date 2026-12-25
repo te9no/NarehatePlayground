@@ -86,6 +86,8 @@ export function estimate(state = {}) {
 export function orderText(result) {
   const { product, assembly } = result;
   if (product.purchaseMode === 'variant') return `MeKaBu Projectの商品ページで「${assembly.name}」を選んで購入する試算です。本体価格にこの構成の代金を含むため、サポート用の追加料金は重ねて計上しません。別構成へ交換しても同梱モジュール分の値引きは計算しません。`;
+  // Polaris sells the assembled unit as its own variant at the same total, so buying both would charge twice.
+  if (product.id === 'polaris' && assembly.id === 'assembled') return `商品ページで「完成済みセット」（${yen(product.basePrice + assembly.price)}）を選べる場合はそれだけを購入してください。サポート用「100円」は不要です。「組立キット」を選ぶ場合だけ、サポート用「100円」を${assembly.supportUnits}個一緒に購入し、希望する「${assembly.name}」を連絡します。両方を買うと${yen(assembly.price)}の二重払いになります。`;
   return assembly.supportUnits ? `${product.shop}で本体と一緒にサポート用「100円」を${assembly.supportUnits}個購入し、希望する「${assembly.name}」を連絡してください。「10,000円」の商品とは別です。` : '本体はPCB・電子部品のみ。ケース・モジュール・別売部品は購入リストに沿って用意してください。';
 }
 export function buildShoppingText(result) {

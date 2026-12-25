@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { estimate, parseAmount, buildShoppingText } from '../src/lib/price-simulator.mjs';
+import { estimate, parseAmount, buildShoppingText, orderText } from '../src/lib/price-simulator.mjs';
 
 test('MeKaBu prices are complete variants without a second support charge', () => {
   for (const [assembly, base, total] of [['kit', 21000, 29500], ['case', 33000, 33000], ['semi-case', 36000, 36000], ['assembled', 40000, 40000]]) {
@@ -46,7 +46,7 @@ test('Ananta has AA batteries and switch-dependent sockets and solder work', () 
   for (const switchType of ['choc', 'alps']) {
     const r = estimate({ product: 'ananta', switchType, amounts: { sockets: 5000 } });
     assert.equal(r.rows.some((x) => x.id === 'sockets'), false);
-    assert.equal(r.total, 38500);
+    assert.equal(r.total, 41500);
     assert.match(r.work.join('\n'), /直接はんだ付け/);
     assert.match(r.rows.find((x) => x.id === 'keycaps').label, /通常ピッチ/);
   }
@@ -66,7 +66,7 @@ test('one-key modules add separate Choc switch and cap sets', () => {
 test('Ananta external IQS counts sensors, requires role selection and rejects unsupported peripheral combinations', () => {
   const noRole = estimate({ product: 'ananta', iqsLeft: true });
   assert.equal(noRole.rows.find((r) => r.id === 'iqsLeft').amount, 9500);
-  assert.equal(noRole.total, 48000);
+  assert.equal(noRole.total, 51000);
   assert.match(noRole.warnings.join(''), /Central/);
   for (const peripheralModule of ['tb', 'tpd', 'joy']) {
     const r = estimate({ product: 'ananta', iqsRight: true, centralSide: 'left', rightModule: peripheralModule });
@@ -74,7 +74,7 @@ test('Ananta external IQS counts sensors, requires role selection and rejects un
     assert.equal(r.complete, false);
   }
   const two = estimate({ product: 'ananta', leftModule: 'enc', rightModule: 'enc', iqsLeft: true, iqsRight: true, centralSide: 'left' });
-  assert.equal(two.total, 55000);
+  assert.equal(two.total, 58000);
   assert.equal(two.warnings.length, 0);
   assert.equal(two.rows.filter((r) => r.id.startsWith('iqs')).length, 2);
   assert.match(two.work.join(''), /OLEDを取り付けない/);
@@ -89,7 +89,7 @@ test('product-specific settings cannot silently form a valid incompatible config
   assert.equal(mekabu.warnings.length, 2);
   assert.equal(mekabu.rows.some((r) => r.id === 'iqsLeft'), false);
   assert.equal(mekabu.total, 36000);
-  assert.equal(estimate({ product: 'polaris', amounts: { caseData: 2000, sockets: 1500, moduleKeys: 1000, iqsLeft: 9500 } }).total, 38500);
+  assert.equal(estimate({ product: 'polaris', amounts: { caseData: 2000, sockets: 1500, moduleKeys: 1000, iqsLeft: 9500 } }).total, 41500);
 });
 
 const complete = {
@@ -99,7 +99,7 @@ const complete = {
 
 test('unknown prices remain missing; explicit zero is a valid amount', () => {
   const result = estimate({ assembly: 'semi-case' });
-  assert.equal(result.total, 38500);
+  assert.equal(result.total, 41500);
   assert.equal(result.complete, false);
   assert.equal(result.missing.length, 4);
   assert.equal(parseAmount('0'), 0);
@@ -116,7 +116,7 @@ test('BOOTH module prices follow the selected kit and link to the seller', () =>
     assert.equal(left.url, `https://te9no.booth.pm/items/${item}`);
     assert.equal(result.rows.find((r) => r.id === 'right').amount, 4500);
     assert.equal(result.rows.find((r) => r.id === 'balls').amount, 0);
-    assert.equal(result.total, 29000 + price + 4500);
+    assert.equal(result.total, 32000 + price + 4500);
     assert.equal(result.rows.some((r) => r.id === 'case'), false);
     assert.equal(result.work.some((w) => w.includes('印刷設備')), false);
   }
@@ -128,7 +128,7 @@ test('clearing a reference price leaves it unknown; ownership excludes it', () =
   assert.ok(cleared.missing.some((r) => r.id === 'right'));
   assert.ok(cleared.missing.some((r) => r.id === 'balls'));
   const owned = estimate({ owned: { left: true, right: true } });
-  assert.equal(owned.total, 32000);
+  assert.equal(owned.total, 35000);
 });
 
 test('complete quote includes parts and all-store shipping', () => {
@@ -138,8 +138,15 @@ test('complete quote includes parts and all-store shipping', () => {
   assert.match(buildShoppingText(result), /費用の目安.*¥47,000/);
 });
 
+test('assembled Polaris warns against paying for assembly twice', () => {
+  const polaris = orderText(estimate({ product: 'polaris', assembly: 'assembled' }));
+  assert.match(polaris, /完成済みセット」（¥41,000）/);
+  assert.match(polaris, /二重払い/);
+  assert.doesNotMatch(orderText(estimate({ product: 'ananta', assembly: 'assembled' })), /二重払い/);
+});
+
 test('case cost applies only to a case-free build; support units match the selected option', () => {
-  const expected = { kit: [27000, 0], semi: [30000, 30], case: [29000, 20], 'semi-case': [32000, 50], assembled: [38000, 110] };
+  const expected = { kit: [30000, 0], semi: [33000, 30], case: [32000, 20], 'semi-case': [35000, 50], assembled: [41000, 110] };
   const owned = { case: true, left: true, right: true, switches: true, keycaps: true, batteries: true, balls: true };
   for (const [assembly, [total, units]] of Object.entries(expected)) {
     const result = estimate({ assembly, owned, amounts: { shipping: 0, case: 8000 } });
@@ -171,7 +178,7 @@ test('ball parts follow the trackball count on both sides', () => {
     const noBalls = estimate({ leftModule: 'enc', rightModule, amounts: { balls: '1200' } });
     assert.equal(noBalls.balls, 0);
     assert.equal(noBalls.rows.some((r) => r.id === 'balls'), false);
-    assert.equal(noBalls.total, rightModule === 'tpd' ? 38500 : 43000);
+    assert.equal(noBalls.total, rightModule === 'tpd' ? 41500 : 46000);
     assert.equal(estimate({ rightModule, amounts: { balls: '-1' } }).missing.some((r) => r.id === 'balls'), false);
   }
 });
@@ -186,7 +193,7 @@ test('right trackpad and Polaris IQS use their own quote, link, and memo', () =>
     assert.equal(buildShoppingText(result).includes('右：トラックボール'), false);
     if (rightModule === 'iqs') assert.match(row.label, /GeaconPolaris用/);
   }
-  assert.equal(estimate({ rightModule: 'iqs', owned: { right: true } }).total, 34000);
+  assert.equal(estimate({ rightModule: 'iqs', owned: { right: true } }).total, 37000);
   assert.ok(estimate({ rightModule: 'iqs', amounts: { right: '' } }).missing.some((r) => r.id === 'right'));
 });
 
