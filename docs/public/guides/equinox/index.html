@@ -219,7 +219,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
     <tr><th>区分</th><th>内容</th></tr>
     <tr><td>基板編</td><td>実装済み部品の確認、XIAOと電源スイッチ、昇圧基板、電池端子、ソケット、スタビライザー、センサーモジュール</td></tr>
     <tr><td>仮通電テスト</td><td>ケースに入れる前に、ファームウェアを書き込んで動作を確認</td></tr>
-    <tr><td>ケース編</td><td>底板と銘板、TPUフォーム、ノブ、キースイッチ、操作部品、マグネット、モジュールと基板、バックル、バッテリーカバー</td></tr>
+    <tr><td>ケース編</td><td>底板と銘板、TPUフォーム、ノブ、操作部品、キースイッチ、マグネット、モジュールと基板、バックル、バッテリーカバー</td></tr>
     <tr><td>仕上げ</td><td>通電前のチェック、ファームウェアと動作確認</td></tr>
   </table>
   <h3>購入前チェック</h3>
@@ -301,6 +301,12 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
     <tr><td>C</td><td>右手第3段の右端付近</td><td data-only="us">SW53A（2.25uのEnter）</td><td data-only="jis">SW53（1uのキー）</td></tr>
     <tr><td>D</td><td>右手第4段、↑キーの左上の1u</td><td colspan="2">SW59（キーの割り当てだけが異なります）</td></tr>
   </table>
+  <h3>右手の間違えやすい位置（裏面から見た図）</h3>
+  <p><strong>赤丸の位置に付け、×の位置には付けません。</strong>基板を裏返して見ているので、右端のBackspaceやEnterは写真の左側（XIAO側）に来ます。</p>
+  <figure data-only="us"><img loading="lazy" src="photos/08b-sockets-us.jpg" alt="US配列で右手の裏面に付けるソケットの位置。SW37A、SW46、SW53Aに赤丸"><figcaption>US配列。赤丸の3か所（SW37A・SW46・SW53A）に付ける。×の4か所は空けておく。</figcaption></figure>
+  <figure data-only="jis"><img loading="lazy" src="photos/08b-sockets-jis.jpg" alt="JIS配列で右手の裏面に付けるソケットの位置。SW37、SW38、SW46A、SW53に赤丸"><figcaption>JIS配列。赤丸の4か所（SW37・SW38・SW46A・SW53）に付ける。×の3か所は空けておく。</figcaption></figure>
+  <p class="muted">写真の基板は説明用で、×の位置にもソケットが付いていたり、赤丸の位置が空いていたりします。ソケットの有無ではなく、赤丸と×の印に合わせてください。</p>
+  <h3>取り付け手順</h3>
   <ol>
     <li>ソケットを基板の裏面に置き、スイッチのピンが通る穴とソケットの差し込み口を合わせます。</li>
     <li>一方の端子を仮止めします。</li>
@@ -310,7 +316,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
   <div class="note" data-only="us"><p><strong>B（SW46）のソケットは固定が弱くなります。</strong>JIS配列の縦長Enter用スタビライザーの切り欠きが、このソケットの位置決め穴の1つにかかっています。そのため、ソケットの端の約3mmが切り欠きの上にはみ出し、下に基板がない状態になります。電気的にはつながります。2つの端子を十分なはんだでしっかり付けてください。スイッチの抜き差しは、なるべく少なくしてください。抜き差しするときは、基板の裏からソケットを指で押さえながら行います。</p></div>
   <div class="note" data-only="jis"><p><strong>X（SW38）のソケットは、端が少しスタビライザーの切り欠きにかかります。</strong>US配列のBackspace用スタビライザーの切り欠きが近くにあり、ソケットの端が約0.6mmはみ出します。電気的にはつながり、そのまま使えます。基板に密着していることを確認してから、2つの端子を十分なはんだで付けてください。</p></div>
   <div class="pair">
-    <figure><img loading="lazy" src="photos/08-sockets-sensor-side.jpg" alt="センサー接続側の基板全体のソケット"><figcaption>右手（センサー接続側）。</figcaption></figure>
+    <figure><img loading="lazy" src="photos/08-sockets-sensor-side.jpg" alt="センサー接続側の基板全体のソケット"><figcaption>右手（センサー接続側）。XIAO側の列は説明用の付け方なので、上の赤丸の図に合わせる。</figcaption></figure>
     <figure><img loading="lazy" src="photos/09-sockets-other-side.jpg" alt="反対側の基板全体のソケット"><figcaption>左手。</figcaption></figure>
   </div>
 </section>
@@ -331,13 +337,14 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
   <ol>
     <li>スイッチを差し込む面から、スタビライザーの左右のハウジングを基板の取り付け穴に合わせます。</li>
     <li>写真のワイヤーの向きに合わせ、ハウジングを基板に収めます。</li>
-    <li>基板を裏返し、左右のハウジングを裏側からねじで固定します。</li>
+    <li>基板を裏返し、左右のハウジングを裏側から<strong>黒い小さな十字ねじ</strong>で固定します。1個のスタビライザーに2本、合計4本使います。</li>
     <li>左右の軸を押して、引っ掛からず上下することを確認します。</li>
   </ol>
   <div class="pair">
     <figure><img loading="lazy" src="photos/21-stabilizer-switch-side.jpg" alt="スイッチ側から見たスタビライザー"><figcaption>スイッチ側。</figcaption></figure>
-    <figure><img loading="lazy" src="photos/22-stabilizer-screw-side.jpg" alt="裏側からねじで固定したスタビライザー"><figcaption>裏側からねじで固定。</figcaption></figure>
+    <figure><img loading="lazy" src="photos/22-stabilizer-screw-side.jpg" alt="裏側からねじで固定したスタビライザー"><figcaption>裏側から黒い小さな十字ねじで固定。</figcaption></figure>
   </div>
+  <div class="note"><p><strong>銀色のねじはここでは使いません。</strong>FLA-0305E（銘板とノブ用）、FF-0304E（バックル用）、M2ネジ（バッテリーカバー用）は、ケース編で使います。</p></div>
 </section>
 
 <section class="chapter" id="sensor" data-nav="センサーモジュール" data-num hidden>
@@ -373,6 +380,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
   <h3>FFCケーブルの接続</h3>
   <div class="info"><p><strong>FFCケーブルは、下の写真の向きで取り付けます。</strong>メインPCBのFFCコネクタが見える面を上にして置いたとき、ケーブル両端の<strong>青い面が上</strong>になる向きです。</p></div>
   <figure><img loading="lazy" src="photos/24-sensor-parts.jpg" alt="FFCケーブルの取り付け向き。両端の青い面が上を向いている"><figcaption>FFCケーブルの向き。両端の青い面が上。</figcaption></figure>
+  <div class="note"><p>⚠️ <strong>メインPCB側のFFCコネクタ（J5）を、爪で無理に持ち上げないでください。</strong>力をかけると割れることがあります。</p></div>
   <ol>
     <li>コネクタのロック方式を確認します。ロックがある場合は、指定された方向に解除します。</li>
     <li>ケーブルを上の写真の向きに合わせ、斜めにせず、左右均等に奥まで差し込みます。</li>
@@ -440,21 +448,11 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
   </div>
 </section>
 
-<section class="chapter" id="c-switch" data-nav="キースイッチ" data-num hidden>
-  <span class="step"></span>
-  <h2>キースイッチを取り付ける</h2>
-  <div class="note"><p><strong>スイッチはこのタイミングで取り付けます。</strong>ケースに組み込んでから差し込むと、上側ケース（トップケース）に力がかかって破損する恐れがあります。</p></div>
-  <ol>
-    <li>基板に上側ケース（トップケース）を重ねます。</li>
-    <li>基板を押さえながら、スイッチを1個ずつソケットに差し込みます（<span data-only="us">US配列は63個</span><span data-only="jis">JIS配列は64個</span>）。</li>
-    <li>すべてのスイッチが奥まで入っているか、ピンが曲がっていないか確認します。</li>
-  </ol>
-</section>
-
 <section class="chapter" id="c-controls" data-nav="操作部品" data-num hidden>
   <span class="step"></span>
   <h2>電源スイッチとリセットボタンの操作部品を取り付ける</h2>
   <p>上側ケースを裏返し、電源スイッチとリセットボタン用の操作部品を取り付けます。</p>
+  <div class="note"><p><strong>キースイッチより先に取り付けます。</strong>スイッチをすべて付けた後では、上側ケースと基板の隙間がほとんど開かず、操作部品を入れにくくなります。</p></div>
   <ol>
     <li>丸形の電源スイッチ用部品と、T字形のリセットボタン用部品を、それぞれの取り付け位置に置きます。</li>
     <li>電源スイッチ用部品は、中央の穴を合わせて差し込みます。</li>
@@ -463,11 +461,22 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
   <figure><img loading="lazy" src="photos/13-case-switch-controls.jpg" alt="上側ケースの内側に配置した操作部品"></figure>
 </section>
 
+<section class="chapter" id="c-switch" data-nav="キースイッチ" data-num hidden>
+  <span class="step"></span>
+  <h2>キースイッチを取り付ける</h2>
+  <div class="note"><p><strong>スイッチはこのタイミングで取り付けます。</strong>ケースに組み込んでから差し込むと、上側ケース（トップケース）に力がかかって破損する恐れがあります。</p></div>
+  <ol>
+    <li>操作部品が落ちないように、上側ケース（トップケース）を裏返したまま基板を重ね、両方を押さえて表に返します。電源スイッチとリセットボタンの操作部品が外れていないか確認します。</li>
+    <li>基板を押さえながら、スイッチを1個ずつソケットに差し込みます（<span data-only="us">US配列は63個</span><span data-only="jis">JIS配列は64個</span>）。</li>
+    <li>すべてのスイッチが奥まで入っているか、ピンが曲がっていないか確認します。</li>
+  </ol>
+</section>
+
 <section class="chapter" id="c-magnet" data-nav="マグネット" data-num hidden>
   <span class="step"></span>
   <h2>マグネットを取り付ける</h2>
   <p><strong>3×6mmのマグネットを片側6個、左右合計12個</strong>使います。接着剤は白化しないタイプを選びます（例：<a href="https://link.amazon/B00RwWC7y">セメダイン スーパーXゴールド クリア</a>、<a href="https://link.amazon/B04cMQSKp">B7000 多目的接着剤</a>）。</p>
-  <div class="note"><p>⚠️ <strong>バッテリーカバーのねじの位置にある2個は、カバーの皿穴付きマグネットと引き合う向きに入れてください。</strong>向きが逆だと反発して、カバーが付きません。接着する前に、カバーの耳を当てて引き合うことを確かめます。バックルの位置の4個は、極性の向きを問いません。</p></div>
+  <div class="note"><p>⚠️ <strong>バッテリーカバーのねじの位置にある2個は、カバーの皿穴付きマグネットと引き合う向きに入れてください。</strong>向きが逆だと反発して、カバーが付きません。接着する前に、皿穴付きマグネットの<strong>皿穴（すり鉢状）の面</strong>を当てて、引き合うことを確かめます。バックルの位置の4個は、極性の向きを問いません。</p></div>
   <ol>
     <li>ケースのマグネット用のくぼみに、少量の接着剤を塗ります。</li>
     <li>各くぼみにマグネットを入れ、片側6か所を固定します。</li>
@@ -508,11 +517,12 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
   <h2>バッテリーカバーを組み立てる</h2>
   <p>スリットのあるカバー、溝の付いた細長い部品、M2ネジ、皿穴付きマグネットを用意します。</p>
   <figure><img loading="lazy" src="photos/17-case-battery-cover-parts.jpg" alt="バッテリーカバーの部品"><figcaption>白いカバー、黒い細長い部品、M2ネジ、皿穴付きマグネット。</figcaption></figure>
+  <div class="note"><p>⚠️ <strong>皿穴付きマグネットには表裏があります。</strong>穴がすり鉢状に広がっている面と、平らな面があります。<strong>すり鉢状の面を外側（ネジの頭が来る側）、平らな面をカバー側</strong>に向けてください。</p></div>
   <ol>
     <li>皿穴付きマグネットの皿穴側からM2ネジを通し、カバーの耳の穴に表側から入れます。ネジの頭はマグネットの皿穴に収めます。</li>
     <li>裏側に細長い部品を合わせ、M2ネジで留めます。反対側の耳も同様に留めます。</li>
   </ol>
-  <figure><img loading="lazy" src="photos/17b-case-battery-cover-installed.jpg" alt="組み立てたバッテリーカバーの端"><figcaption>皿穴付きマグネットとM2ネジで、裏側の黒い部品を留めた状態。</figcaption></figure>
+  <figure><img loading="lazy" src="photos/17b-case-battery-cover-installed.jpg" alt="組み立てたバッテリーカバーの端"><figcaption>皿穴付きマグネットとM2ネジで、裏側の黒い部品を留めた状態。すり鉢状の面が外側を向き、ネジの頭が収まる。</figcaption></figure>
   <p>電池は最後に入れます。左右に単3形電池を1本ずつ入れ（極性は基板の表示どおり）、組み立てたカバーをケースに合わせてください。カバーは、耳のマグネットがケース側のマグネットに付いて固定されます。最後に、キーキャップをすべてのスイッチにはめます。</p>
 </section>
 
@@ -622,6 +632,6 @@ document.querySelectorAll('figure img').forEach(img=>img.addEventListener('click
 zoom.addEventListener('click',()=>zoom.close());
 build();activate();
 </script>
-<script type="module" src="assets/equinox-viewer.js?v=20261205"></script>
+<script type="module" src="assets/equinox-viewer.js?v=20261229"></script>
 </body>
 </html>

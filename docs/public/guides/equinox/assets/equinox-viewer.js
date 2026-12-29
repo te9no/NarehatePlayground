@@ -111,12 +111,12 @@ function placeKeys(layout) {
   for (const s of 'LR') for (const k of keys[layout + s]) {
     const put = (ref, tpl, extra = {}) => {
       const p = holder(ref + '_' + s, s); p.illustrative = ref !== 'SWITCH';
-      const g = new T.Group(); g.position.set(k.x, extra.y || 0, -k.y); g.rotation.y = T.MathUtils.degToRad(k.rot + (extra.turn || 0));
+      const g = new T.Group(); g.position.set(k.x + (extra.dx || 0), extra.y || 0, -k.y); g.rotation.y = T.MathUtils.degToRad(k.rot + (extra.turn || 0));
       for (const t of templates[tpl]) { const m = new T.Mesh(t.geo, material(t.color, t.kind)); g.add(m); p.meshes.push(m); }
       p.holder.add(g);
     };
     put('SWITCH', 'TPL_SWITCH', { y: 1.6 });
-    put('SOCKET', 'TPL_SOCKET');
+    put('SOCKET', 'TPL_SOCKET', { turn: k.st, dx: k.sx });   // alternate US/JIS pads are turned on the PCB
     const stab = s === 'L' ? k.w >= 2 : k.w === 2;
     if (stab) put('STAB', 'TPL_STAB');
     if (k.h >= 2) put('STAB', 'TPL_STAB', { turn: 90 });
@@ -128,10 +128,10 @@ const PCB = ['PCB_', 'SMD_', 'U2', 'J5', 'RST_', 'XIAO_', 'PWR_', 'BOOST_', 'BAT
 const BELOW = ['BOTTOM_', 'PLATE_', 'SUPPORT_', 'FOAM_'];
 const CASEALL = [...BELOW, 'PSCREW_', 'PNUT_', 'MAGNET_', 'MID_', 'TOP_', 'DIAL', 'PSW_', 'RBTN_', 'BUCKLE', 'COVER_', 'SWITCH_'];
 const ORDER = ['kit', 'overview', 'smd', 'xiao', 'boost', 'battery', 'sockets', 'stabs', 'sensor', 'pretest',
-  'c-plate', 'c-foam', 'c-knob', 'c-switch', 'c-controls', 'c-magnet', 'c-module', 'c-buckle', 'c-cover', 'done'];
+  'c-plate', 'c-foam', 'c-knob', 'c-controls', 'c-switch', 'c-magnet', 'c-module', 'c-buckle', 'c-cover', 'done'];
 // a part only appears from this chapter on (prefix match)
 const APPEAR = { XIAO_: 'xiao', PWR_: 'xiao', BOOST_: 'boost', BAT_: 'battery', SOCKET_: 'sockets', STAB_: 'stabs', MODULE: 'sensor', FFC: 'sensor',
-  BOTTOM_: 'c-plate', PLATE_: 'c-plate', SUPPORT_: 'c-plate', FOAM_: 'c-foam', DIAL: 'c-knob', TOP_: 'c-switch', SWITCH_: 'c-switch',
+  BOTTOM_: 'c-plate', PLATE_: 'c-plate', SUPPORT_: 'c-plate', FOAM_: 'c-foam', DIAL: 'c-knob', TOP_: 'c-knob', SWITCH_: 'c-switch',
   PSW_: 'c-controls', RBTN_: 'c-controls', MID_: 'c-magnet', MAGNET_: 'c-magnet', PSCREW_: 'c-plate', PNUT_: 'c-plate', BUCKLE: 'c-buckle', COVER_: 'c-cover' };
 const EXPLODE = { COVER_L: [-30, 0, 0], COVER_R: [30, 0, 0], PLATE_: [0, -22, 0], SUPPORT_: [0, 20, 0], PSCREW_: [0, -34, 0], PNUT_: [0, 30, 0] };
 const C = {
@@ -148,8 +148,8 @@ const C = {
   'c-plate': { label: '底板 · 銘板 · 固定部品', refs: ['PLATE_', 'SUPPORT_', 'PSCREW_', 'PNUT_'], only: ['BOTTOM_', 'PLATE_', 'SUPPORT_', 'PSCREW_', 'PNUT_'], move: 'explode', view: 'whole', note: '銘板を底板の窓に外側から合わせ、外側からFLA-0305Eを通し、内側の固定部品の上でM3ナットを締めます。片側6か所です。' },
   'c-foam': { label: 'TPUフォーム', refs: ['FOAM_'], only: BELOW, move: 'drop', view: 'whole', note: '底板の内側にフォームを重ね、切り欠きと固定部品の位置を合わせます。' },
   'c-knob': { label: 'ノブ', refs: ['DIAL'], only: ['TOP_L', 'DIAL'], move: 'drop', view: 'detail', note: 'ネジは締め切らず、ノブが抵抗なく回る状態で止めます。左手の上側ケースの四角い開口部に、組み立てたノブを取り付けます。下に光学ダイヤルのセンサー（U2）があります。' },
-  'c-switch': { label: 'キースイッチ', refs: ['SWITCH_'], only: [...PCB, 'TOP_', 'DIAL', 'SWITCH_'], move: 'drop', view: 'detail', note: '基板に上側ケースを重ね、スイッチを1個ずつソケットへ。ケースに組み込む前に済ませます。' },
-  'c-controls': { label: '電源スイッチ · リセットボタンの操作部品', refs: ['PSW_', 'RBTN_'], only: ['TOP_', 'PSW_', 'RBTN_', 'DIAL', 'SWITCH_'], move: 'rise', view: 'bottom', note: '上側ケースの内側から、丸形（電源）と長方形（リセット）の部品を差し込みます。' },
+  'c-switch': { label: 'キースイッチ', refs: ['SWITCH_'], only: [...PCB, 'TOP_', 'DIAL', 'PSW_', 'RBTN_', 'SWITCH_'], move: 'drop', view: 'detail', note: '基板に上側ケースを重ね、スイッチを1個ずつソケットへ。ケースに組み込む前に済ませます。' },
+  'c-controls': { label: '電源スイッチ · リセットボタンの操作部品', refs: ['PSW_', 'RBTN_'], only: ['TOP_', 'PSW_', 'RBTN_', 'DIAL'], move: 'rise', view: 'bottom', note: '上側ケースの内側から、丸形（電源）と長方形（リセット）の部品を差し込みます。キースイッチより先に済ませます。' },
   'c-magnet': { label: 'マグネット（3×6 mm）', refs: ['MAGNET_'], only: ['MID_', 'MAGNET_', ...BELOW], move: 'drop', view: 'whole', note: '片側6個を、ケースのくぼみに接着します。4個はバックルの位置、2個はバッテリーカバーのねじの位置で、カバーのマグネットと引き合う向きに入れます。' },
   'c-module': { label: 'モジュールと基板をケースへ', refs: PCB, hide: ['TOP_', 'SWITCH_', 'DIAL', 'PSW_', 'RBTN_'], move: 'drop', view: 'front', note: 'FFCをつないだモジュールを右手の台座に差し込み、基板をケースに収めます。最後にボールを載せます。' },
   'c-buckle': { label: 'バックル', refs: ['BUCKLE'], move: 'hinge', view: 'whole', note: '短いほうの爪をケース上面に引っ掛け、そこを軸に回して長いほうを底面側へはめます。内側のFF-0304Eの頭がケースのマグネットに付きます。左右4個ずつ、合計8個です。' },
@@ -254,7 +254,7 @@ document.addEventListener('guide-chapter', e => {
 document.addEventListener('guide-pause', () => { playing = false; $('play').textContent = '再生'; });
 
 try {
-  const [, k] = await Promise.all([loadMeshes(), res('equinox-keys.json').then(r => r.json())]);
+  const [, k] = await Promise.all([loadMeshes(), res('equinox-keys.json?v=20261229').then(r => r.json())]);
   keys = k; placeKeys(layout);
   resize();
   $('status').textContent = '';
