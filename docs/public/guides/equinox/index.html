@@ -32,6 +32,8 @@ h3{font-size:19px;margin:26px 0 10px}h4{font-size:16px;margin:22px 0 6px}
 figure{margin:20px 0}
 figure img{max-width:100%;height:auto;display:block;max-height:460px;object-fit:contain;margin:auto;border-radius:6px;cursor:zoom-in}
 figcaption,.muted{font-size:13px;color:#627885}
+.old{margin:16px 0;padding:10px 16px;border:1px solid var(--line);border-radius:8px}
+.old summary{cursor:pointer;font-size:14px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pair figure{margin:8px 0}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -126,7 +128,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
     <tr><td>電源スイッチ</td><td class="num">2個</td><td>左右各1</td></tr>
     <tr><td>電池端子</td><td class="num">4</td><td>左右各2。単3形電池を左右各1本使用</td></tr>
     <tr><td>キースイッチソケット</td><td class="num">65</td><td>取り付ける位置は配列で異なります（US 63位置／JIS 64位置）</td></tr>
-    <tr><td>19mmトラックボールモジュール（PMW3610）</td><td class="num">1</td><td>センサー基板（FFCコネクタ実装済み）、レンズ、PMW3610、モジュールケース、ベアリング3個、軸4本、圧入用の治具2個。<strong>センサーは実装されていないため、はんだ付けが必要</strong>。ボールは付属しません</td></tr>
+    <tr><td>19mm超低頭トラックボールモジュール（PMW3610）</td><td class="num">1</td><td>センサー基板（FFCコネクタ実装済み）、レンズ、PMW3610、センサーホルダー、ボール受け、カバー、PTFEチューブ（4〜5mmに3本切り出す）、黒い六角穴付きねじ4本。<strong>センサーは実装されていないため、はんだ付けが必要</strong>。ボールは付属しません</td></tr>
     <tr><td>FFCケーブル</td><td class="num">1</td><td>右手のセンサーモジュール接続用</td></tr>
     <tr><td>スタビライザー（ねじ固定式）</td><td class="num">2</td><td>使う位置は配列で異なります</td></tr>
     <tr><td>ケース部品一式</td><td class="num">1式</td><td>底板、上側ケース、銘板、固定部品、TPUフォーム、ノブと取り付け部品、電源スイッチ／リセットボタン用操作部品、バックル、バッテリーカバー</td></tr>
@@ -138,6 +140,20 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
   <h3>部品の見分け方</h3>
   <p>ケース部品とねじ類は種類が多いので、作業を始める前に写真で見分けておきます。使う工程の順に並べています。</p>
   <h4>トラックボールモジュール（センサーモジュール）</h4>
+  <div class="pair">
+    <figure><img loading="lazy" src="photos/50-ultralow-ffc-through-holder.jpg" alt="センサー基板、センサーホルダー、FFCケーブル"><figcaption>上からFFCケーブル、センサーホルダー、センサー基板（レンズとPMW3610を取り付けた後）。</figcaption></figure>
+    <figure><img loading="lazy" src="photos/52-ultralow-ball-cup-rods.jpg" alt="PTFEチューブを3本入れたボール受け"><figcaption>ボール受け。白い3本がPTFEチューブ。</figcaption></figure>
+  </div>
+  <ul>
+    <li><strong>センサー基板</strong>（緑）：FFCコネクタは実装済みです。PMW3610はここにはんだ付けします。</li>
+    <li><strong>レンズ</strong>（透明）と<strong>センサーPMW3610</strong>（黒、両側に足）：センサー基板に取り付けます。</li>
+    <li><strong>センサーホルダー</strong>（コの字形、側面に穴）：センサー基板を収めます。</li>
+    <li><strong>ボール受け</strong>（半球形のくぼみ）と<strong>カバー</strong>：19mmのボールを載せ、上から囲みます。</li>
+    <li><strong>PTFEチューブ</strong>（白）：4〜5mmに3本切り出し、ボール受けの溝に入れてボールを支えます。</li>
+    <li><strong>黒い六角穴付きねじ</strong>（4本）：ボール受けの裏側に2本、カバーに2本使います。</li>
+    <li><strong>FFCケーブル</strong>（両端が青）：右手のメインPCBとセンサー基板をつなぎます。</li>
+  </ul>
+  <details class="old"><summary>以前のモジュール（黒いケース、ベアリング式）の部品</summary>
   <figure><img loading="lazy" src="photos/45-parts-trackball-module.jpg?v=2" alt="トラックボールモジュールの部品"><figcaption>左上からセンサー基板、レンズ、PMW3610。中央が黒いモジュールケース、右がベアリング、灰色の軸、白いブロック。下がFFCケーブル。</figcaption></figure>
   <ul>
     <li><strong>センサー基板</strong>：FFCコネクタは実装済みです。PMW3610はここにはんだ付けします。</li>
@@ -147,6 +163,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
     <li><strong>白いブロック</strong>（2個）：軸をベアリングに圧入するための治具です。キーボードには組み込みません。</li>
     <li><strong>FFCケーブル</strong>（下、両端が青）：右手のメインPCBとセンサー基板をつなぎます。</li>
   </ul>
+  </details>
   <h4>底板と銘板</h4>
   <div class="pair">
     <figure><img loading="lazy" src="photos/43-parts-plate-retainers.jpg" alt="三つ又の形をした固定部品4個"><figcaption>固定部品（三つ又の形、4個）。</figcaption></figure>
@@ -190,6 +207,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
     <li>キーキャップ（下表）</li>
     <li>単3形電池 ×2（アルカリ乾電池またはNiMH充電池）</li>
     <li>トラックボール用のボール（19mm）</li>
+    <li>六角レンチ（トラックボールモジュールのねじ用）、カッター（PTFEチューブ用）</li>
     <li>はんだごて、はんだ、ピンセット、作業マット、拡大鏡（テスターもあると便利）</li>
     <li>ドライバー、接着剤（マグネット固定用、白化しないタイプ）</li>
     <li>データ通信に対応したUSBケーブル</li>
@@ -228,7 +246,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
     <tr><td>スイッチ・キーキャップ</td><td>Kailh Choc V2互換スイッチ ×64、対応キーキャップ（US 63個／JIS 64個）を別途用意（キットには付属しません）</td></tr>
     <tr><td>ソケット</td><td>Choc V2用 ×65がキットに付属</td></tr>
     <tr><td>電源</td><td>単3形電池を左右各1本、計2本を別途用意。アルカリ乾電池とNiMH充電池のどちらも使えます</td></tr>
-    <tr><td>トラックボール</td><td>19mmトラックボールモジュールはキットに付属。ボール（19mm）は別途用意</td></tr>
+    <tr><td>トラックボール</td><td>19mm超低頭トラックボールモジュールはキットに付属。ボール（19mm）は別途用意</td></tr>
     <tr><td>スタビライザー</td><td>ねじ固定式 ×2がキットに付属</td></tr>
     <tr><td>ケース</td><td>ケース部品一式がキットに付属</td></tr>
   </table>
@@ -362,7 +380,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
   <span class="step"></span>
   <h2>センサーモジュールを組み立てて接続する</h2>
   <p>左手の光学ダイヤル用センサー（PAT9125EL）は基板に実装済みです。この工程は<strong>右手のトラックボールモジュール</strong>だけです。</p>
-  <div class="note"><p>右手に接続できるモジュールは、この19mmトラックボールモジュール（PMW3610）のみです。他のMeKaBuモジュールには対応していません。</p></div>
+  <div class="note"><p>右手に接続できるモジュールは、キットに付属する19mmトラックボールモジュール（PMW3610）のみです。他のMeKaBuモジュールには対応していません。</p></div>
   <h3>部品の確認</h3>
   <p>右手のメインPCBのFFCコネクタ、センサー基板、FFCケーブルを用意します。<strong>センサー（PMW3610）は実装されていないため、ここではんだ付けします。</strong></p>
   <figure><img loading="lazy" src="photos/24-sensor-parts.jpg" alt="FFCコネクタ、センサー基板、FFCケーブル"><figcaption>右手のFFCコネクタ（上）、センサー基板（左下）、FFCケーブル（右下）。FFCケーブルは、この写真の向き（両端の青い面が上）で取り付けます。</figcaption></figure>
@@ -379,7 +397,36 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
   </div>
   <figure><img loading="lazy" src="photos/27-sensor-lens-side.jpg" alt="レンズ、FFCコネクタ、はんだ付けした足"><figcaption>反対側の面。レンズ、FFCコネクタ、はんだ付けしたセンサーの足。</figcaption></figure>
   <div class="info"><p>センサー基板は縁を持ち、<strong>レンズ面には触れない</strong>ようにします。</p></div>
-  <h3>モジュールケースへの取り付け</h3>
+  <h3>センサーホルダーへの取り付け</h3>
+  <ol>
+    <li><strong>先に</strong>、センサーホルダーの側面の穴にFFCケーブルを通します。</li>
+    <li>センサー基板のレンズ面を上にし、ケーブルは<strong>端子（金属の線）が見える面を上、青い面を下</strong>に向けます。</li>
+    <li>センサー基板のコネクタの黒いロックを開き、ケーブルをまっすぐ奥まで差し込んで、ロックを閉じます。</li>
+    <li>レンズをホルダーの内側に向け、ケーブルを穴から少しずつ引き出しながら、センサー基板をホルダーに収めます。</li>
+  </ol>
+  <div class="pair">
+    <figure><img loading="lazy" src="photos/50-ultralow-ffc-through-holder.jpg" alt="ホルダーの穴に通したFFCケーブルをセンサー基板につないだ状態"><figcaption>ケーブルを穴に通してから、センサー基板につなぐ。</figcaption></figure>
+    <figure><img loading="lazy" src="photos/51-ultralow-sensor-in-holder.jpg" alt="レンズを内側に向けてホルダーに収めたセンサー基板"><figcaption>レンズを内側に向けてホルダーに収める。</figcaption></figure>
+  </div>
+  <h3>ボール受けとカバーの取り付け</h3>
+  <ol>
+    <li>PTFEチューブを<strong>4〜5mmの長さに3本</strong>切り出し、ボール受けの内側の3か所の溝に入れます。浮きや傾きがないことを確認します。</li>
+    <li>ボール受けの切り欠きをレンズに向けて、ホルダーに重ねます。切り欠きからレンズが見えることを確認します。</li>
+    <li>裏返して、黒い六角穴付きねじ2本で固定します。</li>
+    <li>表に返し、<strong>19mmのボールを載せてから</strong>カバーをかぶせ、残りの黒い六角穴付きねじ2本で固定します。</li>
+    <li>ボールを指で回し、どの方向にも引っ掛からずに回ることを確認します。</li>
+  </ol>
+  <div class="pair">
+    <figure><img loading="lazy" src="photos/52-ultralow-ball-cup-rods.jpg" alt="PTFEチューブを3本入れたボール受け"><figcaption>PTFEチューブを3か所の溝に入れる。</figcaption></figure>
+    <figure><img loading="lazy" src="photos/53-ultralow-cup-and-holder.jpg" alt="切り欠きをレンズに向けて組み合わせたボール受けとホルダー"><figcaption>切り欠きをレンズに向けて重ねる。</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img loading="lazy" src="photos/54-ultralow-bottom-screws.jpg" alt="裏側の2本のねじ"><figcaption>裏側の2か所をねじで固定。</figcaption></figure>
+    <figure><img loading="lazy" src="photos/55-ultralow-cover-and-ball.jpg" alt="ボールを載せてカバーを固定した状態"><figcaption>ボールを載せてからカバーを固定。</figcaption></figure>
+  </div>
+  <div class="note"><p>⚠️ <strong>ねじを締めすぎないでください。</strong>樹脂の部品なので、ねじ穴が傷んだり割れたりします。</p></div>
+  <p>モジュール単体の詳しい手順は、<a href="../27ultralowtrackball19/">19mm超低頭トラックボールモジュールのガイド</a>にもあります。</p>
+  <details class="old"><summary>以前のモジュール（黒いケース、ベアリング式）の場合</summary>
   <ol>
     <li>センサー基板を、FFCコネクタが外側を向くようにモジュールケースの側面に取り付けます。</li>
     <li>ケースの内側から、ボールの受け部の中央にレンズが見えることを確認します。</li>
@@ -388,6 +435,8 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
     <figure><img loading="lazy" src="photos/28-sensor-on-housing.jpg" alt="モジュールケースの側面に取り付けたセンサー基板"><figcaption>FFCコネクタが外側を向く。</figcaption></figure>
     <figure><img loading="lazy" src="photos/29-sensor-lens-view.jpg" alt="モジュールケースの内側から見たレンズ"><figcaption>受け部の中央からレンズが見える。</figcaption></figure>
   </div>
+  <p>FFCケーブルは、この後の「FFCケーブルの接続」でメインPCB側とセンサー基板側の両方をつなぎます。ボールは、ケースに収めた後に載せます。</p>
+  </details>
   <h3>FFCケーブルの接続</h3>
   <div class="info"><p><strong>FFCケーブルは、下の写真の向きで取り付けます。</strong>メインPCBのFFCコネクタが見える面を上にして置いたとき、ケーブル両端の<strong>青い面が上</strong>になる向きです。</p></div>
   <figure><img loading="lazy" src="photos/24-sensor-parts.jpg" alt="FFCケーブルの取り付け向き。両端の青い面が上を向いている"><figcaption>FFCケーブルの向き。両端の青い面が上。</figcaption></figure>
@@ -396,7 +445,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
     <li>メインPCB側のコネクタの茶色の蓋を、ゆっくり持ち上げて開きます。</li>
     <li>ケーブルを上の写真の向きに合わせ、斜めにせず、左右均等に奥まで差し込みます。</li>
     <li>蓋を閉じてケーブルを固定し、片側だけ抜けていないことを確認します。</li>
-    <li>センサー基板側のコネクタにも、ロックを解除してからケーブルを奥まで差し込み、ロックを戻します。ケーブルには余裕を持たせます。</li>
+    <li>センサー基板側も、奥まで差さっていてロックが閉じていることを確認します。ケーブルには余裕を持たせます。</li>
   </ol>
   <p>モジュールのケースへの固定は、ケース編の「モジュールと基板」で行います。</p>
 </section>
@@ -409,7 +458,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
     <li>はんだのブリッジや金属くずがないか、もう一度確認します。</li>
     <li><a href="#firmware">ファームウェア</a>の工程を参照して、左右それぞれにファームウェアを書き込みます。</li>
     <li>左右に電池を入れて電源を入れ、左手（Central）をUSBでPCに接続します。スイッチをソケットに差し込み、左右すべてのキーが反応するか確認します。</li>
-    <li>左手のダイヤルは、センサーの約1cm上空で指を動かして、スクロールが機能することを確認します。右手のトラックボールは、センサーのレンズ付近で紙を動かして、カーソルが動くことを確認します（指では反応しません）。</li>
+    <li>左手のダイヤルは、センサーの約1cm上空で指を動かして、スクロールが機能することを確認します。右手のトラックボールは、ボールを回して、カーソルが動くことを確認します。</li>
     <li>反応しないキーがある場合は、電源を外してから、そのキーのソケットの浮き・はんだ付けとスイッチのピンを確認します。右手のトラックボールが反応しない場合は、FFC接続、センサーの足のはんだ付け、ファームウェアの構成を確認します。</li>
   </ol>
   <p>確認できたら、USBと電池の両方を外し、差し込んだスイッチは一度抜いておきます（本番の取り付けはケース編で行います）。</p>
@@ -502,7 +551,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
   <ol>
     <li>FFCケーブルを接続したトラックボールモジュールを、右手側のモジュール台座に差し込みます。</li>
     <li>基板をケースに収めます。FFCケーブルを縁やねじに挟まないようにします。</li>
-    <li>19mmのボールをモジュールに載せます。</li>
+    <li>ボールを指で回し、ケースやケーブルに引っ掛からないことを確認します（以前のモジュールは、ここで19mmのボールを載せます）。</li>
   </ol>
 </section>
 
@@ -592,7 +641,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
     <div class="row"><button class="primary" id="play">再生</button><button id="restart">最初から</button><input id="timeline" type="range" min="0" max="1000" value="1000" aria-label="工程の進み具合"><span id="progress"></span></div>
     <p id="detail"></p>
     <label><input type="checkbox" id="dim" checked> ほかの部品を薄く表示</label>
-    <details><summary>表示とモデルについて</summary><p>基板・XIAO・電源スイッチ・電池端子・センサー・FFCコネクタは、EasyEDAから書き出したSTEPモデルを軽量化したものです（小型部品は箱で表示）。ケース、ノブ、操作部品、バックル、バッテリーカバー、トラックボールモジュールはケースの設計データ（Fusion）から表示しています。キースイッチはKailh PG1353のモデルで、位置はレイアウト定義をケースのスイッチ穴に合わせたものです。ソケット、スタビライザー、昇圧基板、FFCケーブルは位置を示す説明用の形状です。マグネット、ねじ、ナット、インサートナットは、ケースの穴の位置に置いた簡易形状です。バックルは設計データの1個を、8か所のマグネット位置に複製しています。左右の半分は、見やすいように間を空けて表示しています。</p><p><a href="vendor/LICENSE">Three.js / MIT</a></p></details>
+    <details><summary>表示とモデルについて</summary><p>基板・XIAO・電源スイッチ・電池端子・センサー・FFCコネクタは、EasyEDAから書き出したSTEPモデルを軽量化したものです（小型部品は箱で表示）。ケース、ノブ、操作部品、バックル、バッテリーカバー、トラックボールモジュールはケースの設計データ（Fusion）から表示しています。トラックボールモジュールは以前の形で表示しているため、現在の超低頭モジュールとは形が異なります。キースイッチはKailh PG1353のモデルで、位置はレイアウト定義をケースのスイッチ穴に合わせたものです。ソケット、スタビライザー、昇圧基板、FFCケーブルは位置を示す説明用の形状です。マグネット、ねじ、ナット、インサートナットは、ケースの穴の位置に置いた簡易形状です。バックルは設計データの1個を、8か所のマグネット位置に複製しています。左右の半分は、見やすいように間を空けて表示しています。</p><p><a href="vendor/LICENSE">Three.js / MIT</a></p></details>
   </div>
 </aside>
 </div>
@@ -643,6 +692,6 @@ document.querySelectorAll('figure img').forEach(img=>img.addEventListener('click
 zoom.addEventListener('click',()=>zoom.close());
 build();activate();
 </script>
-<script type="module" src="assets/equinox-viewer.js?v=20261229"></script>
+<script type="module" src="assets/equinox-viewer.js?v=20270102"></script>
 </body>
 </html>
