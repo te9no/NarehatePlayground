@@ -28,7 +28,7 @@ const sides = { L: new T.Group(), R: new T.Group() };
 sides.R.position.x = GAP; world.add(sides.L, sides.R);
 world.position.set(-(180 + GAP / 2), 0, -55);
 const parts = {};   // ref -> { holder, meshes, illustrative }
-const sideOf = ref => /_R$/.test(ref) || ['J5', 'MODULE', 'FFC'].includes(ref) ? 'R' : 'L';
+const sideOf = ref => /_R$/.test(ref) || ['J5', 'FFC'].includes(ref) ? 'R' : 'L';
 function holder(ref, side = sideOf(ref)) {
   if (!parts[ref]) { const g = new T.Group(); sides[side].add(g); parts[ref] = { holder: g, meshes: [] }; }
   return parts[ref];
@@ -36,7 +36,7 @@ function holder(ref, side = sideOf(ref)) {
 const templates = {}; // TPL_* -> [{ geo, color, kind }]
 
 async function loadMeshes() {
-  const [meta, packed] = await Promise.all([res('equinox-mesh.json').then(r => r.json()), res('equinox-mesh.bin.gz')]);
+  const [meta, packed] = await Promise.all([res('equinox-mesh.json?v=20270102').then(r => r.json()), res('equinox-mesh.bin.gz?v=20270102')]);
   const raw = await packed.arrayBuffer(), head = new Uint8Array(raw, 0, 2);
   const data = head[0] === 31 && head[1] === 139 ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : raw;
   for (const item of meta) {
@@ -54,16 +54,16 @@ async function loadMeshes() {
   const S = (x, y, z) => new T.Vector3(x, z, -y);            // STEP (Z up) -> viewer
   // Leaves the slot tilted with the board, twists flat while draping down, then lies flat with folded
   // (mitred) corners into J5.
-  const W2 = 2.0, H2 = .1, pos = [], lens = [0], up = S(0, 0, 1), tilted = S(-.766, 0, .643);
+  const W2 = 2.0, H2 = .1, pos = [], lens = [0], up = S(0, 0, 1), tilted = S(-.866, 0, .5);
   const push = (p, w, nrm, s = 1) => {
     for (const [sw, sn] of [[-1, -1], [1, -1], [1, 1], [-1, 1]])
       pos.push(p.clone().addScaledVector(w, sw * W2 * s).addScaledVector(nrm, sn * H2));
   };
-  const drape = new T.CubicBezierCurve3(S(246.85, -87.6, 7.47), S(246.85, -82.5, 7.4), S(246.85, -81.0, 3.0), S(246.85, -78.5, 3.0));
+  const drape = new T.CubicBezierCurve3(S(246.9, -89.5, 3.84), S(246.9, -84.5, 3.84), S(246.85, -81.5, 3.0), S(246.85, -78.5, 3.0));
   const dl = drape.getLength();
   for (let i = 0; i <= 40; i++) {
     const u = i / 40, p = drape.getPointAt(u), tan = drape.getTangentAt(u).normalize();
-    const nrm0 = tilted.clone().lerp(up, T.MathUtils.smoothstep(u * dl, 1.5, 7)).normalize();
+    const nrm0 = tilted.clone().lerp(up, T.MathUtils.smoothstep(u * dl, 4.5, 10)).normalize();
     const w = new T.Vector3().crossVectors(nrm0, tan).normalize();
     push(p, w, new T.Vector3().crossVectors(tan, w).normalize());
     if (i) lens.push(lens[lens.length - 1] + dl / 40);
@@ -133,7 +133,8 @@ const ORDER = ['kit', 'overview', 'smd', 'xiao', 'boost', 'battery', 'sockets', 
 const APPEAR = { XIAO_: 'xiao', PWR_: 'xiao', BOOST_: 'boost', BAT_: 'battery', SOCKET_: 'sockets', STAB_: 'stabs', MODULE: 'sensor', FFC: 'sensor',
   BOTTOM_: 'c-plate', PLATE_: 'c-plate', SUPPORT_: 'c-plate', FOAM_: 'c-foam', DIAL: 'c-knob', TOP_: 'c-knob', SWITCH_: 'c-switch',
   PSW_: 'c-controls', RBTN_: 'c-controls', MID_: 'c-magnet', MAGNET_: 'c-magnet', PSCREW_: 'c-plate', PNUT_: 'c-plate', BUCKLE: 'c-buckle', COVER_: 'c-cover' };
-const EXPLODE = { COVER_L: [-30, 0, 0], COVER_R: [30, 0, 0], PLATE_: [0, -22, 0], SUPPORT_: [0, 20, 0], PSCREW_: [0, -34, 0], PNUT_: [0, 30, 0] };
+const EXPLODE = { MODULE_BODY: [0, 20, 0], MODULE_PTFE: [0, 32, 0], MODULE_BALL: [0, 44, 0], MODULE_RING: [0, 58, 0], MODULE_BOLTTOP: [0, 68, 0], MODULE_BOLTLOW: [0, -14, 0],
+  MODULE_COVERA: [16, 0, 0], MODULE_COVERB: [0, 0, -12], COVER_L: [-30, 0, 0], COVER_R: [30, 0, 0], PLATE_: [0, -22, 0], SUPPORT_: [0, 20, 0], PSCREW_: [0, -34, 0], PNUT_: [0, 30, 0] };
 const C = {
   overview: { label: 'GeaconEquinox', refs: [], board: true, view: 'whole', final: true, note: '完成状態。左手に光学ダイヤル、右手にトラックボール。ドラッグで回転、ホイール・ピンチで拡大できます。' },
   kit: { label: '部品の位置', refs: [], board: true, view: 'whole', final: true, note: '左右の基板・ケース・センサーモジュールを、組み上がった位置で表示しています。' },
@@ -143,7 +144,7 @@ const C = {
   battery: { label: '電池端子（単3形）', refs: ['BAT_'], move: 'drop', view: 'detail', note: '左右各2個。基板の切り欠きに沿って置き、極性は基板の表示に合わせます。' },
   sockets: { label: 'キースイッチソケット', refs: ['SOCKET_'], move: 'rise', view: 'bottom', note: '裏面に取り付けます。上の切り替えでUS／JISを選ぶと、使う位置が変わります。ソケットの形は説明用です。' },
   stabs: { label: 'スタビライザー', refs: ['STAB_'], move: 'drop', view: 'detail', note: '付属の2個を、左手のShiftと右手のBackspace（US）または縦長Enter（JIS）に。形は説明用です。' },
-  sensor: { label: 'トラックボールモジュール · FFC', refs: ['MODULE', 'FFC', 'J5'], move: 'drop', view: 'detail', note: '超低頭モジュールにセンサー基板とボールを組み込み、FFCで右手のJ5へつなぎます。図のモジュールは以前の形で、位置を示すものです。ケーブルの経路は説明用です。' },
+  sensor: { label: 'トラックボールモジュール · FFC', refs: ['MODULE', 'FFC', 'J5'], move: 'explode', view: 'detail', note: 'センサー基板をホルダー2個で挟み、PTFEチューブを入れたボール受けを重ねて裏からねじ止め。ボールを載せ、カバーを留めたら、FFCで右手のJ5へつなぎます。ケーブルの経路は説明用です。' },
   pretest: { label: '仮通電テスト', refs: [], board: true, view: 'whole', note: 'ケースに入れる前に、基板の状態でファームウェアを書き込み、キーとセンサーを確認します。' },
   'c-plate': { label: '底板 · 銘板 · 固定部品', refs: ['PLATE_', 'SUPPORT_', 'PSCREW_', 'PNUT_'], only: ['BOTTOM_', 'PLATE_', 'SUPPORT_', 'PSCREW_', 'PNUT_'], move: 'explode', view: 'whole', note: '銘板を底板の窓に外側から合わせ、外側からFLA-0305Eを通し、内側の固定部品の上でM3ナットを締めます。片側6か所です。' },
   'c-foam': { label: 'TPUフォーム', refs: ['FOAM_'], only: BELOW, move: 'drop', view: 'whole', note: '底板の内側にフォームを重ね、切り欠きと固定部品の位置を合わせます。' },
@@ -151,7 +152,7 @@ const C = {
   'c-switch': { label: 'キースイッチ', refs: ['SWITCH_'], only: [...PCB, 'TOP_', 'DIAL', 'PSW_', 'RBTN_', 'SWITCH_'], move: 'drop', view: 'detail', note: '基板に上側ケースを重ね、スイッチを1個ずつソケットへ。ケースに組み込む前に済ませます。' },
   'c-controls': { label: '電源スイッチ · リセットボタンの操作部品', refs: ['PSW_', 'RBTN_'], only: ['TOP_', 'PSW_', 'RBTN_', 'DIAL'], move: 'rise', view: 'bottom', note: '上側ケースの内側から、丸形（電源）と長方形（リセット）の部品を差し込みます。キースイッチより先に済ませます。' },
   'c-magnet': { label: 'マグネット（3×6 mm）', refs: ['MAGNET_'], only: ['MID_', 'MAGNET_', ...BELOW], move: 'drop', view: 'whole', note: '片側6個を、ケースのくぼみに接着します。4個はバックルの位置、2個はバッテリーカバーのねじの位置で、カバーのマグネットと引き合う向きに入れます。' },
-  'c-module': { label: 'モジュールと基板をケースへ', refs: PCB, hide: ['TOP_', 'SWITCH_', 'DIAL', 'PSW_', 'RBTN_'], move: 'drop', view: 'front', note: 'FFCをつないだモジュールを右手の台座に差し込み、基板をケースに収めます。図のモジュールは以前の形です。' },
+  'c-module': { label: 'モジュールと基板をケースへ', refs: PCB, hide: ['TOP_', 'SWITCH_', 'DIAL', 'PSW_', 'RBTN_'], move: 'drop', view: 'front', note: 'FFCをつないだモジュールを右手の台座に差し込み、基板をケースに収めます。' },
   'c-buckle': { label: 'バックル', refs: ['BUCKLE'], move: 'hinge', view: 'whole', note: '短いほうの爪をケース上面に引っ掛け、そこを軸に回して長いほうを底面側へはめます。内側のFF-0304Eの頭がケースのマグネットに付きます。左右4個ずつ、合計8個です。' },
   'c-cover': { label: 'バッテリーカバー', refs: ['COVER_'], move: 'explode', view: 'bottom', note: '電池を入れ、組み立てたカバーを合わせます。耳の皿穴付きマグネット（M2ネジで留める）が、ケース側のマグネットに付いて固定されます。' },
   done: { label: '完成状態', refs: [], board: true, view: 'whole', final: true, note: 'GeaconEquinoxの完成状態です。' },
