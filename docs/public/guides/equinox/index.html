@@ -109,7 +109,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
   <p><a href="#firmware">ファームウェア</a> · <a href="#trouble">動かないとき</a></p>
 </header>
 <main class="shell">
-<div class="info" id="which-case"><p><strong>このガイドは、バックル8個で留めるケース用です。</strong>バックルのない新しいケース（1.5mm金属プレート、試作中）は、<a href="../../test/equinox-v5/">新ケースの組み立てガイド</a>を見てください。</p><p>新しいケースでも、基板のはんだ付けと仮通電テストはこのガイドで行います。トラックボールモジュールは別の部品なので、<a href="../../test/equinox-v5/#module">新ケース用の手順</a>で組み立てます。</p></div>
+<div class="info" id="which-case"><p><strong>このガイドは、バックル8個で留めるケース用です。</strong>バックルのない新しいケース（1.5mm金属プレート、試作中）は、<a href="../../test/equinox-v5/">新ケースの組み立てガイド</a>を見てください。</p><p>新しいケースでも、基板のはんだ付けと仮通電テストはこのガイドで行います。トラックボールモジュールは別の部品なので、センサーのはんだ付けの後、仮通電テストの前に<a href="../../test/equinox-v5/#module">新ケース用の手順</a>で組み立てます。</p></div>
 <div class="variant" role="group" aria-label="キー配列"><span>組み立てる配列：</span><button type="button" data-v="us">US配列（63キー）</button><button type="button" data-v="jis">JIS配列（64キー）</button></div>
 <nav aria-label="組み立て工程" id="steps-nav"></nav>
 <div class="layout">
@@ -390,7 +390,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
     <figure><img loading="lazy" src="photos/29-sensor-lens-view.jpg" alt="モジュールケースの内側から見たレンズ"><figcaption>受け部の中央からレンズが見える。</figcaption></figure>
   </div>
   <h3>FFCケーブルの接続</h3>
-  <div class="info"><p><strong>FFCケーブルは、下の写真の向きで取り付けます。</strong>メインPCBのFFCコネクタが見える面を上にして置いたとき、ケーブル両端の<strong>青い面が上</strong>になる向きです。</p></div>
+  <div class="info"><p><strong>FFCケーブルは、下の写真の向きで取り付けます。</strong>メインPCBのFFCコネクタが見える面を上にして置いたとき、ケーブル両端の<strong>青い面が上</strong>になる向きです。写真のセンサー基板は、レンズ面を下にして置いています。</p></div>
   <figure><img loading="lazy" src="photos/24-sensor-parts.jpg" alt="FFCケーブルの取り付け向き。両端の青い面が上を向いている"><figcaption>FFCケーブルの向き。両端の青い面が上。</figcaption></figure>
   <div class="note"><p>⚠️ <strong>メインPCB側のFFCコネクタ（J5）は、茶色の蓋を持ち上げると開きます。</strong>蓋は小さく割れやすいので、力をかけずにゆっくり持ち上げてください。白い本体側は動きません。</p></div>
   <ol>
