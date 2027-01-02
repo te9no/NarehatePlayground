@@ -128,7 +128,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
     <tr><td>電源スイッチ</td><td class="num">2個</td><td>左右各1</td></tr>
     <tr><td>電池端子</td><td class="num">4</td><td>左右各2。単3形電池を左右各1本使用</td></tr>
     <tr><td>キースイッチソケット</td><td class="num">65</td><td>取り付ける位置は配列で異なります（US 63位置／JIS 64位置）</td></tr>
-    <tr><td>19mm超低頭トラックボールモジュール（PMW3610）</td><td class="num">1</td><td>センサー基板（FFCコネクタ実装済み）、レンズ、PMW3610、センサーホルダー2個、ボール受け、カバー、PTFEチューブ（4〜5mmに3本切り出す）、M2×4mmの六角穴付きねじ（黒）6本。<strong>センサーは実装されていないため、はんだ付けが必要</strong>。ボールは付属しません</td></tr>
+    <tr><td>19mm超低頭トラックボールモジュール（PMW3610）</td><td class="num">1</td><td>センサー基板（FFCコネクタ実装済み）、レンズ、PMW3610、センサーホルダー2個、ボール受け、カバー、PTFEチューブ（4〜5mmに3本切り出す）、M2×4mmの六角穴付きねじ（黒）4本。<strong>センサーは実装されていないため、はんだ付けが必要</strong>。ボールは付属しません</td></tr>
     <tr><td>FFCケーブル</td><td class="num">1</td><td>右手のセンサーモジュール接続用</td></tr>
     <tr><td>スタビライザー（ねじ固定式）</td><td class="num">2</td><td>使う位置は配列で異なります</td></tr>
     <tr><td>ケース部品一式</td><td class="num">1式</td><td>底板、上側ケース、銘板、固定部品、TPUフォーム、ノブと取り付け部品、電源スイッチ／リセットボタン用操作部品、バックル、バッテリーカバー</td></tr>
@@ -147,10 +147,10 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
   <ul>
     <li><strong>センサー基板</strong>（緑）：FFCコネクタは実装済みです。PMW3610はここにはんだ付けします。</li>
     <li><strong>レンズ</strong>（透明）と<strong>センサーPMW3610</strong>（黒、両側に足）：センサー基板に取り付けます。</li>
-    <li><strong>センサーホルダー</strong>（2個）：センサー基板を左右から挟みます。片方の側面に、FFCケーブルを通す穴があります。</li>
-    <li><strong>ボール受け</strong>（半球形のくぼみと、センサーを覆う屋根）と<strong>カバー</strong>：19mmのボールを載せ、上から囲みます。</li>
+    <li><strong>センサーホルダー</strong>（2個）：センサー基板を左右から挟みます。片方は側面にFFCケーブルを通す穴、もう片方は上に屋根があります。</li>
+    <li><strong>ボール受け</strong>（半球形のくぼみ）と<strong>カバー</strong>：19mmのボールを載せ、上から囲みます。</li>
     <li><strong>PTFEチューブ</strong>（白）：4〜5mmに3本切り出し、ボール受けの溝に入れてボールを支えます。</li>
-    <li><strong>M2×4mmの六角穴付きねじ</strong>（黒、6本）：裏側に2本、カバーに4本使います。バッテリーカバー用の銀色のM2ネジと取り違えないようにします。</li>
+    <li><strong>M2×4mmの六角穴付きねじ</strong>（黒、4本）：ボール受けの裏側に2本、カバーに2本使います。バッテリーカバー用の銀色のM2ネジと取り違えないようにします。</li>
     <li><strong>FFCケーブル</strong>（両端が青）：右手のメインPCBとセンサー基板をつなぎます。</li>
   </ul>
   <details class="old"><summary>以前のモジュール（黒いケース、ベアリング式）の部品</summary>
@@ -398,24 +398,23 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
   <figure><img loading="lazy" src="photos/27-sensor-lens-side.jpg" alt="レンズ、FFCコネクタ、はんだ付けした足"><figcaption>反対側の面。レンズ、FFCコネクタ、はんだ付けしたセンサーの足。</figcaption></figure>
   <div class="info"><p>センサー基板は縁を持ち、<strong>レンズ面には触れない</strong>ようにします。</p></div>
   <h3>センサーホルダーへの取り付け</h3>
-  <div class="info"><p><strong>写真は試作版のモジュールです。</strong>最新版は、センサーの上を覆う屋根がボール受けと一体で、ねじは6本です。組み立て順は同じです。形は右の3Dモデルで確認してください。</p></div>
   <ol>
     <li><strong>先に</strong>、センサーホルダーの穴のある側の部品に、FFCケーブルを通します。</li>
     <li>センサー基板のレンズ面を上にし、ケーブルは<strong>端子（金属の線）が見える面を上、青い面を下</strong>に向けます。</li>
     <li>センサー基板のコネクタの黒いロックを開き、ケーブルをまっすぐ奥まで差し込んで、ロックを閉じます。</li>
-    <li>レンズをホルダーの内側に向け、ケーブルを穴から少しずつ引き出しながら、センサー基板を穴のある側の部品に合わせます。もう片方のホルダーを反対側から合わせ、基板を挟みます。</li>
+    <li>レンズをホルダーの内側に向け、ケーブルを穴から少しずつ引き出しながら、センサー基板を穴のある側の部品に合わせます。もう片方のホルダー（上に屋根がある側）を反対側から合わせ、基板を挟みます。</li>
   </ol>
   <div class="pair">
     <figure><img loading="lazy" src="photos/50-ultralow-ffc-through-holder.jpg" alt="ホルダーの穴に通したFFCケーブルをセンサー基板につないだ状態"><figcaption>ケーブルを穴に通してから、センサー基板につなぐ。</figcaption></figure>
     <figure><img loading="lazy" src="photos/51-ultralow-sensor-in-holder.jpg" alt="レンズを内側に向けてホルダーに収めたセンサー基板"><figcaption>レンズを内側に向けてホルダーに収める。</figcaption></figure>
   </div>
   <h3>ボール受けとカバーの取り付け</h3>
-  <figure><img loading="lazy" src="photos/56-ultralow-screw-positions.jpg" alt="M2×4mmのねじ6本の位置。表側のカバーに4本、裏側に2本"><figcaption>M2×4mmのねじ（赤）の位置。表側のカバーに4本、裏側に2本。</figcaption></figure>
+  <figure><img loading="lazy" src="photos/56-ultralow-screw-positions.jpg" alt="M2×4mmのねじ4本の位置。表側のカバーに2本、裏側に2本"><figcaption>M2×4mmのねじ（赤）の位置。表側のカバーに2本、裏側に2本。</figcaption></figure>
   <ol>
     <li>PTFEチューブを<strong>4〜5mmの長さに3本</strong>切り出し、ボール受けの内側の3か所の溝に入れます。浮きや傾きがないことを確認します。</li>
-    <li>ボール受けの切り欠きをレンズに向け、屋根をセンサー基板の上にかぶせながらホルダーに重ねます。切り欠きからレンズが見えることを確認します。</li>
+    <li>ボール受けの切り欠きをレンズに向けて、ホルダーに重ねます。切り欠きからレンズが見えることを確認します。</li>
     <li>裏返して、M2×4mmの六角穴付きねじ（黒）2本で固定します。</li>
-    <li>表に返し、<strong>19mmのボールを載せてから</strong>カバーをかぶせ、残りのM2×4mmのねじ4本で固定します。4本とも軽く入れてから、対角の順に少しずつ締めます。</li>
+    <li>表に返し、<strong>19mmのボールを載せてから</strong>カバーをかぶせ、残りのM2×4mmのねじ2本で固定します。</li>
     <li>ボールを指で回し、どの方向にも引っ掛からずに回ることを確認します。</li>
   </ol>
   <div class="pair">
@@ -424,7 +423,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
   </div>
   <div class="pair">
     <figure><img loading="lazy" src="photos/54-ultralow-bottom-screws.jpg" alt="裏側の2本のねじ"><figcaption>裏側の2か所をねじで固定。</figcaption></figure>
-    <figure><img loading="lazy" src="photos/55-ultralow-cover-and-ball.jpg" alt="ボールを載せてカバーを固定した状態"><figcaption>ボールを載せてからカバーを固定（写真は試作版。最新版はねじ4本）。</figcaption></figure>
+    <figure><img loading="lazy" src="photos/55-ultralow-cover-and-ball.jpg" alt="ボールを載せてカバーを固定した状態"><figcaption>ボールを載せてからカバーを固定。</figcaption></figure>
   </div>
   <div class="note"><p>⚠️ <strong>ねじを締めすぎないでください。</strong>樹脂の部品なので、ねじ穴が傷んだり割れたりします。</p></div>
   <p>モジュール単体の詳しい手順は、<a href="../27ultralowtrackball19/">19mm超低頭トラックボールモジュールのガイド</a>にもあります。</p>
@@ -643,7 +642,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
     <div class="row"><button class="primary" id="play">再生</button><button id="restart">最初から</button><input id="timeline" type="range" min="0" max="1000" value="1000" aria-label="工程の進み具合"><span id="progress"></span></div>
     <p id="detail"></p>
     <label><input type="checkbox" id="dim" checked> ほかの部品を薄く表示</label>
-    <details><summary>表示とモデルについて</summary><p>基板・XIAO・電源スイッチ・電池端子・センサー・FFCコネクタは、EasyEDAから書き出したSTEPモデルを軽量化したものです（小型部品は箱で表示）。ケース、ノブ、操作部品、バックル、バッテリーカバーはケースの設計データ（Fusion）から表示しています。超低頭トラックボールモジュールは、2026-12-31版の設計データ（STEP）です。写真は試作版のため、上側の部品の分かれ方とカバーのねじの本数が異なります。キースイッチはKailh PG1353のモデルで、位置はレイアウト定義をケースのスイッチ穴に合わせたものです。ソケット、スタビライザー、昇圧基板、FFCケーブルは位置を示す説明用の形状です。マグネット、ねじ、ナット、インサートナットは、ケースの穴の位置に置いた簡易形状です。バックルは設計データの1個を、8か所のマグネット位置に複製しています。左右の半分は、見やすいように間を空けて表示しています。</p><p><a href="vendor/LICENSE">Three.js / MIT</a></p></details>
+    <details><summary>表示とモデルについて</summary><p>基板・XIAO・電源スイッチ・電池端子・センサー・FFCコネクタは、EasyEDAから書き出したSTEPモデルを軽量化したものです（小型部品は箱で表示）。ケース、ノブ、操作部品、バックル、バッテリーカバーはケースの設計データ（Fusion）から表示しています。超低頭トラックボールモジュールは、2026-12-31版の設計データ（STEP）です。キースイッチはKailh PG1353のモデルで、位置はレイアウト定義をケースのスイッチ穴に合わせたものです。ソケット、スタビライザー、昇圧基板、FFCケーブルは位置を示す説明用の形状です。マグネット、ねじ、ナット、インサートナットは、ケースの穴の位置に置いた簡易形状です。バックルは設計データの1個を、8か所のマグネット位置に複製しています。左右の半分は、見やすいように間を空けて表示しています。</p><p><a href="vendor/LICENSE">Three.js / MIT</a></p></details>
   </div>
 </aside>
 </div>
@@ -694,6 +693,6 @@ document.querySelectorAll('figure img').forEach(img=>img.addEventListener('click
 zoom.addEventListener('click',()=>zoom.close());
 build();activate();
 </script>
-<script type="module" src="assets/equinox-viewer.js?v=20270102b"></script>
+<script type="module" src="assets/equinox-viewer.js?v=20270102c"></script>
 </body>
 </html>

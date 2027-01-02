@@ -36,7 +36,7 @@ function holder(ref, side = sideOf(ref)) {
 const templates = {}; // TPL_* -> [{ geo, color, kind }]
 
 async function loadMeshes() {
-  const [meta, packed] = await Promise.all([res('equinox-mesh.json?v=20270102').then(r => r.json()), res('equinox-mesh.bin.gz?v=20270102')]);
+  const [meta, packed] = await Promise.all([res('equinox-mesh.json?v=20270102c').then(r => r.json()), res('equinox-mesh.bin.gz?v=20270102c')]);
   const raw = await packed.arrayBuffer(), head = new Uint8Array(raw, 0, 2);
   const data = head[0] === 31 && head[1] === 139 ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : raw;
   for (const item of meta) {
