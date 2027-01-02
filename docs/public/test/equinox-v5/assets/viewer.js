@@ -28,15 +28,15 @@ const sides = { L: new T.Group(), R: new T.Group() };
 sides.R.position.x = GAP; world.add(sides.L, sides.R);
 world.position.set(-(180 + GAP / 2), 0, -55);
 const parts = {};   // ref -> { holder, meshes, illustrative }
-const sideOf = ref => /_R$/.test(ref) || ['J5', 'MODULE'].includes(ref) ? 'R' : 'L';
+const sideOf = ref => /_R$/.test(ref) || ref === 'J5' ? 'R' : 'L';
 function holder(ref, side = sideOf(ref)) {
   if (!parts[ref]) { const g = new T.Group(); sides[side].add(g); parts[ref] = { holder: g, meshes: [] }; }
   return parts[ref];
 }
 const templates = {}; // TPL_* -> [{ geo, color, kind }]
 
-// Board, module and accessories come from the 3D guide of the current case; the new case has its own file.
-const KEEP = ['PCB_', 'SMD_', 'U2', 'J5', 'RST_', 'XIAO_', 'PWR_', 'BOOST_', 'BAT_', 'MODULE', 'DIAL', 'PSW_', 'COVER_', 'TPL_'];
+// Board and accessories come from the 3D guide of the current case; the new case and its trackball module have their own files.
+const KEEP = ['PCB_', 'SMD_', 'U2', 'J5', 'RST_', 'XIAO_', 'PWR_', 'BOOST_', 'BAT_', 'DIAL', 'PSW_', 'COVER_', 'TPL_'];
 async function loadFile(base, keep, flat) {
   const [meta, packed] = await Promise.all([res(base + '.json').then(r => r.json()), res(base + '.bin.gz')]);
   const raw = await packed.arrayBuffer(), head = new Uint8Array(raw, 0, 2);
@@ -46,7 +46,6 @@ async function loadFile(base, keep, flat) {
     const geo = new T.BufferGeometry();
     geo.setAttribute('position', new T.BufferAttribute(new Float32Array(data, item.offset, item.vertices * 3), 3));
     geo.setIndex(new T.BufferAttribute(new Uint32Array(data, item.offset + item.vertices * 12, item.indices), 1));
-    if (item.ref === 'MODULE') geo.translate(-10, 0, 0);   // the older file has the module 10 mm beside its recess
     if (item.ref === 'DIAL') geo.translate(0, .7, 0);      // sits on the 1.5 mm plate
     geo.computeVertexNormals();
     const color = new T.Color(...item.color);
@@ -55,7 +54,7 @@ async function loadFile(base, keep, flat) {
     p.holder.add(m); p.meshes.push(m);
   }
 }
-const loadMeshes = () => Promise.all([loadFile('../../../guides/equinox/assets/equinox-mesh', KEEP, false), loadFile('case-mesh', null, true)]);
+const loadMeshes = () => Promise.all([loadFile('../../../guides/equinox/assets/equinox-mesh', KEEP, false), loadFile('case-mesh', null, true), loadFile('module-mesh', null, false)]);
 
 // Switches, sockets and stabilizers are placed per layout from keys.json.
 let keys = null;
@@ -86,6 +85,8 @@ const CAPS = ['N_CAP_', 'N_CLIP_', 'PSW_', 'N_RBTN_'], COVERS = ['DIAL', 'N_COVE
 // offsets [x, y, z] at the start of a step; `out` = away from the other half (L -x, R +x)
 const STACK = { N_LID_: 22, PCB_: 48, SMD_: 48, U2: 48, J5: 48, RST_: 48, XIAO_: 48, PWR_: 48, BOOST_: 48, BAT_: 48, SOCKET_: 48, STAB_: 48, MODULE: 70,
   N_PLATE_: 78, N_CAP_: 108, N_CLIP_: 108, PSW_: 96, N_RBTN_: 96, DIAL: 102, N_COVER_: 122, N_SMALL_: 122, SWITCH_: 142 };
+// trackball module taken apart
+const EXPLODE = { MODULE_BODY: [0, 20, 0], MODULE_PTFE: [0, 32, 0], MODULE_BALL: [0, 44, 0], MODULE_RING: [0, 58, 0], MODULE_BOLTTOP: [0, 68, 0], MODULE_BOLTLOW: [0, -14, 0], MODULE_COVERA: [16, 0, 0], MODULE_COVERB: [0, 0, -12] };
 const C = {
   intro: { label: '新しいケース', refs: [], view: 'whole', note: '組み上がった状態です。ドラッグで回転、ホイール・ピンチで拡大できます。' },
   kit: { label: '部品の重なり方', refs: [], move: 'stack', view: 'whole', note: '下から、ボトムと床のふた、基板、金属プレート、キャップとカバー、スイッチの順に重なります。つまみを動かすと分解・組み立てできます。' },
@@ -93,6 +94,7 @@ const C = {
   clip: { label: 'つめ（オレンジ）', refs: ['N_CLIP_', 'N_SMALL_'], only: ['N_CAP_', 'N_CLIP_', 'N_COVER_', 'N_SMALL_'], move: 'clips', view: 'bottom', note: '裏側から見た図です。キャップのつめは左右の外側から、ダイヤルカバーのつめは奥から、FFCカバーのつめはトラックボール側から溝に入れます。' },
   magnet: { label: 'マグネット 3×6 mm', refs: ['N_MAG_'], only: [...BASE, 'N_MAG_'], move: 'side', view: 'whole', note: 'ボトムの左右の外側面から、片側2個ずつ横向きに入れます。' },
   knob: { label: 'ノブ', refs: ['DIAL'], only: ['DIAL'], move: 'none', view: 'detail', note: '取り付け部品の中央の穴に、裏からねじを通してノブを留めます。ねじは締め切りません。' },
+  module: { label: 'トラックボールモジュール', refs: ['MODULE'], only: ['MODULE'], move: 'explode', view: 'detail', note: 'センサー基板をホルダー2個で挟み、PTFEチューブを入れたボール受けを重ねて裏からねじ止め。ボールを載せ、カバーをねじで留めます。FFCケーブルは表示していません。' },
   board: { label: '基板 · トラックボールモジュール', refs: [...PCB, 'MODULE'], only: IN, move: 'drop', view: 'front', note: 'どちらも真上から下ろします。FFCケーブルは、実際の通り道を確認できていないため表示していません。' },
   plate: { label: '金属プレート', refs: ['N_PLATE_'], only: [...IN, 'N_PLATE_'], move: 'plate', view: 'plate', note: '手前を先に差し込み、奥を下ろし、最後に少し奥へ戻します。' },
   cap: { label: 'キャップ · 操作部品', refs: CAPS, only: [...IN, 'N_PLATE_', ...CAPS], move: 'drop', view: 'whole', note: '操作部品を裏から入れたキャップを、真上から押し込みます。' },
@@ -130,6 +132,7 @@ function apply() {
     h.position.set(0, 0, 0); h.quaternion.identity();
     if (c.move === 'stack') { const e = Object.entries(STACK).find(([pre]) => ref.startsWith(pre)); if (e) h.position.y = e[1] * k; if (ref.startsWith('COVER_')) h.position.x = out * 45 * k; if (ref.startsWith('N_MAG_')) h.position.x = out * 20 * k; }
     else if (!focus) { /* stays in place */ }
+    else if (c.move === 'explode') { const e = Object.entries(EXPLODE).find(([pre]) => ref.startsWith(pre)); if (e) h.position.fromArray(e[1]).multiplyScalar(k); }
     else if (c.move === 'drop') h.position.y = 38 * k;
     else if (c.move === 'side') h.position.x = out * 34 * k;
     else if (c.move === 'clips') { if (ref === 'N_SMALL_L') h.position.z = -26 * k; else if (ref === 'N_SMALL_R') h.position.x = -26 * k; else h.position.x = out * 28 * k; }
@@ -142,7 +145,7 @@ function apply() {
     }
     for (const m of p.meshes) {
       const fade = dim && c.refs.length && !focus;
-      const glow = focus;
+      const glow = focus && c.move !== 'explode';
       m.material.opacity = fade ? .2 : 1;
       m.material.depthWrite = !fade;
       m.material.emissive.copy(glow ? amber : black).multiplyScalar(glow ? .2 : 0);

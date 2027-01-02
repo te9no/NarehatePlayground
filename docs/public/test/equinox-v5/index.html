@@ -124,20 +124,21 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
   <p>GeaconEquinoxの新しいケースを組み立てる手順です。バックルとTPUフォームを使わず、下から順に重ねて組み立てます。</p>
   <div class="note"><p><strong>これは試作中のケースの手順です。</strong>設計データで部品どうしの当たりや入れ方を確認して書いていますが、実物での組み立てはまだ確認していません。接着する前に、必ず一度、接着剤なしで合わせてください。</p></div>
   <h3>始める前に</h3>
-  <p>基板のはんだ付けと仮通電テストは、今のケースと同じです。先に<a href="../../guides/equinox/#smd">現行ガイドの「基板編」</a>と<a href="../../guides/equinox/#pretest">「仮通電テスト」</a>を終わらせ、<strong>USBと電池を外し、スイッチをすべて抜いて</strong>おいてください。</p>
+  <p>基板のはんだ付けと仮通電テストは、今のケースと同じです。トラックボールモジュールだけは新しい部品に替わるので、センサーのはんだ付けの後は<a href="#module">このガイドの手順</a>で組み立てます。先に<a href="../../guides/equinox/#smd">現行ガイドの「基板編」</a>と<a href="../../guides/equinox/#pretest">「仮通電テスト」</a>を終わらせ、<strong>USBと電池を外し、スイッチをすべて抜いて</strong>おいてください。</p>
   <h3>今のケースとの違い</h3>
   <div class="scroll"><table>
     <tr><th></th><th>今のケース</th><th>新しいケース</th></tr>
     <tr><td>上側</td><td>樹脂の上側ケース</td><td>1.5mmの金属プレートと、小さなキャップ・カバー</td></tr>
     <tr><td>留め方</td><td>バックル8個</td><td>ボトムの押さえと、キャップのつめ</td></tr>
     <tr><td>底</td><td>底板に銘板とTPUフォームを重ねる</td><td>音の通り道（溝）を作り込んだボトムに、薄いふたを接着</td></tr>
+    <tr><td>トラックボールモジュール</td><td>黒いケース、ベアリング式</td><td>19mm超低頭タイプ。ねじ4本で組み立てる</td></tr>
     <tr><td>3×6mmマグネット</td><td>12個</td><td>4個（バッテリーカバー用）</td></tr>
     <tr><td>スイッチを付ける時期</td><td>ケースに入れる前</td><td>プレートとカバーを付けた後</td></tr>
   </table></div>
   <h3>全体の流れ</h3>
   <table>
     <tr><th>区分</th><th>内容</th></tr>
-    <tr><td>下準備</td><td>床のふた、つめ、マグネットの接着と、ノブの組み立て。接着剤が固まるまで待ちます</td></tr>
+    <tr><td>下準備</td><td>床のふた、つめ、マグネットの接着と、ノブ・トラックボールモジュールの組み立て。接着剤が固まるまで待ちます</td></tr>
     <tr><td>組み立て</td><td>基板とモジュール → プレート → キャップ → カバー → スイッチ → 電池</td></tr>
   </table>
 </section>
@@ -159,23 +160,33 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
     <tr><td>リセットボタン用部品（ResetButton）</td><td class="num">1</td><td class="num">1</td><td>左右共通。今のキットの部品より短く薄い</td></tr>
   </table></div>
   <div class="info"><p><strong>FDM版は床がボトムと一体なので、「床のふた」はありません。</strong>工程1は飛ばしてください。MJF版とFDM版の部品は、すき間の寸法が違うので混ぜて使えません。</p></div>
+  <h3>19mm超低頭トラックボールモジュール</h3>
+  <ul>
+    <li>センサー基板（FFCコネクタ実装済み）、レンズ、PMW3610。<strong>センサーははんだ付けが必要</strong>です</li>
+    <li>センサーホルダー 2個：センサー基板を左右から挟む部品。片方は側面にFFCケーブルを通す穴、もう片方は上に屋根があります</li>
+    <li>ボール受け、カバー：19mmのボールを載せ、上から囲みます</li>
+    <li>PTFEチューブ（白）：4〜5mmに3本切り出して使います</li>
+    <li>M2×4mmの六角穴付きねじ（黒） 4本。バッテリーカバー用のM2ネジと取り違えないようにします</li>
+  </ul>
+  <p>19mmボールは付属しません。推奨：<a href="https://tomcat09131.booth.pm/items/8738863">軽量 19mmトラックボール 交換用ボール（そにっく工房、BOOTH）</a></p>
   <h3>今のキットから使う部品</h3>
   <ul>
-    <li>組み立て済みの左右の基板、トラックボールモジュール、FFCケーブル</li>
+    <li>組み立て済みの左右の基板、FFCケーブル</li>
     <li>ノブ、四角い取り付け部品、インサートナット 1個、FLA-0305E 1本</li>
     <li>電源スイッチ用の操作部品（左右1個ずつ）</li>
     <li>3×6mmマグネット 4個</li>
     <li>バッテリーカバー 2個、細長い部品 2個、皿穴付きマグネット 4個、M2ネジ 4本</li>
-    <li>キースイッチ（Kailh Choc V2）、キーキャップ、19mmボール、単3形電池 2本</li>
+    <li>キースイッチ（Kailh Choc V2）、キーキャップ、単3形電池 2本</li>
   </ul>
-  <p>上側ケース、底板、銘板、固定部品、TPUフォーム、バックル、FF-0304E、M3ナット、今のリセットボタン用部品は使いません。</p>
+  <p>今のトラックボールモジュール（黒いケース、ベアリング式）、上側ケース、底板、銘板、固定部品、TPUフォーム、バックル、FF-0304E、M3ナット、今のリセットボタン用部品は使いません。</p>
   <h3>道具</h3>
   <ul>
     <li>2液エポキシ接着剤（30分型など、ゆっくり固まるもの）：つめ用。<strong>すき間を埋める必要があるので、瞬間接着剤は使いません。</strong></li>
     <li>床のふた用の接着剤か、厚さ0.15mm以下の両面テープ</li>
     <li>マグネット用の接着剤（白化しないタイプ）</li>
     <li>紙やすり、細いやすり、アルコール、鉛筆、直角の定規、ノギス</li>
-    <li>はんだごて（インサートナット用）、六角レンチやドライバー</li>
+    <li>はんだごて（インサートナット用）、六角レンチ（モジュールのM2ねじは1.5mm）やドライバー</li>
+    <li>カッター（PTFEチューブ用）</li>
   </ul>
   <div class="note"><p>MJFで作った部品は、溝やつめの穴に粉が残っていないか確認し、残っていれば取り除きます。金属プレートは縁で手を切らないよう、バリも確認してください。</p></div>
 </section>
@@ -249,6 +260,35 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
   <div class="pair"><figure><img loading="lazy" src="../../guides/equinox/photos/18-knob-parts.jpg" alt="ノブ本体、取り付け部品、ねじ"><figcaption>ノブ本体、取り付け部品、ねじ。</figcaption></figure><figure><img loading="lazy" src="../../guides/equinox/photos/19-knob-rear-screw.jpg" alt="ノブの裏側"><figcaption>裏側。中央のねじで留めます。</figcaption></figure></div>
 </section>
 
+<section class="chapter" id="module" data-nav="トラックボール" data-num hidden>
+  <span class="step"></span>
+  <h2>トラックボールモジュールを組み立てる</h2>
+  <p>新しいケースでは、ねじで組み立てる<strong>19mm超低頭トラックボールモジュール</strong>を使います。今のケースのモジュール（黒いケース、ベアリング式）とは別の部品です。</p>
+  <div class="info"><p>センサー（PMW3610）とレンズの取り付けは、<a href="../../guides/equinox/#sensor">現行ガイドの「センサーのはんだ付け」</a>と同じです。先に済ませてください。その後の「モジュールケースへの取り付け」は行わず、このページの手順に進みます。</p></div>
+  <h3>センサー基板をホルダーに入れる</h3>
+  <ol>
+    <li><strong>先に</strong>、センサーホルダーの穴のある側の部品に、FFCケーブルを通します。</li>
+    <li>センサー基板のレンズ面を上にし、ケーブルは<strong>端子（金属の線）が見える面を上、青い面を下</strong>に向けます。</li>
+    <li>センサー基板のコネクタの黒いロックを開き、ケーブルをまっすぐ奥まで差し込んで、ロックを閉じます。</li>
+    <li>レンズをホルダーの内側に向け、ケーブルを穴から少しずつ引き出しながら、センサー基板を穴のある側の部品に合わせます。もう片方のホルダー（上に屋根がある側）を反対側から合わせ、基板を挟みます。</li>
+  </ol>
+  <div class="pair"><figure><img loading="lazy" src="photos/50-ultralow-ffc-through-holder.jpg" alt="ホルダーの穴に通したFFCケーブルをセンサー基板につないだ状態"><figcaption>ケーブルを穴に通してから、センサー基板につなぐ。</figcaption></figure><figure><img loading="lazy" src="photos/51-ultralow-sensor-in-holder.jpg" alt="レンズを内側に向けてホルダーに収めたセンサー基板"><figcaption>レンズを内側に向けてホルダーに収める。</figcaption></figure></div>
+  <div class="note"><p>レンズ面には触れないでください。</p></div>
+  <h3>ボール受けとカバーを付ける</h3>
+  <figure><img loading="lazy" src="photos/56-ultralow-screw-positions.jpg" alt="M2×4mmのねじ4本の位置。表側のカバーに2本、裏側に2本"><figcaption>M2×4mmのねじ（赤）の位置。表側のカバーに2本、裏側に2本。</figcaption></figure>
+  <ol>
+    <li>PTFEチューブを<strong>4〜5mmの長さに3本</strong>切り出し、ボール受けの内側の3か所の溝に入れます。浮きや傾きがないことを確認します。</li>
+    <li>ボール受けの切り欠きをレンズに向けて、ホルダーに重ねます。切り欠きからレンズが見えることを確認します。</li>
+    <li>裏返して、M2×4mmの六角穴付きねじ（黒）2本で固定します。</li>
+    <li>表に返し、<strong>19mmのボールを載せてから</strong>カバーをかぶせ、残りのM2×4mmのねじ2本で固定します。</li>
+    <li>ボールを指で回し、どの方向にも引っ掛からずに回ることを確認します。</li>
+  </ol>
+  <div class="pair"><figure><img loading="lazy" src="photos/52-ultralow-ball-cup-rods.jpg" alt="PTFEチューブを3本入れたボール受け"><figcaption>PTFEチューブを3か所の溝に入れる。</figcaption></figure><figure><img loading="lazy" src="photos/53-ultralow-cup-and-holder.jpg" alt="切り欠きをレンズに向けて組み合わせたボール受けとホルダー"><figcaption>切り欠きをレンズに向けて重ねる。</figcaption></figure></div>
+  <div class="pair"><figure><img loading="lazy" src="photos/54-ultralow-bottom-screws.jpg" alt="裏側の2本のねじ"><figcaption>裏側の2か所をねじで固定。</figcaption></figure><figure><img loading="lazy" src="photos/55-ultralow-cover-and-ball.jpg" alt="ボールを載せてカバーを固定した状態"><figcaption>ボールを載せてからカバーを固定。</figcaption></figure></div>
+  <div class="note"><p><strong>ねじを締めすぎないでください。</strong>樹脂の部品なので、ねじ穴が傷んだり割れたりします。</p></div>
+  <p>モジュール単体の手順は、<a href="../../guides/27ultralowtrackball19/">19mm超低頭トラックボールモジュールのガイド</a>にもあります。</p>
+</section>
+
 <section class="chapter" id="board" data-nav="基板とモジュール" data-num data-group=組み立て hidden>
   <span class="step"></span>
   <h2>基板とトラックボールモジュールを入れる</h2>
@@ -260,13 +300,13 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
   <div class="note"><p><strong>2.5mmを超える部品があるときは、押し込まずに止めてください。</strong>床（ふたの上面）までの設計上のすき間は2.6mmです。昇圧基板は正確な高さを確認できていないので、必ず実物で測ってください。電池端子と電源スイッチの足が通る場所は、別に空けてあります。</p></div>
   <h3>基板とモジュールを入れる</h3>
   <ol>
-    <li>右手は、FFCケーブルでモジュールと基板をつないでおきます。つなぎ方は<a href="../../guides/equinox/#sensor">現行ガイド</a>と同じです。</li>
+    <li>右手は、<a href="#module">組み立てたモジュール</a>のFFCケーブルを、基板のコネクタにつないでおきます。基板側のつなぎ方は<a href="../../guides/equinox/#sensor">現行ガイドの「FFCケーブルの接続」</a>と同じです。</li>
     <li>左右の基板を、それぞれのボトムへ真上から下ろします。</li>
     <li>モジュールを、右手のボトムのくぼみへ真上から入れます。</li>
     <li>基板とモジュールが浮いていないこと、ケーブルを下に挟んでいないことを確かめます。</li>
   </ol>
-  <figure><img loading="lazy" class=wide src="figures/module-section.svg" alt="モジュールの縁にプレートがかぶさる断面図"><figcaption>右手を手前から見た断面。モジュールの縁（赤い丸）はプレートの下に入るので、プレートの後からは入れられません。</figcaption></figure>
-  <div class="info"><p><strong>モジュールは必ずプレートより先に入れます。</strong>ボールは最後に載せます。</p></div>
+  <figure><img loading="lazy" class=wide src="figures/module-section.svg?v=20270102" alt="モジュールの縁にプレートがかぶさる断面図"><figcaption>右手を手前から見た断面。モジュールの縁（赤い丸）はプレートの下に入るので、プレートの後からは入れられません。</figcaption></figure>
+  <div class="info"><p><strong>モジュールは必ずプレートより先に入れます。</strong>ボールは、モジュールのカバーの内側に入った状態です。</p></div>
 </section>
 
 <section class="chapter" id="plate" data-nav="金属プレート" data-num hidden>
@@ -330,7 +370,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
     <li>浮いているスイッチがないか確かめ、キーキャップを付けます。</li>
   </ol>
   <p>BackspaceとEnterのまわりは、USとJISで共用の大きな開口部です。プレートがスイッチの全周には掛からないので、抜き差しはゆっくり行ってください。</p>
-  <p>右手のモジュールに、19mmのボールを載せます。</p>
+  <p>右手のボールを指で回し、プレートやケーブルに引っ掛からないことを確かめます。</p>
 </section>
 
 <section class="chapter" id="battery" data-nav="電池とカバー" data-num hidden>
@@ -368,7 +408,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
   <h3>分解の順番</h3>
   <p>先にUSBと電池を外します。つめの負担になるので、分解は必要なときだけにしてください。</p>
   <ol>
-    <li>バッテリーカバーと電池、ボールを外します。</li>
+    <li>バッテリーカバーと電池を外します。ボールはモジュールに入れたままで構いません。</li>
     <li>キーキャップを外し、<strong>スイッチをすべて抜きます</strong>。スイッチが残っているとプレートは外れません。</li>
     <li>ダイヤルカバーとFFCカバー、キャップの順に、つめのある側を少しずつ持ち上げて外します。</li>
     <li>プレートを手前へ寄せ、奥を持ち上げて抜きます。</li>
@@ -398,11 +438,11 @@ input[type=range]{flex:1;min-width:120px;accent-color:#e3a35a}
     <div class="row"><button class="primary" id="play">再生</button><button id="restart">最初から</button><input id="timeline" type="range" min="0" max="1000" value="1000" aria-label="工程の進み具合"><span id="progress"></span></div>
     <p id="detail"></p>
     <label><input type="checkbox" id="dim" checked> ほかの部品を薄く表示</label>
-    <details><summary>モデルについて</summary><p>ケースはMJF版の設計データです。基板、モジュール、ノブ、操作部品、バッテリーカバーは、現行ガイドのモデルを使っています。昇圧基板、ソケット、スタビライザーは位置を示す説明用の形です。左右は見やすいように離しています。</p><p><a href="../../guides/equinox/vendor/LICENSE">Three.js / MIT</a></p></details>
+    <details><summary>モデルについて</summary><p>ケースはMJF版の設計データです。トラックボールモジュールも設計データ（2026-12-31版、STEP）です。基板、ノブ、操作部品、バッテリーカバーは、現行ガイドのモデルを使っています。昇圧基板、ソケット、スタビライザーは位置を示す説明用の形です。左右は見やすいように離しています。</p><p><a href="../../guides/equinox/vendor/LICENSE">Three.js / MIT</a></p></details>
   </div>
 </aside>
 </div>
-<footer><p>写真は今のケースのガイドと同じもので、写っているケースは新しいものと異なります。</p></footer>
+<footer><p>トラックボールモジュール以外の写真は今のケースのガイドと同じもので、写っているケースは新しいものと異なります。</p></footer>
 </main>
 <dialog id="zoom"><img alt=""></dialog>
 <script>
@@ -448,6 +488,6 @@ document.querySelectorAll('figure img').forEach(img=>img.addEventListener('click
 zoom.addEventListener('click',()=>zoom.close());
 build();activate();
 </script>
-<script type="module" src="assets/viewer.js?v=20261223c"></script>
+<script type="module" src="assets/viewer.js?v=20270102"></script>
 </body>
 </html>
